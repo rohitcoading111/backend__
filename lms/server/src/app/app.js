@@ -23,6 +23,7 @@ import dsaRoutes from "../routes/dsa.routes.js";
 import aiRoutes from "../routes/ai.routes.js";
 import interviewQuestionRoutes from "../routes/interviewQuestion.routes.js";
 import mcpRoutes from "../routes/mcp.routes.js";
+import softwarePackageRoutes from "../routes/softwarePackage.routes.js";
 
 
 // Global rate limiter
@@ -111,6 +112,8 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/interview", interviewQuestionRoutes);
 
 app.use("/api/mcp", mcpRoutes);
+
+app.use("/api/software-packages", softwarePackageRoutes);
 
 
 export default app;
