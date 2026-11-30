@@ -13,8 +13,6 @@ import { roleMiddleware } from "../middleware/role.middleware.js";
 
 const router = express.Router();
 
-// Public: Get all active software packages
-router.get("/", getAllSoftwarePackagesController);
 
 // Public: Submit predefined package request
 router.post(
