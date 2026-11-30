@@ -21,12 +21,32 @@ const projectInquirySchema = new mongoose.Schema(
       trim: true,
     },
 
+    // Request type: Predefined package or custom project
     projectType: {
       type: String,
-      enum: ["custom"],
-      default: "custom",
+      enum: ["custom", "Basic", "Medium", "Advanced"],
+      required: true,
     },
 
+    // Reference to the selected predefined package
+    packageId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "SoftwarePackage",
+      default: null,
+    },
+
+    // Package snapshot at the time of request
+    packageName: {
+      type: String,
+      default: "",
+    },
+
+    packagePrice: {
+      type: Number,
+      default: null,
+    },
+
+    // Custom project fields (will be used later)
     requirements: {
       type: [String],
       default: [],

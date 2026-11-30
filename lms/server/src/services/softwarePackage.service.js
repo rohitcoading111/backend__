@@ -1,5 +1,5 @@
 import SoftwarePackage from "../models/softwarePackage.model.js";
-
+import ProjectInquiry from "../models/projectInquiry.model.js";
 
 // get all software packages
 export const getAllSoftwarePackages = async () => {
@@ -9,4 +9,10 @@ export const getAllSoftwarePackages = async () => {
   return packages;
 };
 
+// inquiry for any project
+export const createProjectInquiry = async (inquiryData) => {
+  const inquiry = await ProjectInquiry.create(inquiryData);
+
+  return inquiry;
+};
 
