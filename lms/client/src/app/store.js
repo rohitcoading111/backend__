@@ -7,6 +7,7 @@ import liveSessionReducer from "../features/instructor/store/liveSessionSlice";
 import dsaReducer from "../features/dsa/dsaSlices/dsaSlice";
 import aiReducer from "../features/ai/aiSclice/aiSlice.js";
 import interviewPrepReducer from "../features/interviewPrep/store/interviewPrepSlice.js";
+import softwarePackageReducer from "../features/softwareFeature/slices/softwarePackageSlice.js";
 
 export const store = configureStore({
   reducer: {
@@ -18,5 +19,6 @@ export const store = configureStore({
     dsa: dsaReducer,
     ai: aiReducer,
     interviewPrep: interviewPrepReducer,
+    softwarePackage: softwarePackageReducer,
   },
 });

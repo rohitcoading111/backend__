@@ -1,8 +1,24 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
+
 import {
+  getSoftwarePackages,
   createSoftwarePackageRequest,
   getAllSoftwarePackageRequests,
-} from "../services/softwareService.js";
+} from "../services/softwarePackage.service.js";
+
+// Fetch public packages
+export const fetchSoftwarePackages = createAsyncThunk(
+  "softwarePackage/fetchPackages",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await getSoftwarePackages();
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch software packages"
+      );
+    }
+  }
+);
 
 // Submit package request
 export const submitSoftwarePackageRequest = createAsyncThunk(

@@ -2,9 +2,11 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   submitSoftwarePackageRequest,
   fetchSoftwarePackageRequests,
-} from "../thunks/softwarePackage.thunk.js";
+  fetchSoftwarePackages,
+} from "../thunk/softwarePackage.thunk.js";
 
 const initialState = {
+  packages: [],
   requests: [],
   loading: false,
   submitting: false,
@@ -49,6 +51,19 @@ const softwarePackageSlice = createSlice({
         state.requests = action.payload?.data || action.payload?.requests || [];
       })
       .addCase(fetchSoftwarePackageRequests.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Fetch public software packages
+      .addCase(fetchSoftwarePackages.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchSoftwarePackages.fulfilled, (state, action) => {
+        state.loading = false;
+        state.packages = action.payload?.data || action.payload?.packages || [];
+      })
+      .addCase(fetchSoftwarePackages.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
