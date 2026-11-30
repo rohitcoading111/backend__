@@ -49,6 +49,16 @@ export const createPackageRequest = async (requestData) => {
 };
 
 
+// Get all predefined package requests
+export const getAllPackageRequests = async () => {
+  const requests = await ProjectInquiry.find({
+    projectType: { $in: ["Basic", "Medium", "Advanced"] },
+  }).sort({ createdAt: -1 });
+
+  return requests;
+};
+
+
 // inquiry for any project
 export const createProjectInquiry = async (inquiryData) => {
   const inquiry = await ProjectInquiry.create(inquiryData);
