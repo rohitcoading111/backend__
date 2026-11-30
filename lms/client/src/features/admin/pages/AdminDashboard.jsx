@@ -2,19 +2,15 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
-import {
-  ShieldCheck,
-  RefreshCw,
-  Building2,
-  LogOut,
-} from "lucide-react";
+import { ShieldCheck, RefreshCw, Building2, LogOut } from "lucide-react";
 
 import AdminStats from "../components/AdminStats.jsx";
 import UsersTable from "../components/UsersTable.jsx";
 import useAdminUsers from "../hooks/useAdminUsers.js";
 
-import AdminRequestsSection from
-  "../components/AdminRequestsSection.jsx";
+import SoftwarePackageRequests from "../../softwareFeature/components/SoftwarePackageRequests.jsx";
+
+import AdminRequestsSection from "../components/AdminRequestsSection.jsx";
 
 import { logoutUser } from "../../auth/authThunk/authThunks.js";
 import { logout } from "../../auth/authSlices/authSlice.js";
@@ -24,13 +20,11 @@ function AdminDashboard() {
   const navigate = useNavigate();
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [showSoftwareRequests, setShowSoftwareRequests] = useState(false);
+  const [showOrganizationRequests, setShowOrganizationRequests] =
+    useState(false);
 
-  const {
-    users,
-    isLoadingUsers,
-    usersError,
-    fetchUsers,
-  } = useAdminUsers();
+  const { users, isLoadingUsers, usersError, fetchUsers } = useAdminUsers();
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -40,13 +34,11 @@ function AdminDashboard() {
 
       // Backend logout: revoke refresh token / clear cookie.
       await dispatch(logoutUser()).unwrap();
-
     } catch (error) {
       console.error("Logout request failed:", error);
 
       // Even if API fails, clear local Redux authentication.
       dispatch(logout());
-
     } finally {
       navigate("/login", { replace: true });
       setIsLoggingOut(false);
@@ -56,14 +48,11 @@ function AdminDashboard() {
   return (
     <main className="min-h-screen bg-[#f4f6fb] px-4 py-6 text-slate-900 sm:px-6 lg:px-8 lg:py-9">
       <div className="mx-auto max-w-[1440px]">
-
         {/* Header */}
         <header className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-5 py-6 text-white shadow-xl sm:rounded-[28px] sm:px-9 sm:py-10">
-
           <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
 
           <div className="relative z-10 flex flex-col justify-between gap-7 md:flex-row md:items-center">
-
             <div>
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-400/20 bg-indigo-400/10 px-3.5 py-1.5">
                 <ShieldCheck size={14} className="text-indigo-300" />
@@ -78,14 +67,13 @@ function AdminDashboard() {
               </h1>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
-                Manage organizations, oversee administrator accounts
-                and maintain your LearnHub platform.
+                Manage organizations, oversee administrator accounts and
+                maintain your LearnHub platform.
               </p>
             </div>
 
             {/* Header Actions */}
             <div className="relative flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
-
               <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-3 sm:flex-none sm:px-4">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20">
                   <ShieldCheck size={17} className="text-indigo-300" />
@@ -112,18 +100,17 @@ function AdminDashboard() {
                   size={16}
                   className={isLoadingUsers ? "animate-spin" : ""}
                 />
-
                 Refresh
               </button>
 
               <button
-    type="button"
-    onClick={() => navigate("/ai-assistant")}
-    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
->
-    <icon name="sparkles" />
-    Ask LearnHub AI
-</button>
+                type="button"
+                onClick={() => navigate("/ai-assistant")}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                <icon name="sparkles" />
+                Ask LearnHub AI
+              </button>
 
               {/* Logout */}
               <button
@@ -136,7 +123,6 @@ function AdminDashboard() {
 
                 {isLoggingOut ? "Logging out..." : "Logout"}
               </button>
-
             </div>
           </div>
         </header>
@@ -168,29 +154,104 @@ function AdminDashboard() {
             to="/super-admin/payment-analytics"
             className="rounded-2xl border border-white/10 bg-[#111111] p-5 text-left shadow-[0_0_30px_rgba(255,255,255,0.02)] transition hover:-translate-y-1 hover:border-white/20"
           >
-            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Finance</p>
-            <h3 className="mt-3 text-xl font-semibold text-white">Payment analytics</h3>
-            <p className="mt-2 text-sm text-slate-300">Monitor platform revenue, transactions, and organization performance.</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">
+              Finance
+            </p>
+            <h3 className="mt-3 text-xl font-semibold text-white">
+              Payment analytics
+            </h3>
+            <p className="mt-2 text-sm text-slate-300">
+              Monitor platform revenue, transactions, and organization
+              performance.
+            </p>
           </Link>
 
           <Link
             to="/super-admin/bank-details"
             className="rounded-2xl border border-white/10 bg-[#111111] p-5 text-left shadow-[0_0_30px_rgba(255,255,255,0.02)] transition hover:-translate-y-1 hover:border-white/20"
           >
-            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Finance</p>
-            <h3 className="mt-3 text-xl font-semibold text-white">Bank details</h3>
-            <p className="mt-2 text-sm text-slate-300">Review all organizations’ submitted banking information and verification status.</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">
+              Finance
+            </p>
+            <h3 className="mt-3 text-xl font-semibold text-white">
+              Bank details
+            </h3>
+            <p className="mt-2 text-sm text-slate-300">
+              Review all organizations’ submitted banking information and
+              verification status.
+            </p>
           </Link>
         </section>
 
         {/* Organization Requests */}
-        <AdminRequestsSection />
+        {/* Organization Requests */}
+        <section className="mt-7">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Organization Requests
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  Review and manage organization registration requests.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowOrganizationRequests((prev) => !prev)}
+                className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+              >
+                {showOrganizationRequests
+                  ? "Hide Organization Requests"
+                  : "View Organization Requests"}
+              </button>
+            </div>
+          </div>
+
+          {showOrganizationRequests && (
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+              <AdminRequestsSection />
+            </div>
+          )}
+        </section>
+        {/* Software Development Requests */}
+        <section className="mt-7">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Software Development Requests
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  Manage incoming software development package inquiries.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowSoftwareRequests((prev) => !prev)}
+                className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+              >
+                {showSoftwareRequests
+                  ? "Hide Software Requests"
+                  : "View Software Requests"}
+              </button>
+            </div>
+          </div>
+
+          {showSoftwareRequests && (
+            <div className="mt-4 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+              <SoftwarePackageRequests />
+            </div>
+          )}
+        </section>
 
         {/* Organization Administrators */}
         <section className="mt-8 overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-sm">
-
           <div className="flex flex-col justify-between gap-4 border-b border-slate-100 px-5 py-6 sm:flex-row sm:items-center sm:px-7">
-
             <div>
               <div className="flex items-center gap-2">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50">
@@ -217,9 +278,7 @@ function AdminDashboard() {
 
           {usersError && (
             <div className="flex flex-wrap items-center justify-between gap-3 p-8">
-              <p className="text-sm text-red-600">
-                {usersError}
-              </p>
+              <p className="text-sm text-red-600">{usersError}</p>
 
               <button
                 type="button"
@@ -236,10 +295,7 @@ function AdminDashboard() {
               Loading organization administrators...
             </div>
           ) : usersError ? null : (
-            <UsersTable
-              users={users}
-              onAdminSuspended={fetchUsers}
-            />
+            <UsersTable users={users} onAdminSuspended={fetchUsers} />
           )}
         </section>
 
@@ -252,7 +308,6 @@ function AdminDashboard() {
             Secure Super Admin Panel
           </p>
         </footer>
-
       </div>
     </main>
   );
