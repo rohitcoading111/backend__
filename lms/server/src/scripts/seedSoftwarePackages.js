@@ -1,3 +1,4 @@
+
 import connectDb from "../config/db.js";
 import SoftwarePackage from "../models/softwarePackage.model.js";
 
@@ -6,7 +7,7 @@ const softwarePackages = [
     name: "Basic",
     slug: "basic",
     description: "Suitable for small websites and simple business needs.",
-    price: null,
+    price: 5000,
     features: [
       {
         key: "responsive-design",
@@ -40,7 +41,7 @@ const softwarePackages = [
     name: "Medium",
     slug: "medium",
     description: "Suitable for businesses requiring dynamic functionality.",
-    price: null,
+    price: 10000,
     features: [
       {
         key: "responsive-design",
@@ -84,7 +85,7 @@ const softwarePackages = [
     name: "Advanced",
     slug: "advanced",
     description: "Suitable for complex and feature-rich applications.",
-    price: null,
+    price: 25000,
     features: [
       {
         key: "responsive-design",

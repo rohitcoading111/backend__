@@ -1,5 +1,6 @@
 import SoftwarePackage from "../models/softwarePackage.model.js";
 import ProjectInquiry from "../models/projectInquiry.model.js";
+import {sendSoftwarePackageRequestEmail} from "./softwarePackageEmail.service.js"
 
 // Get all software packages
 export const getAllSoftwarePackages = async () => {
@@ -44,6 +45,14 @@ export const createPackageRequest = async (requestData) => {
 
     description: message?.trim() || `Request for ${softwarePackage.name} package`,
   });
+  await sendSoftwarePackageRequestEmail({
+  name: inquiry.name,
+  email: inquiry.email,
+  phone: inquiry.phone,
+  packageName: inquiry.packageName,
+  packagePrice: inquiry.packagePrice,
+  message: inquiry.description,
+});
 
   return inquiry;
 };
