@@ -26,7 +26,7 @@ const SoftwarePackageRequests = () => {
 
   if (!requests.length) {
     return (
-      <div className="py-10 text-center text-gray-400">
+      <div className="rounded-2xl border border-white/10 bg-white/5 py-10 text-center text-gray-400">
         No software package requests found.
       </div>
     );
@@ -37,8 +37,9 @@ const SoftwarePackageRequests = () => {
       {requests.map((request) => (
         <div
           key={request._id}
-          className="rounded-2xl border border-white/10 bg-white/5 p-5"
+          className="rounded-2xl border border-white/10 bg-[#111111] p-5 transition hover:border-white/20"
         >
+          {/* Header */}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h3 className="text-lg font-semibold text-white">
@@ -54,32 +55,37 @@ const SoftwarePackageRequests = () => {
               </p>
             </div>
 
+            {/* Package & Status */}
             <div className="text-right">
               <p className="font-medium text-white">
                 {request.packageName}
               </p>
 
-              <p className="text-blue-400">
+              <p className="mt-1 font-semibold text-blue-400">
                 ₹{request.packagePrice?.toLocaleString("en-IN")}
               </p>
 
-              <span className="mt-2 inline-block rounded-full bg-yellow-500/10 px-3 py-1 text-xs text-yellow-400">
+              <span className="mt-3 inline-flex rounded-full border border-yellow-500/20 bg-yellow-500/10 px-3 py-1 text-xs font-medium text-yellow-400">
                 {request.status}
               </span>
             </div>
           </div>
 
-          <div className="mt-4 border-t border-white/10 pt-4">
+          {/* Description */}
+          <div className="mt-5 border-t border-white/10 pt-4">
             <p className="text-sm leading-6 text-gray-300">
               {request.description || "No requirements provided."}
             </p>
           </div>
 
-          <p className="mt-4 text-xs text-gray-500">
-            {request.createdAt
-              ? new Date(request.createdAt).toLocaleDateString("en-IN")
-              : ""}
-          </p>
+          {/* Date */}
+          <div className="mt-4 flex justify-end">
+            <p className="text-xs text-gray-500">
+              {request.createdAt
+                ? new Date(request.createdAt).toLocaleDateString("en-IN")
+                : ""}
+            </p>
+          </div>
         </div>
       ))}
     </div>
