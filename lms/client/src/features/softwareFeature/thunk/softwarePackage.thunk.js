@@ -4,7 +4,7 @@ import {
   getSoftwarePackages,
   createSoftwarePackageRequest,
   getAllSoftwarePackageRequests,
-} from "../services/softwarePackage.service.js";
+} from "../services/softwareService.js";
 
 // Fetch public packages
 export const fetchSoftwarePackages = createAsyncThunk(

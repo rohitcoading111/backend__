@@ -59,6 +59,10 @@ const TechLibraryPage = lazy(() =>  import("../features/tech-library/pages/TechL
 const TechnologyDetailPage = lazy(() =>  import("../features/tech-library/pages/TechnologyDetailPage.jsx"));
 const FounderPage = lazy(()=> import("../features/allPages/FounderPage.jsx") )
 
+const SoftwarePackagesPage = lazy(
+  () => import("../features/softwareFeature/pages/SoftwarePackagesPage.jsx")
+);
+
 import InterviewPrepPage from "../features/interviewPrep/pages/InterviewPrepPage.jsx"
 
 // Reusable loading fallback
@@ -109,6 +113,10 @@ export const router = createBrowserRouter([
 {
   path:"/interview",
   element:<InterviewPrepPage/>
+},
+{
+  path: "/software-packages",
+  element: <LazyPage component={SoftwarePackagesPage} />,
 },
 
 
