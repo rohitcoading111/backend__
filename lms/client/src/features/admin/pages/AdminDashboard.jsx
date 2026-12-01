@@ -2,7 +2,13 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
-import { ShieldCheck, RefreshCw, Building2, LogOut } from "lucide-react";
+import {
+  ShieldCheck,
+  RefreshCw,
+  Building2,
+  LogOut,
+  MessageSquareText,
+} from "lucide-react";
 
 import AdminStats from "../components/AdminStats.jsx";
 import UsersTable from "../components/UsersTable.jsx";
@@ -11,6 +17,7 @@ import useAdminUsers from "../hooks/useAdminUsers.js";
 import SoftwarePackageRequests from "../../softwareFeature/components/SoftwarePackageRequests.jsx";
 
 import AdminRequestsSection from "../components/AdminRequestsSection.jsx";
+import InterviewQuestionManager from "../components/InterviewQuestionManager.jsx";
 
 import { logoutUser } from "../../auth/authThunk/authThunks.js";
 import { logout } from "../../auth/authSlices/authSlice.js";
@@ -23,6 +30,7 @@ function AdminDashboard() {
   const [showSoftwareRequests, setShowSoftwareRequests] = useState(false);
   const [showOrganizationRequests, setShowOrganizationRequests] =
     useState(false);
+  const [showInterviewQuestions, setShowInterviewQuestions] = useState(false);
 
   const { users, isLoadingUsers, usersError, fetchUsers } = useAdminUsers();
 
@@ -185,6 +193,43 @@ function AdminDashboard() {
               verification status.
             </p>
           </Link>
+        </section>
+
+        <section className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-[#111111]">
+          <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]">
+                <MessageSquareText size={18} className="text-neutral-200" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-white">
+                  Interview Prep Questions
+                </h2>
+                <p className="mt-1 text-sm text-neutral-400">
+                  Create, edit, and remove questions shown to interview
+                  preparation users.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                setShowInterviewQuestions((current) => !current)
+              }
+              className="rounded-xl border border-white/15 bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-neutral-200"
+            >
+              {showInterviewQuestions
+                ? "Hide question manager"
+                : "Manage questions"}
+            </button>
+          </div>
+
+          {showInterviewQuestions && (
+            <div className="border-t border-white/10 p-4 sm:p-6">
+              <InterviewQuestionManager />
+            </div>
+          )}
         </section>
 
         {/* Organization Requests */}

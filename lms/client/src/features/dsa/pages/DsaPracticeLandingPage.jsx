@@ -66,7 +66,7 @@ const DsaPracticeLandingPage = () => {
               <ArrowRight size={17} />
             </Link>
             <Link
-              to="/interview"
+              to="/interview-prep"
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-5 py-3.5 font-semibold text-white transition hover:bg-white/10"
             >
               <MessageSquareText size={17} />

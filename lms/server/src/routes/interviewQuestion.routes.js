@@ -1,6 +1,7 @@
 import express from "express";
 
 import {
+  getInterviewCategoriesController,
   createInterviewQuestionController,
   updateInterviewQuestionController,
   deleteInterviewQuestionController,
@@ -12,6 +13,7 @@ import {
 
 import { superAdminMiddleware } from "../middleware/superAdmin.middleware.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
+import { createInterviewQuestionValidator } from "../validators/interviewQuestion.validator.js";
 
 const router = express.Router();
 
@@ -20,10 +22,18 @@ router.get("/questions", getAllInterviewQuestionsController);
 router.get("/questions/:questionId", getSingleQuestionController);
 
 // Protected Admin CRUD Routes
+router.get(
+  "/categories",
+  authMiddleware,
+  superAdminMiddleware,
+  getInterviewCategoriesController
+);
+
 router.post(
   "/questions",
   authMiddleware,
   superAdminMiddleware,
+  createInterviewQuestionValidator,
   createInterviewQuestionController
 );
 

@@ -51,6 +51,10 @@ const DsaDashboard = lazy(() => import("../features/dsa/pages/DsaDashboard.jsx")
 const DsaPracticeLandingPage = lazy(
   () => import("../features/dsa/pages/DsaPracticeLandingPage.jsx")
 );
+const InterviewPrepLandingPage = lazy(
+  () =>
+    import("../features/interviewPrep/pages/InterviewPrepLandingPage.jsx")
+);
 const AIChat = lazy(() => import("../features/ai/pages/AIChat.jsx"));
 
 // Route Guards (remain normal imports)
@@ -100,6 +104,10 @@ export const router = createBrowserRouter([
   {
     path: "/dsa-practice",
     element: <LazyPage component={DsaPracticeLandingPage} />,
+  },
+  {
+    path: "/interview-prep",
+    element: <LazyPage component={InterviewPrepLandingPage} />,
   },
   {
     path: "/ai-assistant",

@@ -1,6 +1,12 @@
 import InterviewCategory from "../models/interviewCategory.model.js";
 import InterviewQuestion from "../models/interviewQuestion.model.js";
 
+export const getActiveInterviewCategories = async () =>
+  InterviewCategory.find({ isActive: true })
+    .select("name slug order")
+    .sort({ order: 1, name: 1 })
+    .lean();
+
 export const createInterviewQuestion = async (data, adminId) => {
   const { categoryId, title, answer, difficulty, tags, order } = data;
 

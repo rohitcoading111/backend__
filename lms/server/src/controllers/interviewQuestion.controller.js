@@ -1,5 +1,31 @@
-import { createInterviewQuestion,deleteInterviewQuestion,getAllInterviewQuestions,getSingleQuestion,updateInterviewQuestion } from "../services/interviewQuestion.service.js";
+import {
+  createInterviewQuestion,
+  deleteInterviewQuestion,
+  getActiveInterviewCategories,
+  getAllInterviewQuestions,
+  getSingleQuestion,
+  updateInterviewQuestion,
+} from "../services/interviewQuestion.service.js";
 import {  markQuestionCompleted,  getMyInterviewProgress,} from "../services/interviewProgress.service.js";
+
+export const getInterviewCategoriesController = async (req, res) => {
+  try {
+    const categories = await getActiveInterviewCategories();
+
+    return res.status(200).json({
+      success: true,
+      categories,
+    });
+  } catch (error) {
+    console.error("Interview Category Fetch Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load interview categories.",
+    });
+  }
+};
+
 export const createInterviewQuestionController = async (req, res) => {
   try {
     const question = await createInterviewQuestion(

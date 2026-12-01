@@ -192,7 +192,7 @@ export default function HomePage() {
                 Technology Library
               </Link>
               <Link
-                to="/interview"
+                to="/interview-prep"
                 state={{ returnTo: "/" }}
                 onClick={() => setMobileMenuOpen(false)}
                 className="learnhub-about-link"
@@ -279,7 +279,7 @@ export default function HomePage() {
               Software Packages
             </Link>
             <Link
-              to="/interview"
+              to="/interview-prep"
               state={{ returnTo: "/" }}
               className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 font-semibold text-white transition hover:border-cyan-400/50 hover:bg-white/10 sm:px-7"
             >
