@@ -1,7 +1,6 @@
-import {
-  createAICourse,
-  streamAIResponse,
-} from "../services/ai/ai.service.js";
+import { streamAIResponse } from "../services/ai/ai.service.js";
+import { createCourseWithAgent } from "../services/ai/course-creation-agent.service.js";
+import { isExplicitCourseCreationRequest } from "../services/ai/tools/course-creation-intent.js";
 
 export const streamAIController = async (req, res) => {
   try {
@@ -47,8 +46,8 @@ export const streamAIController = async (req, res) => {
   }
 };
 
-export const createAICourseController = async (req, res) => {
-  const prompt = req.body?.prompt;
+export const createCourseAgentController = async (req, res) => {
+  const prompt = req.body?.question;
 
   if (
     typeof prompt !== "string" ||
@@ -61,15 +60,22 @@ export const createAICourseController = async (req, res) => {
     });
   }
 
+  if (!isExplicitCourseCreationRequest(prompt)) {
+    return res.status(400).json({
+      success: false,
+      message: "A clear request to create a course is required.",
+    });
+  }
+
   if (!req.file) {
     return res.status(400).json({
       success: false,
-      message: "Please upload a course thumbnail.",
+      message: "Attach a course thumbnail to create the draft.",
     });
   }
 
   try {
-    const course = await createAICourse({
+    const course = await createCourseWithAgent({
       prompt: prompt.trim(),
       instructorId: req.user.id,
       organizationId: req.organizationId ?? null,
@@ -78,15 +84,15 @@ export const createAICourseController = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "AI course created successfully as a draft.",
+      message: "Course draft created successfully.",
       data: { course },
     });
   } catch (error) {
-    console.error("AI Course Generation Error:", error);
+    console.error("Course Creation Agent Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: error.message || "AI course generation failed.",
+      message: error.message || "Course creation failed.",
     });
   }
 };

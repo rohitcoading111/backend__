@@ -411,7 +411,6 @@ export default function InstructorDashboard() {
                   navigate("/ai-assistant", {
                     state: {
                       returnTo: location.pathname,
-                      openCourseGenerator: true,
                     },
                   })
                 }

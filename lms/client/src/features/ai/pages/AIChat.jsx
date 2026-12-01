@@ -1,10 +1,8 @@
 import ChatMessages from "../component/ChatMessages";
 import ChatInput from "../component/ChatInput";
-import CourseGenerator from "../component/CourseGenerator";
 import useAIChat from "../hooks/useAIChat";
 import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
 import {
     ArrowLeft,
     BookOpen,
@@ -40,9 +38,6 @@ const suggestions = [
 const AIChat = () => {
     const user = useSelector((state) => state.auth.user);
     const location = useLocation();
-    const [showCourseGenerator, setShowCourseGenerator] = useState(
-        Boolean(location.state?.openCourseGenerator)
-    );
     const {
         messages,
         loading,
@@ -90,25 +85,6 @@ const AIChat = () => {
                         </span>
                         <span className="sm:hidden">Back</span>
                     </Link>
-                    {user?.role === "INSTRUCTOR" && (
-                        <button
-                            type="button"
-                            aria-expanded={showCourseGenerator}
-                            onClick={() => setShowCourseGenerator((visible) => !visible)}
-                            className="rounded-xl border border-white/20 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
-                        >
-                            {showCourseGenerator ? (
-                                "Close course builder"
-                            ) : (
-                                <>
-                                    <span className="sm:hidden">AI Course</span>
-                                    <span className="hidden sm:inline">
-                                        Create course with AI
-                                    </span>
-                                </>
-                            )}
-                        </button>
-                    )}
                     <div className="hidden items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-2 sm:flex">
                         <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
                         <span className="text-xs font-medium text-neutral-300">
@@ -118,12 +94,6 @@ const AIChat = () => {
                 </div>
 
             </header>
-
-            {showCourseGenerator && user?.role === "INSTRUCTOR" && (
-                <div className="border-b border-white/10 px-4 py-4 sm:px-6 md:px-10">
-                    <CourseGenerator />
-                </div>
-            )}
 
             {/* Main Chat Area */}
             <main className="flex-1 flex flex-col min-h-0">

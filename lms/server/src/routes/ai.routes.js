@@ -4,13 +4,10 @@ import { authMiddleware } from "../middleware/auth.middleware.js";
 import { roleMiddleware } from "../middleware/role.middleware.js";
 import { instructorAccessMiddleware } from "../middleware/instructorAccess.middleware.js";
 import {
-  createAICourseController,
+  createCourseAgentController,
   streamAIController,
 } from "../controllers/ai.controller.js";
-import {
-  uploadAIImage,
-  uploadCourseThumbnail,
-} from "../middleware/aiUpload.middleware.js";
+import { uploadAIImage } from "../middleware/aiUpload.middleware.js";
 import { courseCreateLimiter } from "../middleware/courseRateLimit.middleware.js";
 
 const router = express.Router();
@@ -19,13 +16,13 @@ const router = express.Router();
 router.post("/chat", uploadAIImage, streamAIController);
 
 router.post(
-  "/create-course",
+  "/course-agent",
   authMiddleware,
   roleMiddleware("INSTRUCTOR"),
   instructorAccessMiddleware,
   courseCreateLimiter,
-  uploadCourseThumbnail,
-  createAICourseController
+  uploadAIImage,
+  createCourseAgentController
 );
 
 export default router;

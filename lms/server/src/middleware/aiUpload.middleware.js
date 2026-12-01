@@ -30,4 +30,3 @@ const uploadSingleImage = (fieldName) => (req, res, next) => {
 };
 
 export const uploadAIImage = uploadSingleImage("image");
-export const uploadCourseThumbnail = uploadSingleImage("thumbnail");

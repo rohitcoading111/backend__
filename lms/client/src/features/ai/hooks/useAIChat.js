@@ -7,9 +7,11 @@ import {
     setAIError,
 } from "../aiSclice/aiSlice.js";
 import api from "../../../services/api";
+import isCourseCreationRequest from "../utils/isCourseCreationRequest.js";
 
 const useAIChat = () => {
     const dispatch = useDispatch();
+    const user = useSelector((state) => state.auth.user);
 
     const { messages, loading, error } = useSelector(
         (state) => state.ai
@@ -25,6 +27,38 @@ const useAIChat = () => {
                 image ? `${userMessage}\n\n[Image attached: ${image.name}]` : userMessage
             ));
             dispatch(startAIRequest());
+
+            if (isCourseCreationRequest(prompt)) {
+                if (user?.role !== "INSTRUCTOR") {
+                    dispatch(addAIChunk(
+                        "Course creation is available to instructors only. No course was created."
+                    ));
+                    return;
+                }
+
+                if (!image) {
+                    dispatch(addAIChunk(
+                        "To create a course draft, attach its thumbnail and send the explicit course-creation request again."
+                    ));
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("question", prompt);
+                formData.append("image", image);
+
+                const response = await api.post("/ai/course-agent", formData);
+                const course = response.data?.data?.course;
+
+                if (!course?.title) {
+                    throw new Error("Course creation succeeded without returning its title.");
+                }
+
+                dispatch(addAIChunk(
+                    `Draft created: **${course.title}**. You can add its modules and lectures from your instructor dashboard.`
+                ));
+                return;
+            }
 
             const formData = new FormData();
             formData.append("question", userMessage);
@@ -77,7 +111,11 @@ const useAIChat = () => {
 
         } catch (err) {
             console.error("AI Chat Error:", err);
-            dispatch(setAIError(err.message || "AI response generation failed."));
+            dispatch(setAIError(
+                err.response?.data?.message ||
+                err.message ||
+                "AI response generation failed."
+            ));
         } finally {
             dispatch(finishAIRequest());
         }
