@@ -1,3 +1,4 @@
+
 import {
   ChevronLeft,
   ChevronRight,
@@ -6,46 +7,33 @@ import {
 } from "lucide-react";
 import PremiumSelect from "../../instructor/components/PremiumSelect.jsx";
 
-const badgeClassName =
-  "rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-neutral-300";
+const InterviewQuestionList = ({ categories, questions }) => {
+  return (
+    <section className="rounded-2xl border border-white/10 bg-[#111111] p-4 sm:p-5">
+      {/* Header */}
+      <div className="mb-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-semibold text-white">
+            Existing questions
+          </h3>
 
-const InterviewQuestionList = ({ categories, questions }) => (
-  <section className="min-w-0 rounded-2xl border border-white/10 bg-[#111111] p-4 sm:p-5">
-    <div className="mb-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-base font-semibold text-white">
-          Existing questions
-        </h3>
-        <button
-          type="button"
-          onClick={questions.refresh}
-          disabled={questions.isLoading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-white/10 disabled:opacity-50"
-        >
-          {questions.isLoading ? (
-            <>
-              <LoaderCircle size={13} className="animate-spin" />
-              Loading
-            </>
-          ) : (
-            "Refresh"
-          )}
-        </button>
-      </div>
+          <button
+            onClick={questions.refresh}
+            disabled={questions.loading}
+            className="rounded-lg border border-white/10 px-3 py-2 text-xs text-neutral-300 hover:bg-white/10 disabled:opacity-50"
+          >
+            Refresh
+          </button>
+        </div>
 
-      {questions.notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-200"
-        >
-          {questions.notice}
-        </p>
-      )}
+        {/* Success message */}
+        {questions.notice && (
+          <p className="text-sm text-emerald-300">
+            {questions.notice}
+          </p>
+        )}
 
-      <div>
-        <label htmlFor="interview-question-category-filter" className="sr-only">
-          Filter by category
-        </label>
+        {/* Category filter */}
         <PremiumSelect
           id="interview-question-category-filter"
           options={[
@@ -61,68 +49,62 @@ const InterviewQuestionList = ({ categories, questions }) => (
           emptyText="No categories available"
         />
       </div>
-    </div>
 
-    {questions.error && (
-      <p
-        role="alert"
-        className="mb-3 rounded-xl border border-red-400/20 bg-red-400/10 px-3 py-2.5 text-sm text-red-200"
-      >
-        {questions.error}
-      </p>
-    )}
+      {/* Error */}
+      {questions.error && (
+        <p className="mb-3 text-sm text-red-300">
+          {questions.error}
+        </p>
+      )}
 
-    <div
-      className="min-h-[320px]"
-      aria-busy={questions.isLoading}
-    >
-      {questions.questions.length === 0 && questions.isLoading ? (
-        <div className="flex min-h-[320px] items-center justify-center gap-2 text-sm text-neutral-400">
-          <LoaderCircle size={17} className="animate-spin" />
-          Loading questions...
+      {/* Questions */}
+      {questions.loading && questions.questions.length === 0 ? (
+        <div className="flex justify-center py-10 text-neutral-400">
+          <LoaderCircle className="animate-spin" size={20} />
         </div>
       ) : questions.questions.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-neutral-400">
-          No interview questions match these filters.
+        <p className="py-10 text-center text-sm text-neutral-400">
+          No questions found.
         </p>
       ) : (
-        <div
-          className={
-            questions.isLoading
-              ? "space-y-3 opacity-60"
-              : "space-y-3"
-          }
-        >
+        <div className="space-y-3">
           {questions.questions.map((question) => (
             <article
               key={question._id}
               className="rounded-xl border border-white/10 bg-black/40 p-4"
             >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={badgeClassName}>
+              {/* Category and difficulty */}
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-neutral-300">
                   {question.categoryId?.name || "Uncategorized"}
                 </span>
-                <span className={badgeClassName}>
-                  {(question.difficulty || "BEGINNER").toLowerCase()}
+
+                <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-neutral-300">
+                  {question.difficulty || "BEGINNER"}
                 </span>
+
                 <span className="ml-auto text-xs text-neutral-500">
-                  Order {question.order ?? 0}
+                  Order: {question.order ?? 0}
                 </span>
               </div>
 
-              <h4 className="mt-3 font-semibold leading-6 text-white">
+              {/* Question */}
+              <h4 className="mt-3 font-semibold text-white">
                 {question.title}
               </h4>
+
+              {/* Answer */}
               <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-neutral-400">
                 {question.answer}
               </p>
 
+              {/* Tags */}
               {question.tags?.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-2">
                   {question.tags.map((tag, index) => (
                     <span
-                      key={`${question._id}-${tag}-${index}`}
-                      className="rounded-md bg-white/[0.05] px-2 py-1 text-[11px] text-neutral-400"
+                      key={index}
+                      className="rounded-md bg-white/5 px-2 py-1 text-xs text-neutral-400"
                     >
                       {tag}
                     </span>
@@ -130,21 +112,22 @@ const InterviewQuestionList = ({ categories, questions }) => (
                 </div>
               )}
 
-              <div className="mt-4 flex justify-end gap-2 border-t border-white/[0.07] pt-3">
+              {/* Delete */}
+              <div className="mt-4 flex justify-end border-t border-white/10 pt-3">
                 <button
-                  type="button"
                   onClick={() => questions.removeQuestion(question)}
                   disabled={
-                    questions.isLoading ||
+                    questions.loading ||
                     questions.deletingId === question._id
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-white/10 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-neutral-300 hover:bg-white/10 disabled:opacity-50"
                 >
                   {questions.deletingId === question._id ? (
                     <LoaderCircle size={14} className="animate-spin" />
                   ) : (
                     <Trash2 size={14} />
                   )}
+
                   Delete
                 </button>
               </div>
@@ -152,37 +135,36 @@ const InterviewQuestionList = ({ categories, questions }) => (
           ))}
         </div>
       )}
-    </div>
 
-    <div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-4">
-      <p className="text-xs text-neutral-500">
-        Page {questions.page} of {Math.max(1, questions.pagination.totalPages || 1)}
-      </p>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => questions.goToPage(questions.page - 1)}
-          disabled={questions.isLoading || questions.page <= 1}
-          aria-label="Previous page"
-          className="rounded-lg border border-white/10 p-2 text-neutral-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <ChevronLeft size={16} />
-        </button>
-        <button
-          type="button"
-          onClick={() => questions.goToPage(questions.page + 1)}
-          disabled={
-            questions.isLoading ||
-            questions.page >= (questions.pagination.totalPages || 1)
-          }
-          aria-label="Next page"
-          className="rounded-lg border border-white/10 p-2 text-neutral-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <ChevronRight size={16} />
-        </button>
+      {/* Pagination */}
+      <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
+        <p className="text-xs text-neutral-500">
+          Page {questions.page} of {questions.totalPages}
+        </p>
+
+        <div className="flex gap-2">
+          <button
+            onClick={() => questions.goToPage(questions.page - 1)}
+            disabled={questions.loading || questions.page <= 1}
+            className="rounded-lg border border-white/10 p-2 text-neutral-300 disabled:opacity-40"
+          >
+            <ChevronLeft size={16} />
+          </button>
+
+          <button
+            onClick={() => questions.goToPage(questions.page + 1)}
+            disabled={
+              questions.loading ||
+              questions.page >= questions.totalPages
+            }
+            className="rounded-lg border border-white/10 p-2 text-neutral-300 disabled:opacity-40"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 export default InterviewQuestionList;

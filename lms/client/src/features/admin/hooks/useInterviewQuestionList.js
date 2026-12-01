@@ -8,59 +8,62 @@ const PAGE_SIZE = 10;
 
 const useInterviewQuestionList = () => {
   const [questions, setQuestions] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [deletingId, setDeletingId] = useState("");
+
   const [categoryId, setCategoryId] = useState("ALL");
   const [page, setPage] = useState(1);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [pagination, setPagination] = useState({
-    currentPage: 1,
-    totalPages: 1,
-    totalQuestions: 0,
-  });
+  const [totalPages, setTotalPages] = useState(1);
+  const [deletingId, setDeletingId] = useState("");
+
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    getInterviewQuestions({
-      page,
-      limit: PAGE_SIZE,
-      ...(categoryId !== "ALL" ? { categoryId } : {}),
-    })
-      .then((result) => {
+    const fetchQuestions = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const result = await getInterviewQuestions({
+          page,
+          limit: PAGE_SIZE,
+          categoryId: categoryId === "ALL" ? undefined : categoryId,
+        });
+
         setQuestions(result.questions || []);
-        setPagination(result.pagination);
-        setError("");
-      })
-      .catch((requestError) => {
+        setTotalPages(result.pagination?.totalPages || 1);
+      } catch (err) {
         setError(
-          requestError.response?.data?.message || "Could not load questions.",
+          err.response?.data?.message || "Could not load questions."
         );
-      })
-      .finally(() => setIsLoading(false));
-  }, [categoryId, page, refreshKey]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchQuestions();
+  }, [page, categoryId, reload]);
 
   const changeCategory = (value) => {
     setCategoryId(value);
     setPage(1);
-    setIsLoading(true);
-    setError("");
   };
 
   const refresh = () => {
-    setIsLoading(true);
-    setRefreshKey((current) => current + 1);
+    setReload((previous) => previous + 1);
   };
 
-  const goToPage = (nextPage) => {
-    setPage(nextPage);
-    setIsLoading(true);
+  const goToPage = (newPage) => {
+    setPage(newPage);
   };
 
   const removeQuestion = async (question) => {
-    if (!window.confirm(`Delete "${question.title}"? This cannot be undone.`)) {
-      return;
-    }
+    const confirmed = window.confirm(
+      `Delete "${question.title}"?`
+    );
+
+    if (!confirmed) return;
 
     setDeletingId(question._id);
     setError("");
@@ -68,13 +71,17 @@ const useInterviewQuestionList = () => {
 
     try {
       await deleteInterviewQuestion(question._id);
+
       setNotice("Interview question deleted.");
-      setIsLoading(true);
-      setPage(questions.length === 1 && page > 1 ? page - 1 : page);
-      setRefreshKey((current) => current + 1);
-    } catch (requestError) {
+
+      if (questions.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        refresh();
+      }
+    } catch (err) {
       setError(
-        requestError.response?.data?.message || "Could not delete the question.",
+        err.response?.data?.message || "Could not delete the question."
       );
     } finally {
       setDeletingId("");
@@ -83,13 +90,13 @@ const useInterviewQuestionList = () => {
 
   return {
     questions,
-    isLoading,
+    loading,
     error,
     notice,
     deletingId,
     categoryId,
     page,
-    pagination,
+    totalPages,
     changeCategory,
     refresh,
     goToPage,
