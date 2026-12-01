@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getDashboardReturnPath } from "../../auth/utils/getDashboardPath.js";
+import SEO from "../../../components/SEO.jsx";
 import { useInterviewPrepPage } from "../hooks/useInterviewPrepPage";
 
 import InterviewPrepHeader from "../components/InterviewPrepHeader";
@@ -88,6 +89,15 @@ const InterviewPrepPage = () => {
 
   return (
     <div className="min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-6 lg:px-8">
+      <SEO
+        title="Technical Interview Prep and Questions | LearnHub"
+        description="Prepare for technical interviews with coding questions, topic filters, difficulty levels, and progress tracking on LearnHub."
+        path="/interview"
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Interview Prep", path: "/interview" },
+        ]}
+      />
       <div className="mx-auto max-w-7xl">
         <InterviewPrepHeader returnPath={returnPath} />
 

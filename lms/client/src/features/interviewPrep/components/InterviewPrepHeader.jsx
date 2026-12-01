@@ -12,8 +12,8 @@ const InterviewPrepHeader = ({ returnPath }) => {
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Prepare for your
-            <span className="text-neutral-300"> next interview.</span>
+            Prepare for your next{" "}
+            <span className="text-neutral-300">technical interview.</span>
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-400 sm:text-base">
@@ -34,7 +34,7 @@ const InterviewPrepHeader = ({ returnPath }) => {
             {returnPath === "/" ? "Back to home" : "Back to dashboard"}
           </Link>
           <Link
-            to="/dsa"
+            to="/dsa-practice"
             state={{ returnTo: returnPath }}
             className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2.5 text-xs font-semibold text-neutral-200 transition hover:bg-white/10 sm:px-4 sm:text-sm"
           >

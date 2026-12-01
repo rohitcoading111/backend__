@@ -1,6 +1,7 @@
 import { technologyCategories } from "../data/technologies";
 import { useNavigate } from "react-router-dom";
 import { getAccent } from "./accentColors";
+import SEO from "../../../components/SEO.jsx";
 
 const TechLibraryPage = () => {
   const totalTechnologies = technologyCategories.reduce(
@@ -12,6 +13,15 @@ const TechLibraryPage = () => {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-black px-5 py-12 text-white sm:px-10">
+      <SEO
+        title="Technology Guides and Code Examples | LearnHub"
+        description={`Explore ${totalTechnologies} technology guides, setup instructions, and code examples across ${technologyCategories.length} development categories in the LearnHub Technology Library.`}
+        path="/technologies"
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Technology Library", path: "/technologies" },
+        ]}
+      />
       {/* Background white glow */}
       <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-white/10 blur-[140px]" />
 
@@ -78,7 +88,9 @@ const TechLibraryPage = () => {
 
                     <button
                       type="button"
-                      onClick={() => navigate(`/technologies/${tech.slug}`)}
+                      onClick={() =>
+                        navigate(`/technologies/${encodeURIComponent(tech.slug)}`)
+                      }
                       className={`w-full rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${accent.btn}`}
                     >
                       Explore →

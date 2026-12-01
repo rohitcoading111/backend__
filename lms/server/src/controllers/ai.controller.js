@@ -1,4 +1,4 @@
-import { streamAIResponse } from "../services/ai/ai.service.js";
+import { streamAIResponse } from "../services/ai/tools/ai.service.js";
 import { createCourseWithAgent } from "../services/ai/course-creation-agent.service.js";
 import { isExplicitCourseCreationRequest } from "../services/ai/tools/course-creation-intent.js";
 

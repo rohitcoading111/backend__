@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import SoftwarePackagePlans from "../components/SoftwarePackagePlans.jsx";
 import SoftwarePackageRequestForm from "../components/SoftwarePackageRequestForm.jsx";
 import { getDashboardReturnPath } from "../../auth/utils/getDashboardPath.js";
+import SEO from "../../../components/SEO.jsx";
 
 const SoftwarePackagesPage = () => {
   const user = useSelector((state) => state.auth.user);
@@ -23,6 +24,15 @@ const SoftwarePackagesPage = () => {
 
   return (
     <section className="min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-8">
+      <SEO
+        title="Software Development Packages | LearnHub"
+        description="Compare LearnHub software development packages, explore project support options, and send a request to the LearnHub team."
+        path="/software-packages"
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Software Packages", path: "/software-packages" },
+        ]}
+      />
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 flex items-center justify-between gap-4 border-b border-white/10 pb-5">
           <Link
@@ -52,7 +62,7 @@ const SoftwarePackagesPage = () => {
               </p>
 
               <h1 className="text-3xl font-bold sm:text-5xl">
-                Choose Your Development Plan
+                Software Development Packages
               </h1>
 
               <p className="mt-4 leading-7 text-neutral-400">

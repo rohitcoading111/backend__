@@ -29,7 +29,7 @@ const ChatInput = ({ onSend, loading }) => {
 
                 <form
                     onSubmit={handleSubmit}
-                    className="relative rounded-2xl border border-white/15 bg-[#111111] p-3 shadow-2xl shadow-black/30 transition-all focus-within:border-white/45"
+                    className="ai-chat-composer relative rounded-2xl border border-white/15 bg-[#111111] p-3 shadow-2xl shadow-black/30 transition-all focus-within:border-white/45 focus-within:ring-2 focus-within:ring-white/10"
                 >
 
                     <textarea
@@ -42,9 +42,10 @@ const ChatInput = ({ onSend, loading }) => {
                             }
                         }}
                         placeholder="Message LearnHub AI..."
+                        aria-label="Message LearnHub AI"
                         rows={2}
                         disabled={loading}
-                        className="w-full resize-none bg-transparent px-2 py-2 text-sm leading-6 text-neutral-100 outline-none placeholder:text-neutral-500"
+                        className="block w-full resize-none border-0 bg-transparent px-3 py-2 text-sm leading-6 text-neutral-100 shadow-none outline-none ring-0 placeholder:text-neutral-500 focus:border-0 focus:outline-none focus:ring-0"
                     />
 
                     <div className="flex items-center justify-between mt-2">
@@ -82,7 +83,7 @@ const ChatInput = ({ onSend, loading }) => {
                                 <ImagePlus size={20} />
                             </button>
                             <p className="truncate text-xs text-neutral-500">
-                                {image ? image.name : "Shift + Enter for a new line"}
+                                {image ? image.name : "Enter to send | Shift + Enter for a new line"}
                             </p>
                             {image && (
                                 <button
@@ -103,6 +104,7 @@ const ChatInput = ({ onSend, loading }) => {
 
                         <button
                             type="submit"
+                            aria-label="Send message"
                             disabled={(!question.trim() && !image) || loading}
                             className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-black transition-all hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
                         >

@@ -117,6 +117,11 @@ body,
   outline-offset: 3px;
 }
 
+.ai-chat-composer textarea:focus-visible {
+  outline: none;
+  outline-offset: 0;
+}
+
 /* ========================================
    SURFACES
 ======================================== */

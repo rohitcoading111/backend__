@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { technologyDocs } from "../data/technologyDocs";
 import { getAccent } from "./accentColors";
+import SEO from "../../../components/SEO.jsx";
 
 /* ---------- Copy helper ---------- */
 const copyText = async (text) => {
@@ -126,6 +127,12 @@ const TechnologyDetailPage = () => {
   if (!technology) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-black">
+        <SEO
+          title="Technology Guide Not Found | LearnHub"
+          description="The requested technology guide could not be found in the LearnHub Technology Library."
+          path={`/technologies/${encodeURIComponent(slug ?? "")}`}
+          robots="noindex, nofollow"
+        />
         <h1 className="text-2xl font-bold text-white">Technology not found</h1>
         <button
           type="button"
@@ -140,6 +147,19 @@ const TechnologyDetailPage = () => {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-black px-5 py-10 text-white sm:px-10">
+      <SEO
+        title={`${technology.title} Guide and Examples | LearnHub`}
+        description={`${technology.description} Explore setup guidance, code examples, and related resources in the LearnHub Technology Library.`}
+        path={`/technologies/${encodeURIComponent(slug)}`}
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Technology Library", path: "/technologies" },
+          {
+            name: technology.title,
+            path: `/technologies/${encodeURIComponent(slug)}`,
+          },
+        ]}
+      />
       {/* Background white glow */}
       <div className="pointer-events-none absolute left-1/2 top-0 h-[380px] w-[680px] -translate-x-1/2 rounded-full bg-white/10 blur-[140px]" />
 

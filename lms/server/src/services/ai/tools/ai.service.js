@@ -1,8 +1,8 @@
-import llm from "./llm.service.js";
-import { visionLlm } from "./llm.service.js";
-import { retrieveKnowledge } from "./retrieval.service.js";
-import { searchWeb } from "./browser.service.js";
-import { shouldSearchWeb } from "../ai/keyword.service.js";
+import llm from "../llm.service.js";
+import { visionLlm } from "../llm.service.js";
+import { retrieveKnowledge } from "../retrieval.service.js";
+import { searchWeb } from "../browser.service.js";
+import { shouldSearchWeb } from "../keyword.service.js";
 
 // Generate LearnHub AI response as a stream
 export const streamAIResponse = async function* (question, { image } = {}) {

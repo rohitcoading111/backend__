@@ -11,6 +11,7 @@ import {
     Radio,
 } from "lucide-react";
 import { getDashboardReturnPath } from "../../auth/utils/getDashboardPath.js";
+import SEO from "../../../components/SEO.jsx";
 
 const suggestions = [
     {
@@ -52,6 +53,15 @@ const AIChat = () => {
 
     return (
         <div className="flex min-h-screen flex-col bg-[#080808] text-white">
+            <SEO
+                title="LearnHub AI Learning Assistant"
+                description="Ask the LearnHub AI assistant about courses, live classes, student learning, and platform features."
+                path="/ai-assistant"
+                breadcrumbs={[
+                    { name: "Home", path: "/" },
+                    { name: "AI Assistant", path: "/ai-assistant" },
+                ]}
+            />
 
             {/* Header */}
             <header className="sticky top-0 z-30 flex min-h-[76px] flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#080808]/95 px-4 py-3 backdrop-blur-xl sm:px-6 md:px-10">

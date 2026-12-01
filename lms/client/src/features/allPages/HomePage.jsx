@@ -106,8 +106,8 @@ export default function HomePage() {
   return (
     <main className="learnhub-home min-h-screen overflow-hidden text-white">
       <SEO
-        title="LearnHub – Online Learning Platform"
-        description="Discover expert-led online courses, attend live classes, develop practical skills and track your learning progress with LearnHub."
+        title="Online Courses, DSA Practice & Interview Prep | LearnHub"
+        description="Learn with expert-led online courses, practice data structures and algorithms, prepare for technical interviews, and attend live classes on LearnHub."
         path="/"
       />
       {/* NAVBAR */}
@@ -200,7 +200,7 @@ export default function HomePage() {
                 Interview Prep
               </Link>
               <Link
-                to="/dsa"
+                to="/dsa-practice"
                 state={{ returnTo: "/" }}
                 onClick={() => setMobileMenuOpen(false)}
                 className="learnhub-about-link"
@@ -286,7 +286,7 @@ export default function HomePage() {
               Interview Prep
             </Link>
             <Link
-              to="/dsa"
+              to="/dsa-practice"
               state={{ returnTo: "/" }}
               className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 font-semibold text-white transition hover:border-cyan-400/50 hover:bg-white/10 sm:px-7"
             >

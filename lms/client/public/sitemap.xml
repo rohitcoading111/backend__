@@ -13,6 +13,22 @@
     <loc>https://learnhubcloud.in/contact</loc>
   </url>
   <url>
+    <loc>https://learnhubcloud.in/interview</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://learnhubcloud.in/dsa-practice</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://learnhubcloud.in/software-packages</loc>
+  </url>
+  <url>
+    <loc>https://learnhubcloud.in/ai-assistant</loc>
+  </url>
+  <url>
   <loc>https://learnhubcloud.in/technologies</loc>
   <changefreq>weekly</changefreq>
   <priority>0.8</priority>
@@ -186,6 +202,45 @@
 </url>
 <url>
   <loc>https://learnhubcloud.in/technologies/autocannon</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/%40reduxjs%2Ftoolkit</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/socket.io-client</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/%40livekit%2Fcomponents-react</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/node.js</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/express.js</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/jwt</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/passport-jwt</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/langgraph</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/groq</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/web3-js</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/kafka</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/docker</loc>
+</url>
+<url>
+  <loc>https://learnhubcloud.in/technologies/docker-compose</loc>
 </url>
 
 </urlset>
