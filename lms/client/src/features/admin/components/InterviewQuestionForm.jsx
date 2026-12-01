@@ -1,4 +1,4 @@
-import { LoaderCircle, Pencil, Plus, X } from "lucide-react";
+import { LoaderCircle, Plus } from "lucide-react";
 
 const inputClassName =
   "mt-2 w-full rounded-xl border border-white/10 bg-[#090909] px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-white/40 focus:ring-2 focus:ring-white/10";
@@ -11,22 +11,10 @@ const InterviewQuestionForm = ({
 }) => (
   <form
     onSubmit={form.submitForm}
-    className="h-fit space-y-4 rounded-2xl border border-white/10 bg-[#111111] p-4 sm:p-5"
+    className="h-fit space-y-4 rounded-2xl border border-white/10 bg-[#111111] p-4 sm:p-5 xl:sticky xl:top-6"
   >
     <div className="flex items-center justify-between gap-3">
-      <h3 className="text-base font-semibold text-white">
-        {form.editingId ? "Edit question" : "Add a question"}
-      </h3>
-      {form.editingId && (
-        <button
-          type="button"
-          onClick={form.resetForm}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-400 transition hover:bg-white/10 hover:text-white"
-        >
-          <X size={14} />
-          Cancel
-        </button>
-      )}
+      <h3 className="text-base font-semibold text-white">Add a question</h3>
     </div>
 
     {form.error && (
@@ -157,16 +145,10 @@ const InterviewQuestionForm = ({
     >
       {form.isSaving ? (
         <LoaderCircle size={16} className="animate-spin" />
-      ) : form.editingId ? (
-        <Pencil size={16} />
       ) : (
         <Plus size={17} />
       )}
-      {form.isSaving
-        ? "Saving..."
-        : form.editingId
-          ? "Save changes"
-          : "Add question"}
+      {form.isSaving ? "Saving..." : "Add question"}
     </button>
   </form>
 );

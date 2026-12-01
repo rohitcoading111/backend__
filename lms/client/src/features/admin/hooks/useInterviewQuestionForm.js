@@ -1,8 +1,5 @@
 import { useState } from "react";
-import {
-  createInterviewQuestion,
-  updateInterviewQuestion,
-} from "../services/interviewPrepAdminService.js";
+import { createInterviewQuestion } from "../services/interviewPrepAdminService.js";
 
 const emptyForm = {
   categoryId: "",
@@ -13,9 +10,8 @@ const emptyForm = {
   order: "0",
 };
 
-const useInterviewQuestionForm = (categories, afterSave) => {
+const useInterviewQuestionForm = (categories) => {
   const [form, setForm] = useState(emptyForm);
-  const [editingId, setEditingId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -24,32 +20,6 @@ const useInterviewQuestionForm = (categories, afterSave) => {
   const updateFormField = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
-    setError("");
-    setNotice("");
-  };
-
-  const resetForm = () => {
-    setForm({ ...emptyForm, categoryId: categories[0]?._id || "" });
-    setEditingId("");
-    setError("");
-    setNotice("");
-  };
-
-  const startEditing = (question) => {
-    const categoryId =
-      typeof question.categoryId === "object"
-        ? question.categoryId?._id
-        : question.categoryId;
-
-    setForm({
-      categoryId: categoryId || "",
-      title: question.title || "",
-      answer: question.answer || "",
-      difficulty: question.difficulty || "BEGINNER",
-      tags: (question.tags || []).join(", "),
-      order: String(question.order ?? 0),
-    });
-    setEditingId(question._id);
     setError("");
     setNotice("");
   };
@@ -94,23 +64,12 @@ const useInterviewQuestionForm = (categories, afterSave) => {
 
     setIsSaving(true);
     try {
-      const wasEditing = Boolean(editingId);
-      if (wasEditing) {
-        await updateInterviewQuestion(editingId, question);
-      } else {
-        await createInterviewQuestion(question);
-      }
-
-      resetForm();
-      setNotice(
-        wasEditing
-          ? "Interview question updated."
-          : "Interview question added.",
-      );
-      await afterSave();
-    } catch (error) {
+      await createInterviewQuestion(question);
+      setForm({ ...emptyForm, categoryId: selectedCategoryId });
+      setNotice("Interview question added.");
+    } catch (requestError) {
       setError(
-        error.response?.data?.message || "Could not save the question.",
+        requestError.response?.data?.message || "Could not save the question.",
       );
     } finally {
       setIsSaving(false);
@@ -120,13 +79,10 @@ const useInterviewQuestionForm = (categories, afterSave) => {
   return {
     form,
     selectedCategoryId,
-    editingId,
     isSaving,
     error,
     notice,
     updateFormField,
-    resetForm,
-    startEditing,
     submitForm,
   };
 };

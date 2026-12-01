@@ -15,14 +15,6 @@ export const createInterviewQuestion = async (question) => {
   return response.data;
 };
 
-export const updateInterviewQuestion = async (questionId, question) => {
-  const response = await api.patch(
-    `/interview/questions/${questionId}`,
-    question,
-  );
-  return response.data;
-};
-
 export const deleteInterviewQuestion = async (questionId) => {
   const response = await api.delete(`/interview/questions/${questionId}`);
   return response.data;

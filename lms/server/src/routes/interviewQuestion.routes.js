@@ -3,7 +3,6 @@ import express from "express";
 import {
   getInterviewCategoriesController,
   createInterviewQuestionController,
-  updateInterviewQuestionController,
   deleteInterviewQuestionController,
   getAllInterviewQuestionsController,
   getSingleQuestionController,
@@ -21,7 +20,7 @@ const router = express.Router();
 router.get("/questions", getAllInterviewQuestionsController);
 router.get("/questions/:questionId", getSingleQuestionController);
 
-// Protected Admin CRUD Routes
+// Protected Admin Question Routes
 router.get(
   "/categories",
   authMiddleware,
@@ -35,13 +34,6 @@ router.post(
   superAdminMiddleware,
   createInterviewQuestionValidator,
   createInterviewQuestionController
-);
-
-router.patch(
-  "/questions/:questionId",
-  authMiddleware,
-  superAdminMiddleware,
-  updateInterviewQuestionController
 );
 
 router.delete(

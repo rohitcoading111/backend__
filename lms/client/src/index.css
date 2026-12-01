@@ -235,9 +235,12 @@ body,
   color: #080808 !important;
 }
 
-.admin-monochrome button[class*="bg-indigo-"],
-.admin-monochrome button[class*="bg-emerald-"],
-.admin-monochrome button[class*="bg-red-"] {
+.admin-monochrome button[class^="bg-indigo-"],
+.admin-monochrome button[class*=" bg-indigo-"],
+.admin-monochrome button[class^="bg-emerald-"],
+.admin-monochrome button[class*=" bg-emerald-"],
+.admin-monochrome button[class^="bg-red-"],
+.admin-monochrome button[class*=" bg-red-"] {
   border-color: #d4d4d4 !important;
   background-color: #e5e5e5 !important;
   color: #080808 !important;

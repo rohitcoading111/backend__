@@ -6,15 +6,12 @@ import {
 
 const PAGE_SIZE = 10;
 
-const useAdminInterviewQuestions = () => {
+const useInterviewQuestionList = () => {
   const [questions, setQuestions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deletingId, setDeletingId] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [difficulty, setDifficulty] = useState("ALL");
   const [categoryId, setCategoryId] = useState("ALL");
   const [page, setPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -28,8 +25,6 @@ const useAdminInterviewQuestions = () => {
     getInterviewQuestions({
       page,
       limit: PAGE_SIZE,
-      ...(search ? { search } : {}),
-      ...(difficulty !== "ALL" ? { difficulty } : {}),
       ...(categoryId !== "ALL" ? { categoryId } : {}),
     })
       .then((result) => {
@@ -43,28 +38,7 @@ const useAdminInterviewQuestions = () => {
         );
       })
       .finally(() => setIsLoading(false));
-  }, [categoryId, difficulty, page, refreshKey, search]);
-
-  const submitSearch = (event) => {
-    event.preventDefault();
-    setPage(1);
-    setIsLoading(true);
-    setError("");
-
-    const nextSearch = searchInput.trim();
-    if (nextSearch === search) {
-      setRefreshKey((current) => current + 1);
-    } else {
-      setSearch(nextSearch);
-    }
-  };
-
-  const changeDifficulty = (value) => {
-    setDifficulty(value);
-    setPage(1);
-    setIsLoading(true);
-    setError("");
-  };
+  }, [categoryId, page, refreshKey]);
 
   const changeCategory = (value) => {
     setCategoryId(value);
@@ -79,8 +53,8 @@ const useAdminInterviewQuestions = () => {
   };
 
   const goToPage = (nextPage) => {
-    setIsLoading(true);
     setPage(nextPage);
+    setIsLoading(true);
   };
 
   const removeQuestion = async (question) => {
@@ -107,32 +81,20 @@ const useAdminInterviewQuestions = () => {
     }
   };
 
-  const reloadFirstPage = () => {
-    setIsLoading(true);
-    setPage(1);
-    setRefreshKey((current) => current + 1);
-  };
-
   return {
     questions,
     isLoading,
     error,
     notice,
     deletingId,
-    searchInput,
-    setSearchInput,
-    difficulty,
     categoryId,
     page,
     pagination,
-    submitSearch,
-    changeDifficulty,
     changeCategory,
     refresh,
     goToPage,
     removeQuestion,
-    reloadFirstPage,
   };
 };
 
-export default useAdminInterviewQuestions;
+export default useInterviewQuestionList;
