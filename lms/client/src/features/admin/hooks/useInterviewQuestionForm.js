@@ -24,6 +24,12 @@ const useInterviewQuestionForm = (categories) => {
     setNotice("");
   };
 
+  const updateCategory = (categoryId) => {
+    setForm((current) => ({ ...current, categoryId }));
+    setError("");
+    setNotice("");
+  };
+
   const submitForm = async (event) => {
     event.preventDefault();
     setError("");
@@ -83,6 +89,7 @@ const useInterviewQuestionForm = (categories) => {
     error,
     notice,
     updateFormField,
+    updateCategory,
     submitForm,
   };
 };

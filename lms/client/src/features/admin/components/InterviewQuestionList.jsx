@@ -4,9 +4,7 @@ import {
   LoaderCircle,
   Trash2,
 } from "lucide-react";
-
-const inputClassName =
-  "mt-2 w-full rounded-xl border border-white/10 bg-[#090909] px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-white/40 focus:ring-2 focus:ring-white/10";
+import PremiumSelect from "../../instructor/components/PremiumSelect.jsx";
 
 const badgeClassName =
   "rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-neutral-300";
@@ -44,21 +42,25 @@ const InterviewQuestionList = ({ categories, questions }) => (
         </p>
       )}
 
-      <label>
-        <span className="sr-only">Filter by category</span>
-        <select
+      <div>
+        <label htmlFor="interview-question-category-filter" className="sr-only">
+          Filter by category
+        </label>
+        <PremiumSelect
+          id="interview-question-category-filter"
+          options={[
+            { value: "ALL", label: "All categories" },
+            ...categories.map((category) => ({
+              value: category._id,
+              label: category.name,
+            })),
+          ]}
           value={questions.categoryId}
-          onChange={(event) => questions.changeCategory(event.target.value)}
-          className={`${inputClassName} mt-0`}
-        >
-          <option value="ALL">All categories</option>
-          {categories.map((category) => (
-            <option key={category._id} value={category._id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={questions.changeCategory}
+          placeholder="All categories"
+          emptyText="No categories available"
+        />
+      </div>
     </div>
 
     {questions.error && (

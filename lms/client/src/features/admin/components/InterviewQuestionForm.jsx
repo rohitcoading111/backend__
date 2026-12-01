@@ -1,7 +1,8 @@
 import { LoaderCircle, Plus } from "lucide-react";
+import PremiumSelect from "../../instructor/components/PremiumSelect.jsx";
 
 const inputClassName =
-  "mt-2 w-full rounded-xl border border-white/10 bg-[#090909] px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-neutral-600 focus:border-white/40 focus:ring-2 focus:ring-white/10";
+  "mt-2 w-full rounded-xl border border-white/10 bg-[#090909] px-4 py-3 text-sm text-white outline-none transition duration-200 placeholder:text-neutral-600 hover:border-white/20 focus:border-white/40 focus:ring-4 focus:ring-white/[0.05]";
 
 const InterviewQuestionForm = ({
   categories,
@@ -13,8 +14,11 @@ const InterviewQuestionForm = ({
     onSubmit={form.submitForm}
     className="h-fit space-y-4 rounded-2xl border border-white/10 bg-[#111111] p-4 sm:p-5 xl:sticky xl:top-6"
   >
-    <div className="flex items-center justify-between gap-3">
+    <div className="space-y-1">
       <h3 className="text-base font-semibold text-white">Add a question</h3>
+      <p className="text-sm text-neutral-400">
+        Choose a category, then add the question and its answer.
+      </p>
     </div>
 
     {form.error && (
@@ -34,26 +38,30 @@ const InterviewQuestionForm = ({
       </p>
     )}
 
-    <label className="block text-sm font-medium text-neutral-300">
-      Category
-      <select
-        name="categoryId"
-        value={form.selectedCategoryId}
-        onChange={form.updateFormField}
-        disabled={categoriesLoading || categories.length === 0}
-        required
-        className={inputClassName}
+    <div>
+      <label
+        htmlFor="interview-question-category"
+        className="block text-sm font-medium text-neutral-300"
       >
-        <option value="">
-          {categoriesLoading ? "Loading categories..." : "Select category"}
-        </option>
-        {categories.map((category) => (
-          <option key={category._id} value={category._id}>
-            {category.name}
-          </option>
-        ))}
-      </select>
-    </label>
+        Category
+      </label>
+      <div className="mt-2">
+        <PremiumSelect
+          id="interview-question-category"
+          options={categories.map((category) => ({
+            value: category._id,
+            label: category.name,
+          }))}
+          value={form.selectedCategoryId}
+          onChange={form.updateCategory}
+          disabled={categoriesLoading || categories.length === 0}
+          placeholder={
+            categoriesLoading ? "Loading categories..." : "Select category"
+          }
+          emptyText="No active categories available"
+        />
+      </div>
+    </div>
 
     {categoriesError && (
       <p role="alert" className="text-sm text-red-300">
@@ -73,6 +81,7 @@ const InterviewQuestionForm = ({
         name="title"
         value={form.form.title}
         onChange={form.updateFormField}
+        type="text"
         maxLength={300}
         required
         placeholder="e.g. What is the event loop in JavaScript?"
