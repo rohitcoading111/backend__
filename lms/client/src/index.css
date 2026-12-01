@@ -167,6 +167,84 @@ body,
   border-color: #383838;
 }
 
+/* Black-and-white theme for organization and super-admin workspaces. */
+.admin-monochrome {
+  color: #f5f5f5;
+  color-scheme: dark;
+}
+
+.admin-monochrome [class*="bg-white"],
+.admin-monochrome [class*="bg-slate-50"],
+.admin-monochrome [class*="bg-slate-100"],
+.admin-monochrome [class*="bg-slate-200"],
+.admin-monochrome [class*="bg-indigo-"],
+.admin-monochrome [class*="bg-emerald-"],
+.admin-monochrome [class*="bg-blue-"],
+.admin-monochrome [class*="bg-amber-"],
+.admin-monochrome [class*="bg-red-"] {
+  background-color: #111111 !important;
+}
+
+.admin-monochrome [class*="bg-gradient-to-"] {
+  background-image: linear-gradient(135deg, #1d1d1d, #090909) !important;
+}
+
+.admin-monochrome [class~="text-slate-900"],
+.admin-monochrome [class~="text-slate-800"],
+.admin-monochrome [class~="text-slate-700"],
+.admin-monochrome [class~="text-slate-600"],
+.admin-monochrome [class*="text-indigo-"],
+.admin-monochrome [class*="text-emerald-"],
+.admin-monochrome [class*="text-blue-"],
+.admin-monochrome [class*="text-amber-"],
+.admin-monochrome [class*="text-red-"],
+.admin-monochrome [class*="text-violet-"] {
+  color: #e5e5e5 !important;
+}
+
+.admin-monochrome [class*="border-slate-"],
+.admin-monochrome [class*="border-indigo-"],
+.admin-monochrome [class*="border-emerald-"],
+.admin-monochrome [class*="border-blue-"],
+.admin-monochrome [class*="border-amber-"],
+.admin-monochrome [class*="border-red-"] {
+  border-color: #303030 !important;
+}
+
+.admin-monochrome input,
+.admin-monochrome select,
+.admin-monochrome textarea {
+  border-color: #383838 !important;
+  background-color: #0b0b0b !important;
+  color: #f5f5f5 !important;
+}
+
+.admin-monochrome input::placeholder,
+.admin-monochrome textarea::placeholder {
+  color: #737373 !important;
+}
+
+.admin-monochrome button[class~="bg-white"],
+.admin-monochrome a[class~="bg-white"] {
+  background-color: #f5f5f5 !important;
+  color: #080808 !important;
+}
+
+.admin-monochrome button[class*="bg-indigo-"],
+.admin-monochrome button[class*="bg-emerald-"],
+.admin-monochrome button[class*="bg-red-"] {
+  border-color: #d4d4d4 !important;
+  background-color: #e5e5e5 !important;
+  color: #080808 !important;
+}
+
+.admin-monochrome [class*="hover:bg-slate-"]:hover,
+.admin-monochrome [class*="hover:bg-indigo-"]:hover,
+.admin-monochrome [class*="hover:bg-emerald-"]:hover,
+.admin-monochrome [class*="hover:bg-red-"]:hover {
+  background-color: #262626 !important;
+}
+
 /* ========================================
    BUTTONS
 ======================================== */

@@ -120,7 +120,7 @@ export default function HomePage() {
             Learn<span className="text-cyan-400">Hub</span>
           </Link>
 
-          <div className="learnhub-home-section-links hidden items-center text-sm md:flex">
+          <div className="learnhub-home-section-links hidden items-center text-sm lg:flex">
             <a href="#features" className="learnhub-home-section-link">
               Features
             </a>
@@ -133,48 +133,17 @@ export default function HomePage() {
             <a href="#faq" className="learnhub-home-section-link">
               FAQs
             </a>
-          </div>
-
-          <div className="learnhub-home-nav-actions hidden items-center md:flex">
-            <div className="learnhub-home-page-links flex items-center">
-              <Link
-           to="/founder"
-          className="learnhub-about-link"
-        >
-          Founder
-              </Link>
-              <Link to="/about" className="learnhub-about-link">
-                About
-              </Link>
-              <Link to="/contact" className="learnhub-about-link">
-                Contact
-              </Link>
-              <Link
-           to="/technologies"
-            className="learnhub-about-link"
-          >
-             Technology Library
+            <Link to="/founder" className="learnhub-home-section-link">
+              Founder
             </Link>
-            <Link
-           to="/interview"
-          className="learnhub-about-link"
-        >
-          interview
-              </Link>
-            </div>
-
-            <Link
-              to="/login"
-              className="learnhub-about-link hidden sm:block"
-            >
-              Login
+            <Link to="/about" className="learnhub-home-section-link">
+              About
             </Link>
-
-            <Link
-              to="/register"
-              className="learnhub-about-link"
-            >
-              Get Started
+            <Link to="/contact" className="learnhub-home-section-link">
+              Contact
+            </Link>
+            <Link to="/technologies" className="learnhub-home-section-link">
+              Technology Library
             </Link>
           </div>
 
@@ -184,7 +153,7 @@ export default function HomePage() {
             aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={mobileMenuOpen}
             aria-controls="home-mobile-navigation"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-white md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-white lg:hidden"
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -192,7 +161,7 @@ export default function HomePage() {
           {mobileMenuOpen && (
             <div
               id="home-mobile-navigation"
-              className="absolute left-4 right-4 top-full z-50 grid gap-2 rounded-2xl border border-white/10 bg-[#101010] p-3 shadow-2xl md:hidden"
+              className="absolute left-4 right-4 top-full z-50 grid gap-2 rounded-2xl border border-white/10 bg-[#101010] p-3 shadow-2xl lg:hidden"
             >
               <a href="#features" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
                 Features
@@ -218,6 +187,41 @@ export default function HomePage() {
               </Link>
               <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
                 Contact
+              </Link>
+              <Link to="/technologies" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                Technology Library
+              </Link>
+              <Link
+                to="/interview"
+                state={{ returnTo: "/" }}
+                onClick={() => setMobileMenuOpen(false)}
+                className="learnhub-about-link"
+              >
+                Interview Prep
+              </Link>
+              <Link
+                to="/dsa"
+                state={{ returnTo: "/" }}
+                onClick={() => setMobileMenuOpen(false)}
+                className="learnhub-about-link"
+              >
+                DSA Practice
+              </Link>
+              <Link
+                to="/ai-assistant"
+                state={{ returnTo: "/" }}
+                onClick={() => setMobileMenuOpen(false)}
+                className="learnhub-about-link"
+              >
+                AI Assistant
+              </Link>
+              <Link
+                to="/software-packages"
+                state={{ returnTo: "/" }}
+                onClick={() => setMobileMenuOpen(false)}
+                className="learnhub-about-link"
+              >
+                Software Packages
               </Link>
               <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
                 Login
@@ -255,16 +259,57 @@ export default function HomePage() {
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link
               to="/register"
-              className="rounded-xl bg-cyan-400 px-7 py-3.5 font-bold text-slate-950 transition hover:-translate-y-1 hover:bg-cyan-300"
+              className="rounded-xl bg-cyan-400 px-5 py-3.5 font-bold text-slate-950 transition hover:-translate-y-1 hover:bg-cyan-300 sm:px-7"
             >
-              Start Learning
+              Get Started
             </Link>
 
             <Link
               to="/login"
-              className="rounded-xl border border-white/15 bg-white/5 px-7 py-3.5 font-semibold text-white transition hover:border-cyan-400/50 hover:bg-white/10"
+              className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 font-semibold text-white transition hover:border-cyan-400/50 hover:bg-white/10 sm:px-7"
             >
-              Sign In
+              Login
+            </Link>
+
+            <Link
+              to="/software-packages"
+              state={{ returnTo: "/" }}
+              className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 font-semibold text-white transition hover:border-cyan-400/50 hover:bg-white/10 sm:px-7"
+            >
+              Software Packages
+            </Link>
+            <Link
+              to="/interview"
+              state={{ returnTo: "/" }}
+              className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 font-semibold text-white transition hover:border-cyan-400/50 hover:bg-white/10 sm:px-7"
+            >
+              Interview Prep
+            </Link>
+            <Link
+              to="/dsa"
+              state={{ returnTo: "/" }}
+              className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 font-semibold text-white transition hover:border-cyan-400/50 hover:bg-white/10 sm:px-7"
+            >
+              DSA Practice
+            </Link>
+            <Link
+              to="/ai-assistant"
+              state={{ returnTo: "/" }}
+              className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 font-semibold text-white transition hover:border-cyan-400/50 hover:bg-white/10 sm:px-7"
+            >
+              AI Assistant
+            </Link>
+            <Link to="/founder" className="learnhub-about-action rounded-xl px-5 py-3.5 font-semibold sm:px-7">
+              Founder
+            </Link>
+            <Link to="/about" className="learnhub-about-action rounded-xl px-5 py-3.5 font-semibold sm:px-7">
+              About
+            </Link>
+            <Link to="/contact" className="learnhub-about-action rounded-xl px-5 py-3.5 font-semibold sm:px-7">
+              Contact
+            </Link>
+            <Link to="/technologies" className="learnhub-about-action rounded-xl px-5 py-3.5 font-semibold sm:px-7">
+              Technology Library
             </Link>
           </div>
 

@@ -7,14 +7,14 @@ const ChatMessage = ({ message }) => {
         <div className={`flex gap-3 mb-7 ${isAI ? "justify-start" : "justify-end"}`}>
 
             {isAI && (
-                <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-violet-500/20">
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white text-black">
                     ✦
                 </div>
             )}
 
             <div className={`max-w-[85%] md:max-w-[75%] ${isAI ? "" : "flex flex-col items-end"}`}>
 
-                <p className="text-xs font-semibold text-slate-400 mb-2 px-1">
+                <p className="mb-2 px-1 text-xs font-semibold text-neutral-400">
                     {isAI ? "LearnHub AI" : "You"}
                 </p>
 
@@ -23,7 +23,7 @@ const ChatMessage = ({ message }) => {
     prose-p:text-slate-200
     prose-strong:text-white
     prose-li:text-slate-200
-    prose-a:text-violet-400">
+    prose-a:text-neutral-300">
 
     <ReactMarkdown remarkPlugins={[remarkGfm]}>
         {message.content}
@@ -34,7 +34,7 @@ const ChatMessage = ({ message }) => {
             </div>
 
             {!isAI && (
-                <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-slate-700 flex items-center justify-center text-white text-sm font-semibold">
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.08] text-sm font-semibold text-white">
                     U
                 </div>
             )}

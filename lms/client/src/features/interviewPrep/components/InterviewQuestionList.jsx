@@ -1,5 +1,4 @@
 
-import { useEffect, useRef } from "react";
 import InterviewQuestionCard from "./InterviewQuestionCard";
 
 const InterviewQuestionList = ({
@@ -10,35 +9,9 @@ const InterviewQuestionList = ({
   isQuestionCompleted,
   onCompleteQuestion,
   completionLoading,
-  loadNextPage,
   hasMore,
   loading,
 }) => {
-  const observerRef = useRef(null);
-
-  useEffect(() => {
-    const element = observerRef.current;
-
-    if (!element || !hasMore || loading) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          loadNextPage();
-        }
-      },
-      {
-        root: null,
-        rootMargin: "200px",
-        threshold: 0,
-      }
-    );
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [hasMore, loading, loadNextPage]);
-
   if (!questions?.length && !loading) {
     return (
       <div className="py-16 text-center">
@@ -70,18 +43,10 @@ const InterviewQuestionList = ({
         ))}
       </div>
 
-      {/* Scroll detection element */}
-      {hasMore && (
-        <div
-          ref={observerRef}
-          className="h-20 flex items-center justify-center"
-        >
-          {loading && (
-            <p className="text-sm text-zinc-400">
-              Loading more questions...
-            </p>
-          )}
-        </div>
+      {hasMore && loading && questions.length > 0 && (
+        <p className="py-8 text-center text-sm text-zinc-400">
+          Loading remaining questions...
+        </p>
       )}
 
       {!hasMore && questions.length > 0 && (

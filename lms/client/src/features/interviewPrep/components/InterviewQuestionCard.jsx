@@ -10,17 +10,17 @@ const InterviewQuestionCard = ({
   completionLoading,
 }) => {
   const difficultyStyles = {
-    BEGINNER: "bg-green-500/10 text-green-400 border-green-500/20",
-    INTERMEDIATE: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    ADVANCED: "bg-red-500/10 text-red-400 border-red-500/20",
+    BEGINNER: "bg-white/[0.04] text-neutral-300 border-white/10",
+    INTERMEDIATE: "bg-white/[0.07] text-neutral-200 border-white/15",
+    ADVANCED: "bg-white/[0.1] text-white border-white/20",
   };
 
   return (
     <div
       className={`rounded-xl border bg-zinc-900/60 p-5 transition-all duration-300 ${
         isExpanded
-          ? "border-indigo-500/40 bg-zinc-900"
-          : "border-zinc-800 hover:border-indigo-500/40 hover:bg-zinc-900"
+          ? "border-white/30 bg-[#151515]"
+          : "border-white/10 hover:border-white/30 hover:bg-[#151515]"
       }`}
     >
       {/* Card Header */}
@@ -42,7 +42,7 @@ const InterviewQuestionCard = ({
           </span>
         </div>
 
-        <h3 className="mb-3 text-lg font-semibold text-zinc-100 transition-colors group-hover:text-indigo-400">
+        <h3 className="mb-3 text-lg font-semibold text-zinc-100 transition-colors group-hover:text-white">
           {question.title}
         </h3>
 
@@ -62,7 +62,7 @@ const InterviewQuestionCard = ({
             Interview Question
           </span>
 
-          <span className="text-sm font-medium text-indigo-400">
+          <span className="text-sm font-medium text-neutral-200">
             {isExpanded ? "Hide Answer ↑" : "View Answer ↓"}
           </span>
         </div>

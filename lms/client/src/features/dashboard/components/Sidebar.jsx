@@ -7,6 +7,7 @@ import {
   LogOut,
   Radio,
   Settings2,
+  Sparkles,
   Trophy,
   X,
   ChevronRight,
@@ -24,6 +25,12 @@ const navigationItems = [
     id: "my-courses",
     label: "My courses",
     icon: BookOpen,
+  },
+  {
+    id: "ai-assistant",
+    label: "AI Assistant",
+    icon: Sparkles,
+    path: "/ai-assistant",
   },
   {
     id: "live-classes",
@@ -114,12 +121,12 @@ function Sidebar({
             </p>
 
             <span className="text-[10px] text-neutral-300">
-              01 — 05
+              01 — 06
             </span>
           </div>
 
           <nav className="space-y-1" aria-label="Student navigation">
-            {navigationItems.map(({ id, label, icon: Icon }, index) => {
+            {navigationItems.map(({ id, label, icon: Icon, path }, index) => {
               const isActive = activeSection === id;
 
               return (
@@ -127,7 +134,11 @@ function Sidebar({
                   key={id}
                   type="button"
                   onClick={() => {
-                    onNavigate?.(id);
+                    if (path) {
+                      navigate(path, { state: { returnTo: "/dashboard" } });
+                    } else {
+                      onNavigate?.(id);
+                    }
                     onClose?.();
                   }}
                   aria-current={isActive ? "page" : undefined}

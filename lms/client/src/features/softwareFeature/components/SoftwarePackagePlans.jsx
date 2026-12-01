@@ -33,12 +33,12 @@ const SoftwarePackagePlans = ({ onSelectPackage }) => {
       {packages.map((pkg) => (
         <div
           key={pkg._id}
-          className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:border-blue-500/50"
+          className="flex h-full flex-col rounded-2xl border border-white/10 bg-[#111111] p-6 transition hover:-translate-y-1 hover:border-white/35 hover:bg-[#151515]"
         >
           {/* Header Section */}
           <div>
             <h3 className="text-2xl font-semibold text-white">{pkg.name}</h3>
-            <p className="mt-3 text-3xl font-bold text-blue-400">
+            <p className="mt-3 text-3xl font-bold text-neutral-200">
               ₹{pkg.price?.toLocaleString("en-IN")}
             </p>
             <p className="mt-3 leading-6 text-gray-400">{pkg.description}</p>
@@ -48,7 +48,7 @@ const SoftwarePackagePlans = ({ onSelectPackage }) => {
           <ul className="mt-6 flex-1 space-y-3 border-t border-white/10 pt-6">
             {pkg.features?.map((feature, index) => (
               <li key={feature.key || index} className="flex items-start gap-3">
-                <span className="mt-0.5 text-blue-400">✓</span>
+                <span className="mt-0.5 text-neutral-300">✓</span>
                 <div>
                   <p className="font-medium text-white">
                     {feature.label || feature}
@@ -66,7 +66,7 @@ const SoftwarePackagePlans = ({ onSelectPackage }) => {
           {/* Button: mt-auto isko hamesha bottom mein push karega */}
           <button
             onClick={() => onSelectPackage(pkg)}
-            className="mt-8 w-full cursor-pointer rounded-xl bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
+            className="mt-8 w-full cursor-pointer rounded-xl bg-white px-5 py-3 font-semibold text-black transition hover:bg-neutral-200"
           >
             Choose {pkg.name}
           </button>

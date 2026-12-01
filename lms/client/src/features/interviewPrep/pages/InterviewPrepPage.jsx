@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { getDashboardReturnPath } from "../../auth/utils/getDashboardPath.js";
 import { useInterviewPrepPage } from "../hooks/useInterviewPrepPage";
 
 import InterviewPrepHeader from "../components/InterviewPrepHeader";
@@ -10,6 +12,7 @@ import InterviewTopicsList from "../components/InterviewTopicsList";
 
 const InterviewPrepPage = () => {
   const [selectedTopic, setSelectedTopic] = useState(null);
+  const location = useLocation();
 
   const {
     user,
@@ -26,8 +29,8 @@ const InterviewPrepPage = () => {
     isQuestionCompleted,
     handleCompleteQuestion,
     completionLoading,
-    loadNextPage,
   } = useInterviewPrepPage();
+  const returnPath = getDashboardReturnPath(user, location.state?.returnTo);
 
   // 1. Create topic groups
   const topics = [];
@@ -84,9 +87,9 @@ const InterviewPrepPage = () => {
     : false;
 
   return (
-    <div className="min-h-screen bg-zinc-950 px-4 py-8 text-white sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <InterviewPrepHeader />
+        <InterviewPrepHeader returnPath={returnPath} />
 
         {loading && questions.length === 0 ? (
           <InterviewQuestionSkeleton count={6} />
@@ -117,7 +120,7 @@ const InterviewPrepPage = () => {
             <div className="mb-6">
               <button
                 onClick={() => setSelectedTopic(null)}
-                className="mb-4 text-sm text-indigo-400 hover:text-indigo-300"
+                className="mb-4 text-sm text-neutral-300 hover:text-white"
               >
                 ← Back to Topics
               </button>
@@ -150,7 +153,6 @@ const InterviewPrepPage = () => {
               isQuestionCompleted={isQuestionCompleted}
               onCompleteQuestion={handleCompleteQuestion}
               completionLoading={completionLoading}
-              loadNextPage={loadNextPage}
               hasMore={hasMore}
               loading={loading}
             />

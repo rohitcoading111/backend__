@@ -1,7 +1,7 @@
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
-import { ArrowUpRight, Compass, Play, Code2 } from "lucide-react";
+import { ArrowUpRight, Compass, Play, Code2, Package } from "lucide-react";
 
 import DashboardStats from "../components/DashboardStats.jsx";
 import MyCourses from "../components/MyCourses.jsx";
@@ -100,6 +100,20 @@ function Dashboard({ activeSection = "overview" }) {
 
                 <button
                   type="button"
+                  onClick={() =>
+                    navigate("/software-packages", {
+                      state: { returnTo: "/dashboard" },
+                    })
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#151515] px-5 py-3.5 text-sm font-medium text-white transition hover:bg-[#222] active:scale-95"
+                >
+                  <Package size={17} />
+                  Software Packages
+                  <ArrowUpRight size={16} />
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => navigate("/ai-assistant")}
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
@@ -110,7 +124,11 @@ function Dashboard({ activeSection = "overview" }) {
 
                 <button
                   type="button"
-                  onClick={() => navigate("/dsa")}
+                  onClick={() =>
+                    navigate("/dsa", {
+                      state: { returnTo: "/dashboard" },
+                    })
+                  }
                   className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#151515] px-5 py-3.5 text-sm font-medium text-white transition hover:bg-[#222] active:scale-95"
                 >
                   <Code2 size={17} />
@@ -120,7 +138,11 @@ function Dashboard({ activeSection = "overview" }) {
 
                 <button
                   type="button"
-                  onClick={() => navigate("/interview")}
+                  onClick={() =>
+                    navigate("/interview", {
+                      state: { returnTo: "/dashboard" },
+                    })
+                  }
                   className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#151515] px-5 py-3.5 text-sm font-medium text-white transition hover:bg-[#222] active:scale-95"
                 >
                   <Code2 size={17} />
@@ -176,6 +198,18 @@ function Dashboard({ activeSection = "overview" }) {
                   >
                     <Play size={15} fill="currentColor" />
                     View my courses
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate("/ai-assistant", {
+                        state: { returnTo: "/dashboard" },
+                      })
+                    }
+                    className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#151515] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#222] active:scale-95 sm:ml-3"
+                  >
+                    <Code2 size={15} />
+                    Ask AI about learning
                   </button>
                 </div>
               </article>

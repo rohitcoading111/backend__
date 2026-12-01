@@ -1,5 +1,8 @@
 import { useState, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useSelector } from "react-redux";
+import { Link, useLocation } from "react-router-dom";
+import { getDashboardReturnPath } from "../../auth/utils/getDashboardPath.js";
 
 import useDsaQuestions from "../hooks/useDsaQuestions";
 import useDsaProgress from "../hooks/useDsaProgress";
@@ -120,6 +123,9 @@ const DsaFormModal = ({ question, onClose, onSuccess }) => {
 --------------------------------- */
 
 const DsaDashboard = () => {
+  const user = useSelector((state) => state.auth.user);
+  const location = useLocation();
+  const returnPath = getDashboardReturnPath(user, location.state?.returnTo);
   const [selectedQuestionId, setSelectedQuestionId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState(null);
@@ -289,13 +295,35 @@ const handleDelete = useCallback(
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCreate}
-            className="lh-button-primary w-full sm:w-auto"
-          >
-            + Add Question
-          </button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <Link
+              to={returnPath}
+              className="lh-button-secondary"
+            >
+              {returnPath === "/" ? "Back to home" : "Back to dashboard"}
+            </Link>
+            <Link
+              to="/ai-assistant"
+              state={{ returnTo: returnPath }}
+              className="lh-button-secondary"
+            >
+              AI Assistant
+            </Link>
+            <Link
+              to="/interview"
+              state={{ returnTo: returnPath }}
+              className="lh-button-secondary"
+            >
+              Interview Prep
+            </Link>
+            <button
+              type="button"
+              onClick={handleCreate}
+              className="lh-button-primary w-full sm:w-auto"
+            >
+              + Add Question
+            </button>
+          </div>
         </header>
 
         {/* PROGRESS */}

@@ -16,20 +16,20 @@ const InterviewPrepStats = ({
     {
       label: "Total Questions",
       value: totalQuestions,
-      color: "text-indigo-400",
-      bg: "bg-indigo-500/10",
+      color: "text-white",
+      bg: "bg-white",
     },
     {
       label: "Completed",
       value: completedQuestions,
-      color: "text-emerald-400",
-      bg: "bg-emerald-500/10",
+      color: "text-neutral-300",
+      bg: "bg-neutral-300",
     },
     {
       label: "Remaining",
       value: remainingQuestions,
-      color: "text-amber-400",
-      bg: "bg-amber-500/10",
+      color: "text-neutral-400",
+      bg: "bg-neutral-500",
     },
   ];
 
@@ -61,14 +61,14 @@ const InterviewPrepStats = ({
             Overall Progress
           </span>
 
-          <span className="text-sm font-semibold text-indigo-400">
+          <span className="text-sm font-semibold text-neutral-200">
             {progressPercentage}%
           </span>
         </div>
 
         <div className="h-2.5 overflow-hidden rounded-full bg-zinc-800">
           <div
-            className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+            className="h-full rounded-full bg-white transition-all duration-500"
             style={{ width: `${progressPercentage}%` }}
           />
         </div>

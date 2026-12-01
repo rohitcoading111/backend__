@@ -29,7 +29,7 @@ const ChatInput = ({ onSend, loading }) => {
 
                 <form
                     onSubmit={handleSubmit}
-                    className="relative bg-slate-800/90 border border-slate-700 rounded-2xl p-3 shadow-2xl shadow-black/20 focus-within:border-violet-500/70 transition-all"
+                    className="relative rounded-2xl border border-white/15 bg-[#111111] p-3 shadow-2xl shadow-black/30 transition-all focus-within:border-white/45"
                 >
 
                     <textarea
@@ -44,7 +44,7 @@ const ChatInput = ({ onSend, loading }) => {
                         placeholder="Message LearnHub AI..."
                         rows={2}
                         disabled={loading}
-                        className="w-full resize-none bg-transparent text-slate-100 placeholder:text-slate-500 outline-none px-2 py-2 text-sm leading-6"
+                        className="w-full resize-none bg-transparent px-2 py-2 text-sm leading-6 text-neutral-100 outline-none placeholder:text-neutral-500"
                     />
 
                     <div className="flex items-center justify-between mt-2">
@@ -77,11 +77,11 @@ const ChatInput = ({ onSend, loading }) => {
                                 disabled={loading}
                                 aria-label="Attach image"
                                 title="Attach image"
-                                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-700 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-neutral-400 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <ImagePlus size={20} />
                             </button>
-                            <p className="truncate text-xs text-slate-500">
+                            <p className="truncate text-xs text-neutral-500">
                                 {image ? image.name : "Shift + Enter for a new line"}
                             </p>
                             {image && (
@@ -94,7 +94,7 @@ const ChatInput = ({ onSend, loading }) => {
                                         }
                                     }}
                                     aria-label="Remove attached image"
-                                    className="flex-shrink-0 text-slate-500 hover:text-white"
+                                    className="flex-shrink-0 text-neutral-500 hover:text-white"
                                 >
                                     <X size={16} />
                                 </button>
@@ -104,7 +104,7 @@ const ChatInput = ({ onSend, loading }) => {
                         <button
                             type="submit"
                             disabled={(!question.trim() && !image) || loading}
-                            className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-black transition-all hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             ↑
                         </button>
@@ -114,12 +114,12 @@ const ChatInput = ({ onSend, loading }) => {
                 </form>
 
                 {attachmentError && (
-                    <p role="alert" className="mt-2 text-xs text-red-400">
+                    <p role="alert" className="mt-2 text-xs text-neutral-300">
                         {attachmentError}
                     </p>
                 )}
 
-                <p className="text-center text-[11px] text-slate-500 mt-3">
+                <p className="mt-3 text-center text-[11px] text-neutral-500">
                     LearnHub AI can make mistakes. Verify important information.
                 </p>
 

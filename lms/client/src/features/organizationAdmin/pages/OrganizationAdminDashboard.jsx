@@ -13,6 +13,7 @@ import {
   RefreshCw,
   LogOut,
   GraduationCap,
+  Package,
 } from "lucide-react";
 
 import InstructorSearch from "../components/InstructorSearch.jsx";
@@ -83,7 +84,7 @@ const organizationName = organization?.name || "Your Organization";
   ).length;
 
   return (
-    <main className="min-h-screen bg-[#f4f6fb] px-4 py-6 text-slate-900 sm:px-6 lg:px-8 lg:py-9">
+    <main className="admin-monochrome min-h-screen bg-[#080808] px-4 py-6 text-white sm:px-6 lg:px-8 lg:py-9">
       <div className="mx-auto max-w-[1440px]">
 
         {/* Header */}
@@ -134,6 +135,15 @@ const organizationName = organization?.name || "Your Organization";
 
             {/* Actions */}
             <div className="relative flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
+
+              <Link
+                to="/software-packages"
+                state={{ returnTo: "/organization-admin-dashboard" }}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-3 py-3 text-sm font-semibold text-black transition hover:bg-neutral-200 sm:flex-none sm:px-4"
+              >
+                <Package size={16} />
+                Software Packages
+              </Link>
 
               <button
                 type="button"

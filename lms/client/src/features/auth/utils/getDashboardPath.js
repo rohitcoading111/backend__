@@ -42,3 +42,14 @@ export const getDashboardPath = (user) => {
       throw new Error(`Unsupported user role: ${role}`);
   }
 };
+
+export const getDashboardReturnPath = (user, returnTo) => {
+  if (returnTo) return returnTo;
+  if (!user) return "/";
+
+  if (String(user.role).toUpperCase() === "STUDENT") {
+    return "/dashboard";
+  }
+
+  return getDashboardPath(user);
+};

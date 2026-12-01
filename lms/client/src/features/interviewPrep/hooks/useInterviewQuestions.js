@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchInterviewQuestions } from "../thunks/interviewPrepThunk";
 
@@ -11,9 +12,9 @@ export const useInterviewQuestions = () => {
     error,
   } = useSelector((state) => state.interviewPrep);
 
-  const fetchQuestions = (params = {}) => {
+  const fetchQuestions = useCallback((params = {}) => {
     return dispatch(fetchInterviewQuestions(params));
-  };
+  }, [dispatch]);
 
   return {
     questions,

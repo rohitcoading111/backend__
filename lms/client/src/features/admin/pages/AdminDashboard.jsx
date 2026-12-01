@@ -46,7 +46,7 @@ function AdminDashboard() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f4f6fb] px-4 py-6 text-slate-900 sm:px-6 lg:px-8 lg:py-9">
+    <main className="admin-monochrome min-h-screen bg-[#080808] px-4 py-6 text-white sm:px-6 lg:px-8 lg:py-9">
       <div className="mx-auto max-w-[1440px]">
         {/* Header */}
         <header className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-5 py-6 text-white shadow-xl sm:rounded-[28px] sm:px-9 sm:py-10">
@@ -105,7 +105,11 @@ function AdminDashboard() {
 
               <button
                 type="button"
-                onClick={() => navigate("/ai-assistant")}
+                onClick={() =>
+                  navigate("/ai-assistant", {
+                    state: { returnTo: "/super-admin-dashboard" },
+                  })
+                }
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 <icon name="sparkles" />

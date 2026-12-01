@@ -34,7 +34,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
     >
       {/* Name */}
       <div>
-        <label className="mb-2 block text-sm text-gray-300">
+        <label className="mb-2 block text-sm text-neutral-300">
           Full Name
         </label>
 
@@ -43,7 +43,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
             required: "Name is required",
           })}
           placeholder="Enter your name"
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-blue-500"
+          className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-white/50"
         />
 
         {errors.name && (
@@ -55,7 +55,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
 
       {/* Email */}
       <div>
-        <label className="mb-2 block text-sm text-gray-300">
+        <label className="mb-2 block text-sm text-neutral-300">
           Email
         </label>
 
@@ -68,7 +68,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
             },
           })}
           placeholder="Enter your email"
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-blue-500"
+          className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-white/50"
         />
 
         {errors.email && (
@@ -80,7 +80,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
 
       {/* Phone */}
       <div>
-        <label className="mb-2 block text-sm text-gray-300">
+        <label className="mb-2 block text-sm text-neutral-300">
           Phone Number
         </label>
 
@@ -89,7 +89,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
             required: "Phone number is required",
           })}
           placeholder="Enter your phone number"
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-blue-500"
+          className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-white/50"
         />
 
         {errors.phone && (
@@ -101,7 +101,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
 
       {/* Requirements */}
       <div>
-        <label className="mb-2 block text-sm text-gray-300">
+        <label className="mb-2 block text-sm text-neutral-300">
           Project Requirements
         </label>
 
@@ -111,7 +111,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
           })}
           rows={4}
           placeholder="Describe your project..."
-          className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-blue-500"
+          className="w-full resize-none rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-white/50"
         />
 
         {errors.message && (
@@ -130,7 +130,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
 
       {/* Success */}
       {success && (
-        <p className="text-sm text-green-400">
+        <p className="text-sm text-neutral-300">
           Your request has been submitted successfully!
         </p>
       )}
@@ -139,7 +139,7 @@ const SoftwarePackageRequestForm = ({ selectedPackage }) => {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-xl bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-xl bg-white px-5 py-3 font-semibold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {submitting ? "Submitting..." : "Submit Request"}
       </button>

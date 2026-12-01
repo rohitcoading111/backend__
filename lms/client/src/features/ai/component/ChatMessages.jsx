@@ -21,14 +21,14 @@ const ChatMessages = () => {
 
                 {loading && (
                     <div className="flex items-center gap-3 mb-6">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white text-black">
                             ✦
                         </div>
 
-                        <div className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 flex gap-1.5 items-center">
-                            <span className="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce" />
-                            <span className="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce [animation-delay:150ms]" />
-                            <span className="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                        <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3">
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white" />
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white [animation-delay:150ms]" />
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-white [animation-delay:300ms]" />
                         </div>
                     </div>
                 )}

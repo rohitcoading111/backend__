@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchMyInterviewProgress,
@@ -10,9 +11,9 @@ export const useInterviewProgress = () => {
     (state) => state.interviewPrep
   );
 
-  const fetchProgress = () => {
+  const fetchProgress = useCallback(() => {
     return dispatch(fetchMyInterviewProgress());
-  };
+  }, [dispatch]);
 
   return {
     progress,

@@ -12,11 +12,11 @@ const InterviewTopicCard = ({
   return (
     <div
       onClick={onClick}
-      className="group cursor-pointer rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 transition-all duration-300 hover:border-indigo-500/40 hover:bg-zinc-900"
+      className="group cursor-pointer rounded-xl border border-white/10 bg-[#111111] p-5 transition-all duration-300 hover:border-white/35 hover:bg-[#161616]"
     >
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-zinc-100 transition-colors group-hover:text-indigo-400">
+          <h3 className="text-lg font-semibold text-zinc-100 transition-colors group-hover:text-white">
             {topic}
           </h3>
 
@@ -25,7 +25,7 @@ const InterviewTopicCard = ({
           </p>
         </div>
 
-        <span className="text-sm text-indigo-400 transition-transform duration-300 group-hover:translate-x-1">
+        <span className="text-sm text-neutral-300 transition-transform duration-300 group-hover:translate-x-1">
           →
         </span>
       </div>
@@ -41,7 +41,7 @@ const InterviewTopicCard = ({
 
         <div className="h-2 overflow-hidden rounded-full bg-zinc-800">
           <div
-            className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+            className="h-full rounded-full bg-white transition-all duration-500"
             style={{ width: `${progressPercentage}%` }}
           />
         </div>
@@ -52,7 +52,7 @@ const InterviewTopicCard = ({
           {progressPercentage}% completed
         </span>
 
-        <span className="text-sm font-medium text-indigo-400">
+        <span className="text-sm font-medium text-neutral-200">
           Explore →
         </span>
       </div>

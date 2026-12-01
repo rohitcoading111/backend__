@@ -3,26 +3,35 @@ import ChatInput from "../component/ChatInput";
 import CourseGenerator from "../component/CourseGenerator";
 import useAIChat from "../hooks/useAIChat";
 import { useSelector } from "react-redux";
+import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
+import {
+    ArrowLeft,
+    BookOpen,
+    Building2,
+    GraduationCap,
+    Radio,
+} from "lucide-react";
+import { getDashboardReturnPath } from "../../auth/utils/getDashboardPath.js";
 
 const suggestions = [
     {
-        icon: "📚",
+        icon: BookOpen,
         title: "Course Management",
         question: "What services does LearnHub provide?",
     },
     {
-        icon: "🎥",
+        icon: Radio,
         title: "Live Classes",
         question: "How do live classes work on LearnHub?",
     },
     {
-        icon: "🎓",
+        icon: GraduationCap,
         title: "Student Learning",
         question: "How can students enroll in courses?",
     },
     {
-        icon: "🏢",
+        icon: Building2,
         title: "Organization",
         question: "What can an organization administrator do?",
     },
@@ -30,56 +39,79 @@ const suggestions = [
 
 const AIChat = () => {
     const user = useSelector((state) => state.auth.user);
-    const [showCourseGenerator, setShowCourseGenerator] = useState(false);
+    const location = useLocation();
+    const [showCourseGenerator, setShowCourseGenerator] = useState(
+        Boolean(location.state?.openCourseGenerator)
+    );
     const {
         messages,
         loading,
         error,
         sendMessage,
     } = useAIChat();
+    const returnPath = getDashboardReturnPath(user, location.state?.returnTo);
 
     const handleSuggestion = (question) => {
         sendMessage(question);
     };
 
     return (
-        <div className="min-h-screen bg-[#0B1020] text-white flex flex-col">
+        <div className="flex min-h-screen flex-col bg-[#080808] text-white">
 
             {/* Header */}
-            <header className="h-[76px] border-b border-slate-800/80 flex items-center justify-between px-5 md:px-10">
+            <header className="sticky top-0 z-30 flex min-h-[76px] flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#080808]/95 px-4 py-3 backdrop-blur-xl sm:px-6 md:px-10">
 
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
 
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-xl shadow-lg shadow-violet-500/20">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white text-black">
                         ✦
                     </div>
 
                     <div>
                         <h1 className="font-bold text-lg tracking-tight">
-                            LearnHub <span className="text-violet-400">AI</span>
+                            LearnHub <span className="text-neutral-300">AI</span>
                         </h1>
 
-                        <p className="text-xs text-slate-400">
+                        <p className="hidden text-xs text-neutral-400 sm:block">
                             Your intelligent learning companion
                         </p>
                     </div>
 
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    <Link
+                        to={returnPath}
+                        className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-neutral-200 transition hover:border-white/35 hover:bg-white/10 sm:px-4 sm:text-sm"
+                    >
+                        <ArrowLeft size={15} />
+                        <span className="hidden sm:inline">
+                            {returnPath === "/" ? "Back to home" : "Back to dashboard"}
+                        </span>
+                        <span className="sm:hidden">Back</span>
+                    </Link>
                     {user?.role === "INSTRUCTOR" && (
                         <button
                             type="button"
                             aria-expanded={showCourseGenerator}
                             onClick={() => setShowCourseGenerator((visible) => !visible)}
-                            className="rounded-xl border border-violet-500/40 px-3 py-2 text-xs font-semibold text-violet-300 transition hover:bg-violet-500/10"
+                            className="rounded-xl border border-white/20 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
                         >
-                            {showCourseGenerator ? "Close course builder" : "Create course with AI"}
+                            {showCourseGenerator ? (
+                                "Close course builder"
+                            ) : (
+                                <>
+                                    <span className="sm:hidden">AI Course</span>
+                                    <span className="hidden sm:inline">
+                                        Create course with AI
+                                    </span>
+                                </>
+                            )}
                         </button>
                     )}
-                    <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-2">
-                        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                        <span className="text-xs font-medium text-emerald-400">
+                    <div className="hidden items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-2 sm:flex">
+                        <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+                        <span className="text-xs font-medium text-neutral-300">
                             Online
                         </span>
                     </div>
@@ -88,7 +120,7 @@ const AIChat = () => {
             </header>
 
             {showCourseGenerator && user?.role === "INSTRUCTOR" && (
-                <div className="px-5 pt-5 md:px-10">
+                <div className="border-b border-white/10 px-4 py-4 sm:px-6 md:px-10">
                     <CourseGenerator />
                 </div>
             )}
@@ -102,53 +134,54 @@ const AIChat = () => {
 
                         <div className="max-w-3xl w-full text-center">
 
-                            <div className="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-violet-500/20 to-indigo-500/20 border border-violet-400/20 flex items-center justify-center text-4xl shadow-2xl shadow-violet-900/20 mb-8">
+                            <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-3xl border border-white/15 bg-white/[0.05] text-4xl">
                                 ✦
                             </div>
 
-                            <p className="text-sm font-semibold text-violet-400 mb-4 tracking-widest uppercase">
+                            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-neutral-400">
                                 LearnHub Intelligence
                             </p>
 
-                            <h2 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">
+                            <h2 className="text-3xl font-bold leading-tight tracking-tight md:text-5xl">
                                 How can I help you
-                                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-indigo-400 to-cyan-400">
+                                <span className="block text-neutral-300">
                                     today?
                                 </span>
                             </h2>
 
-                            <p className="text-slate-400 mt-5 max-w-xl mx-auto leading-7 text-sm md:text-base">
+                            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-neutral-400 md:text-base">
                                 Ask me anything about LearnHub, courses,
                                 live classes, student learning and platform features.
                             </p>
 
                             {/* Suggestions */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-10 text-left">
+                            <div className="mt-10 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
 
                                 {suggestions.map((item) => (
                                     <button
                                         key={item.title}
                                         onClick={() => handleSuggestion(item.question)}
                                         disabled={loading}
-                                        className="group p-4 rounded-2xl bg-slate-800/50 border border-slate-700/70 hover:border-violet-500/60 hover:bg-slate-800 transition-all duration-300 text-left"
+                                        className="group rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition-all duration-300 hover:border-white/30 hover:bg-white/[0.07]"
                                     >
                                         <div className="flex items-center justify-between">
 
                                             <div>
-                                                <span className="text-xl">
-                                                    {item.icon}
-                                                </span>
+                                                <item.icon
+                                                    size={19}
+                                                    className="text-neutral-300"
+                                                />
 
-                                                <h3 className="font-semibold text-sm mt-3 text-slate-200 group-hover:text-white">
+                                                <h3 className="mt-3 text-sm font-semibold text-neutral-200 group-hover:text-white">
                                                     {item.title}
                                                 </h3>
 
-                                                <p className="text-xs text-slate-500 mt-1">
+                                                <p className="mt-1 text-xs text-neutral-500">
                                                     Explore LearnHub features
                                                 </p>
                                             </div>
 
-                                            <span className="text-slate-500 group-hover:text-violet-400 group-hover:translate-x-1 transition-all">
+                                            <span className="text-neutral-500 transition-all group-hover:translate-x-1 group-hover:text-white">
                                                 →
                                             </span>
 

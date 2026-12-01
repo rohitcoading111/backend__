@@ -6,6 +6,8 @@ import { useInterviewQuestions } from "./useInterviewQuestions";
 import { useInterviewProgress } from "./useInterviewProgress";
 import { useCompleteInterviewQuestion } from "./useCompleteInterviewQuestion";
 
+const PAGE_SIZE = 50;
+
 export const useInterviewPrepPage = () => {
   const user = useSelector((state) => state.auth.user);
 
@@ -32,23 +34,47 @@ export const useInterviewPrepPage = () => {
   const [difficulty, setDifficulty] = useState("ALL");
   const [expandedQuestionId, setExpandedQuestionId] = useState(null);
 
-  // Fetch first page whenever search or difficulty changes
+  // Load every page so topic counts and question cards include the full result set.
   useEffect(() => {
     const params = {
       page: 1,
-      limit: 10,
+      limit: PAGE_SIZE,
     };
 
     if (search.trim()) params.search = search.trim();
     if (difficulty !== "ALL") params.difficulty = difficulty;
 
-    fetchQuestions(params);
-  }, [search, difficulty]);
+    let activeRequest;
+    let isCurrent = true;
+
+    const fetchAllPages = async () => {
+      activeRequest = fetchQuestions(params);
+      let result = await activeRequest;
+
+      if (!isCurrent || result.meta.requestStatus !== "fulfilled") return;
+
+      const totalPages = result.payload.pagination?.totalPages || 1;
+
+      for (let page = 2; page <= totalPages && isCurrent; page += 1) {
+        activeRequest = fetchQuestions({ ...params, page });
+        result = await activeRequest;
+
+        if (!isCurrent || result.meta.requestStatus !== "fulfilled") return;
+      }
+    };
+
+    void fetchAllPages();
+
+    return () => {
+      isCurrent = false;
+      activeRequest?.abort();
+    };
+  }, [search, difficulty, fetchQuestions]);
 
   // Fetch user progress
   useEffect(() => {
     if (user) fetchProgress();
-  }, [user]);
+  }, [user, fetchProgress]);
 
   // Extract completed question IDs
   const completedQuestionIds = progress.map((item) =>
@@ -76,25 +102,6 @@ export const useInterviewPrepPage = () => {
     }
 
     return result;
-  };
-
-  // Load next page
-  const loadNextPage = () => {
-    if (!pagination || loading) return;
-
-    if (pagination.currentPage >= pagination.totalPages) return;
-
-    const nextPage = pagination.currentPage + 1;
-
-    const params = {
-      page: nextPage,
-      limit: 10,
-    };
-
-    if (search.trim()) params.search = search.trim();
-    if (difficulty !== "ALL") params.difficulty = difficulty;
-
-    fetchQuestions(params);
   };
 
   const completedCount = completedQuestionIds.length;
@@ -127,6 +134,5 @@ export const useInterviewPrepPage = () => {
 
     fetchQuestions,
     fetchProgress,
-    loadNextPage,
   };
 };

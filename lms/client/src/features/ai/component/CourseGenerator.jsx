@@ -39,7 +39,7 @@ const CourseGenerator = () => {
     return (
         <form
             onSubmit={handleSubmit}
-            className="mx-auto mb-6 max-w-4xl rounded-2xl border border-violet-500/30 bg-slate-900/80 p-5 text-left shadow-xl shadow-violet-950/20"
+            className="mx-auto mb-6 max-w-4xl rounded-2xl border border-white/15 bg-[#111111] p-5 text-left shadow-xl shadow-black/30"
         >
             <h2 className="text-lg font-semibold text-white">
                 Create a course with AI
@@ -63,7 +63,7 @@ const CourseGenerator = () => {
                 rows={3}
                 placeholder="For example: A beginner-friendly course on JavaScript fundamentals..."
                 disabled={loading}
-                className="mt-2 w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-white outline-none placeholder:text-slate-500 focus:border-violet-500"
+                className="mt-2 w-full resize-y rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white outline-none placeholder:text-neutral-500 focus:border-white/50"
             />
 
             <label
@@ -98,7 +98,7 @@ const CourseGenerator = () => {
                     type="button"
                     onClick={() => thumbnailInputRef.current?.click()}
                     disabled={loading}
-                    className="rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-sm font-medium text-violet-300 transition hover:bg-violet-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg border border-white/20 bg-white/[0.05] px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     Choose image
                 </button>
@@ -125,7 +125,7 @@ const CourseGenerator = () => {
             <button
                 type="submit"
                 disabled={!prompt.trim() || !thumbnail || loading}
-                className="mt-4 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-4 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 {loading ? "Generating course..." : "Generate course"}
             </button>

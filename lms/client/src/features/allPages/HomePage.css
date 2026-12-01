@@ -17,19 +17,28 @@
 }
 
 .learnhub-home-nav {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: clamp(1rem, 3vw, 2.75rem);
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(0.75rem, 1.5vw, 1.4rem);
 }
 
 .learnhub-home-section-links {
-  justify-content: flex-start;
-  gap: clamp(0.9rem, 2vw, 1.8rem);
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-end;
+  gap: clamp(0.65rem, 1.4vw, 1.4rem);
+}
+
+.learnhub-home-nav > a:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
 }
 
 .learnhub-home-section-link {
   position: relative;
   padding: 0.6rem 0;
   color: #a3a3a3;
+  white-space: nowrap;
   transition: color 200ms ease;
 }
 
@@ -409,7 +418,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .learnhub-home-nav {
     display: flex;
     justify-content: space-between;
