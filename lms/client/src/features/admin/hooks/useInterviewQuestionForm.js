@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { createInterviewQuestion } from "../services/interviewPrepAdminService.js";
+import { useDispatch, useSelector } from "react-redux";
+import { addInterviewQuestion } from "../thunks/interviewQuestionAdminThunks.js";
+import { clearInterviewQuestionFeedback } from "../store/interviewQuestionAdminSlice.js";
 
 const emptyForm = {
   categoryId: "",
@@ -11,48 +13,49 @@ const emptyForm = {
 };
 
 const useInterviewQuestionForm = (categories) => {
+  const dispatch = useDispatch();
+  const { questionSaving, questionSaveError, questionSaveSuccess } =
+    useSelector((state) => state.interviewQuestionAdmin);
   const [form, setForm] = useState(emptyForm);
-  const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [validationError, setValidationError] = useState("");
   const selectedCategoryId = form.categoryId || categories[0]?._id || "";
 
   const updateFormField = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
-    setError("");
-    setNotice("");
+    setValidationError("");
+    dispatch(clearInterviewQuestionFeedback());
   };
 
   const updateCategory = (categoryId) => {
     setForm((current) => ({ ...current, categoryId }));
-    setError("");
-    setNotice("");
+    setValidationError("");
+    dispatch(clearInterviewQuestionFeedback());
   };
 
   const submitForm = async (event) => {
     event.preventDefault();
-    setError("");
-    setNotice("");
+    setValidationError("");
+    dispatch(clearInterviewQuestionFeedback());
 
     const title = form.title.trim();
     const answer = form.answer.trim();
     const order = Number(form.order);
 
     if (!selectedCategoryId) {
-      setError("Select an active category before saving the question.");
+      setValidationError("Select an active category before saving the question.");
       return;
     }
     if (title.length < 5 || title.length > 300) {
-      setError("Question title must be between 5 and 300 characters.");
+      setValidationError("Question title must be between 5 and 300 characters.");
       return;
     }
     if (answer.length < 10) {
-      setError("Answer must be at least 10 characters long.");
+      setValidationError("Answer must be at least 10 characters long.");
       return;
     }
     if (!Number.isInteger(order) || order < 0) {
-      setError("Display order must be a non-negative whole number.");
+      setValidationError("Display order must be a non-negative whole number.");
       return;
     }
 
@@ -68,26 +71,18 @@ const useInterviewQuestionForm = (categories) => {
       order,
     };
 
-    setIsSaving(true);
-    try {
-      await createInterviewQuestion(question);
+    const result = await dispatch(addInterviewQuestion(question));
+    if (addInterviewQuestion.fulfilled.match(result)) {
       setForm({ ...emptyForm, categoryId: selectedCategoryId });
-      setNotice("Interview question added.");
-    } catch (requestError) {
-      setError(
-        requestError.response?.data?.message || "Could not save the question.",
-      );
-    } finally {
-      setIsSaving(false);
     }
   };
 
   return {
     form,
     selectedCategoryId,
-    isSaving,
-    error,
-    notice,
+    isSaving: questionSaving,
+    error: validationError || questionSaveError,
+    notice: questionSaveSuccess,
     updateFormField,
     updateCategory,
     submitForm,

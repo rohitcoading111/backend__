@@ -1,41 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
-import { getAllUsers } from "../services/adminService.js";
+import { useCallback, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchAdminUsers } from "../thunks/adminThunks.js";
 
 function useAdminUsers() {
-  const [users, setUsers] = useState([]);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
-  const [usersError, setUsersError] = useState("");
+  const dispatch = useDispatch();
+  const { users, usersLoading, usersError } = useSelector((state) => state.admin);
 
   const fetchUsers = useCallback(async () => {
-    try {
-      setIsLoadingUsers(true);
-      setUsersError("");
-
-      const response = await getAllUsers();
-
-      if (!response?.success) {
-        throw new Error(
-          response?.message || "Failed to fetch organization admins"
-        );
-      }
-
-      const fetchedUsers = response?.data?.users;
-
-      if (!Array.isArray(fetchedUsers)) {
-        throw new Error("Invalid organization admins response");
-      }
-
-      setUsers(fetchedUsers);
-    } catch (error) {
-      setUsersError(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Unable to load organization admins"
-      );
-    } finally {
-      setIsLoadingUsers(false);
-    }
-  }, []);
+    return dispatch(fetchAdminUsers());
+  }, [dispatch]);
 
   useEffect(() => {
     fetchUsers();
@@ -43,7 +16,7 @@ function useAdminUsers() {
 
   return {
     users,
-    isLoadingUsers,
+    isLoadingUsers: usersLoading,
     usersError,
     fetchUsers,
   };

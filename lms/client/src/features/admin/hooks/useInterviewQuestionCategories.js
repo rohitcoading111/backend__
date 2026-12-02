@@ -1,21 +1,22 @@
-import { useEffect, useState } from "react";
-import { getInterviewCategories } from "../services/interviewPrepAdminService.js";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchInterviewQuestionCategories } from "../thunks/interviewQuestionAdminThunks.js";
 
 const useInterviewQuestionCategories = () => {
-  const [categories, setCategories] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const dispatch = useDispatch();
+  const { categories, categoriesLoading, categoriesError } = useSelector(
+    (state) => state.interviewQuestionAdmin,
+  );
 
   useEffect(() => {
-    getInterviewCategories()
-      .then((result) => setCategories(result.categories || []))
-      .catch((error) =>
-        setError(error.response?.data?.message || "Could not load categories."),
-      )
-      .finally(() => setIsLoading(false));
-  }, []);
+    dispatch(fetchInterviewQuestionCategories());
+  }, [dispatch]);
 
-  return { categories, isLoading, error };
+  return {
+    categories,
+    isLoading: categoriesLoading,
+    error: categoriesError,
+  };
 };
 
 export default useInterviewQuestionCategories;

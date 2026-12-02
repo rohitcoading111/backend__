@@ -1,84 +1,52 @@
 import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
-
+import { useDispatch, useSelector } from "react-redux";
 import {
-  getOrganizationBankDetailsById,
-  rejectOrganizationBankDetails,
-  verifyOrganizationBankDetails,
-} from "../services/organizationBankDetailsService.js";
+  fetchSuperAdminBankDetailsByOrganization,
+  rejectSuperAdminBankDetails,
+  verifySuperAdminBankDetails,
+} from "../thunks/superAdminBankDetailsThunks.js";
+import { clearBankDetailsFeedback } from "../store/superAdminBankDetailsSlice.js";
 import BankVerificationStatus from "./BankVerificationStatus.jsx";
 
 function BankDetailsModal({ organizationId, onClose, onUpdated }) {
-  const [details, setDetails] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
+  const dispatch = useDispatch();
+  const {
+    details,
+    detailsOrganizationId,
+    isLoadingDetails,
+    detailsError,
+    isUpdating,
+    actionError,
+    actionSuccess,
+  } = useSelector((state) => state.superAdminBankDetails);
   const [isRejecting, setIsRejecting] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const isLoading = isLoadingDetails || detailsOrganizationId !== organizationId;
+  const currentDetails = detailsOrganizationId === organizationId ? details : null;
 
   const updateDecision = async (action) => {
-    try {
-      setIsUpdating(true);
-      setError("");
-      setSuccess("");
-
-      const updatedDetails =
-        action === "verify"
-          ? await verifyOrganizationBankDetails(organizationId)
-          : await rejectOrganizationBankDetails(organizationId, rejectionReason);
-
-      setDetails(updatedDetails);
+    dispatch(clearBankDetailsFeedback());
+    const result =
+      action === "verify"
+        ? await dispatch(verifySuperAdminBankDetails(organizationId))
+        : await dispatch(
+            rejectSuperAdminBankDetails({ organizationId, rejectionReason }),
+          );
+    if (
+      verifySuperAdminBankDetails.fulfilled.match(result) ||
+      rejectSuperAdminBankDetails.fulfilled.match(result)
+    ) {
       setIsRejecting(false);
       setRejectionReason("");
-      setSuccess(
-        action === "verify"
-          ? "Bank details verified successfully."
-          : "Bank details rejected successfully."
-      );
       await onUpdated?.();
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          `Unable to ${action} bank details.`
-      );
-    } finally {
-      setIsUpdating(false);
     }
   };
 
   useEffect(() => {
     if (!organizationId) return;
-
-    let isMounted = true;
-
-    const fetchDetails = async () => {
-      try {
-        setIsLoading(true);
-        setError("");
-
-        const response = await getOrganizationBankDetailsById(organizationId);
-        if (isMounted) {
-          setDetails(response || null);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err?.response?.data?.message || err?.message || "Unable to load bank details.");
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    fetchDetails();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [organizationId]);
+    dispatch(fetchSuperAdminBankDetailsByOrganization(organizationId));
+  }, [dispatch, organizationId]);
 
   return (
     <div
@@ -94,7 +62,7 @@ function BankDetailsModal({ organizationId, onClose, onUpdated }) {
         <div className="mb-5 flex items-center justify-between">
           <div>
             <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Organization bank details</p>
-            <h3 id="bank-details-modal-title" className="mt-2 text-2xl font-semibold text-white">{details?.organization?.name || "Bank details"}</h3>
+            <h3 id="bank-details-modal-title" className="mt-2 text-2xl font-semibold text-white">{currentDetails?.organization?.name || "Bank details"}</h3>
           </div>
 
           <button type="button" onClick={onClose} className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-200">
@@ -102,66 +70,66 @@ function BankDetailsModal({ organizationId, onClose, onUpdated }) {
           </button>
         </div>
 
-        {error ? (
-          <div role="alert" className="mb-4 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">{error}</div>
+        {(detailsError || actionError) ? (
+          <div role="alert" className="mb-4 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">{detailsError || actionError}</div>
         ) : null}
-        {success ? (
-          <div role="status" className="mb-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">{success}</div>
+        {actionSuccess ? (
+          <div role="status" className="mb-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">{actionSuccess}</div>
         ) : null}
 
         {isLoading ? (
           <div className="h-52 animate-pulse rounded-2xl bg-white/5" />
-        ) : details ? (
+        ) : currentDetails ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Account holder</p>
-                <p className="mt-2 text-lg font-semibold text-white">{details.accountHolderName}</p>
+                <p className="mt-2 text-lg font-semibold text-white">{currentDetails.accountHolderName}</p>
               </div>
-              <BankVerificationStatus status={details.verificationStatus} />
+              <BankVerificationStatus status={currentDetails.verificationStatus} />
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Bank</p>
-                <p className="mt-2 text-base font-semibold text-white">{details.bankName}</p>
+                <p className="mt-2 text-base font-semibold text-white">{currentDetails.bankName}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Masked account number</p>
-                <p className="mt-2 text-base font-semibold text-white">{details.accountNumber || "XXXX XXXX 0000"}</p>
+                <p className="mt-2 text-base font-semibold text-white">{currentDetails.accountNumber || "XXXX XXXX 0000"}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">IFSC</p>
-                <p className="mt-2 text-base font-semibold text-white">{details.ifscCode}</p>
+                <p className="mt-2 text-base font-semibold text-white">{currentDetails.ifscCode}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Account type</p>
-                <p className="mt-2 text-base font-semibold text-white">{details.accountType}</p>
+                <p className="mt-2 text-base font-semibold text-white">{currentDetails.accountType}</p>
               </div>
             </div>
 
-            {details.bankProof?.url ? (
+            {currentDetails.bankProof?.url ? (
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Bank proof</p>
-                <a href={details.bankProof.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm text-white underline decoration-white/30">
+                <a href={currentDetails.bankProof.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm text-white underline decoration-white/30">
                   Open proof
                 </a>
               </div>
             ) : null}
 
-            {details.submittedBy ? (
+            {currentDetails.submittedBy ? (
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
-                Submitted: {new Date(details.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                Submitted: {new Date(currentDetails.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
               </div>
             ) : null}
 
-            {details.verificationStatus === "REJECTED" && details.rejectionReason ? (
+            {currentDetails.verificationStatus === "REJECTED" && currentDetails.rejectionReason ? (
               <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
-                Rejection reason: {details.rejectionReason}
+                Rejection reason: {currentDetails.rejectionReason}
               </div>
             ) : null}
 
-            {details.verificationStatus === "PENDING" ? (
+            {currentDetails.verificationStatus === "PENDING" ? (
               <div className="space-y-4 border-t border-white/10 pt-5">
                 {isRejecting ? (
                   <label className="block space-y-2 text-sm text-slate-300">
@@ -185,7 +153,7 @@ function BankDetailsModal({ organizationId, onClose, onUpdated }) {
                       onClick={() => {
                         setIsRejecting(false);
                         setRejectionReason("");
-                        setError("");
+                        dispatch(clearBankDetailsFeedback());
                       }}
                       disabled={isUpdating}
                       className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:bg-white/10 disabled:opacity-60"
@@ -196,7 +164,7 @@ function BankDetailsModal({ organizationId, onClose, onUpdated }) {
                     <button
                       type="button"
                       onClick={() => {
-                        setError("");
+                        dispatch(clearBankDetailsFeedback());
                         setIsRejecting(true);
                       }}
                       disabled={isUpdating}

@@ -1,51 +1,33 @@
-import { useCallback, useEffect, useState } from "react";
-
+import { useCallback, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
-  getOrganizationAdminPaymentAnalytics,
-  getOrganizationPaymentAnalytics,
-} from "../services/paymentAnalyticsService.js";
+  fetchOrganizationAdminPaymentAnalytics,
+  fetchOrganizationPaymentAnalytics,
+} from "../thunks/paymentAnalyticsThunks.js";
 
 function useOrganizationAnalytics(organizationId) {
-  const [analytics, setAnalytics] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const dispatch = useDispatch();
+  const { organizationAnalytics, isLoadingOrganization, organizationError } =
+    useSelector((state) => state.paymentAnalytics);
 
-  const fetchAnalytics = useCallback(async ({ silent = false } = {}) => {
-    try {
-      if (!silent) {
-        setIsLoading(true);
-      }
-
-      setError("");
-
-      const payload = organizationId
-        ? await getOrganizationPaymentAnalytics(organizationId)
-        : await getOrganizationAdminPaymentAnalytics();
-
-      const normalizedAnalytics = payload?.data || payload || null;
-
-      setAnalytics(normalizedAnalytics);
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          "Unable to load organization analytics."
-      );
-    } finally {
-      if (!silent) {
-        setIsLoading(false);
-      }
-    }
-  }, [organizationId]);
+  const fetchAnalytics = useCallback(
+    () =>
+      dispatch(
+        organizationId
+          ? fetchOrganizationPaymentAnalytics(organizationId)
+          : fetchOrganizationAdminPaymentAnalytics(),
+      ),
+    [dispatch, organizationId],
+  );
 
   useEffect(() => {
     fetchAnalytics();
   }, [fetchAnalytics]);
 
   return {
-    analytics,
-    isLoading,
-    error,
+    analytics: organizationAnalytics,
+    isLoading: isLoadingOrganization,
+    error: organizationError,
     fetchAnalytics,
   };
 }

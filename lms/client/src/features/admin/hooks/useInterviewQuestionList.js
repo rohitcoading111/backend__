@@ -1,58 +1,52 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
-  deleteInterviewQuestion,
-  getInterviewQuestions,
-} from "../services/interviewPrepAdminService.js";
+  fetchInterviewQuestions,
+  removeInterviewQuestion,
+} from "../thunks/interviewQuestionAdminThunks.js";
 
 const PAGE_SIZE = 10;
 
 const useInterviewQuestionList = () => {
-  const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const dispatch = useDispatch();
+  const {
+    questions,
+    questionsLoading,
+    questionsError,
+    pagination,
+    deletingQuestionId,
+  } = useSelector((state) => state.interviewQuestionAdmin);
   const [notice, setNotice] = useState("");
 
   const [categoryId, setCategoryId] = useState("ALL");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [deletingId, setDeletingId] = useState("");
-
-  const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    const fetchQuestions = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        const result = await getInterviewQuestions({
-          page,
-          limit: PAGE_SIZE,
-          categoryId: categoryId === "ALL" ? undefined : categoryId,
-        });
-
-        setQuestions(result.questions || []);
-        setTotalPages(result.pagination?.totalPages || 1);
-      } catch (err) {
-        setError(
-          err.response?.data?.message || "Could not load questions."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchQuestions();
-  }, [page, categoryId, reload]);
+    dispatch(
+      fetchInterviewQuestions({
+        page,
+        limit: PAGE_SIZE,
+        categoryId: categoryId === "ALL" ? undefined : categoryId,
+      }),
+    );
+  }, [dispatch, page, categoryId]);
 
   const changeCategory = (value) => {
     setCategoryId(value);
     setPage(1);
   };
 
-  const refresh = () => {
-    setReload((previous) => previous + 1);
-  };
+  const refresh = useCallback(
+    () =>
+      dispatch(
+        fetchInterviewQuestions({
+          page,
+          limit: PAGE_SIZE,
+          categoryId: categoryId === "ALL" ? undefined : categoryId,
+        }),
+      ),
+    [dispatch, page, categoryId],
+  );
 
   const goToPage = (newPage) => {
     setPage(newPage);
@@ -65,38 +59,32 @@ const useInterviewQuestionList = () => {
 
     if (!confirmed) return;
 
-    setDeletingId(question._id);
-    setError("");
     setNotice("");
 
-    try {
-      await deleteInterviewQuestion(question._id);
-
+    const result = await dispatch(removeInterviewQuestion(question._id));
+    if (removeInterviewQuestion.fulfilled.match(result)) {
       setNotice("Interview question deleted.");
 
       if (questions.length === 1 && page > 1) {
         setPage(page - 1);
       } else {
-        refresh();
+        await refresh();
       }
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not delete the question."
-      );
-    } finally {
-      setDeletingId("");
     }
   };
+
+  const loading = questionsLoading;
+  const error = questionsError;
 
   return {
     questions,
     loading,
     error,
     notice,
-    deletingId,
+    deletingId: deletingQuestionId,
     categoryId,
     page,
-    totalPages,
+    totalPages: pagination.totalPages || 1,
     changeCategory,
     refresh,
     goToPage,

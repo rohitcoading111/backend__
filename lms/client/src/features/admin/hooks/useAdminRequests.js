@@ -1,108 +1,53 @@
-import { useCallback, useEffect, useState } from "react";
-
+import { useCallback, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
-  getPendingAdminRequests,
-  verifyAdminRequest,
-  approveAdminRequest,
-  rejectAdminRequest,
-} from "../services/adminRequestService.js";
+  approveAdminOrganizationRequest,
+  fetchAdminRequests as fetchAdminRequestsThunk,
+  rejectAdminOrganizationRequest,
+  verifyAdminOrganizationRequest,
+} from "../thunks/adminThunks.js";
+import { clearAdminFeedback } from "../store/adminSlice.js";
 
 function useAdminRequests() {
-  const [requests, setRequests] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const [activeRequestId, setActiveRequestId] = useState(null);
-  const [activeAction, setActiveAction] = useState("");
-
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const dispatch = useDispatch();
+  const {
+    requests,
+    requestsLoading,
+    requestsError,
+    requestSuccess,
+    activeRequestId,
+    activeRequestAction,
+  } = useSelector((state) => state.admin);
 
   // Initial fetch and background refresh
-  const fetchRequests = useCallback(async ({ silent = false } = {}) => {
-    try {
-      if (!silent) setIsLoading(true);
-
-      setError("");
-
-      const response = await getPendingAdminRequests();
-
-      if (!response?.success) {
-        throw new Error(
-          response?.message || "Failed to fetch organization requests"
-        );
-      }
-
-      const fetchedRequests = response?.data?.requests;
-
-      if (!Array.isArray(fetchedRequests)) {
-        throw new Error("Invalid organization requests response");
-      }
-
-      setRequests(fetchedRequests);
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          "Unable to load organization requests"
-      );
-    } finally {
-      if (!silent) setIsLoading(false);
-    }
-  }, []);
+  const fetchRequests = useCallback(
+    ({ silent = false } = {}) => dispatch(fetchAdminRequestsThunk({ silent })),
+    [dispatch],
+  );
 
   // Common action handler
-  const executeAction = async (requestId, action, apiFunction) => {
+  const executeAction = async (requestId, requestThunk, payload = {}) => {
     if (activeRequestId) return false;
 
-    try {
-      setActiveRequestId(requestId);
-      setActiveAction(action);
-      setError("");
-      setSuccess("");
-
-      const response = await apiFunction();
-
-      if (response?.success === false) {
-        throw new Error(
-          response?.message || "Unable to process request"
-        );
-      }
-
-      setSuccess(
-        response?.message || "Request updated successfully"
-      );
-
+    dispatch(clearAdminFeedback("requests"));
+    const result = await dispatch(requestThunk({ requestId, ...payload }));
+    if (requestThunk.fulfilled.match(result)) {
       await fetchRequests({ silent: true });
-
       return true;
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          "Unable to process organization request"
-      );
-
-      return false;
-    } finally {
-      setActiveRequestId(null);
-      setActiveAction("");
     }
+    return false;
   };
 
   const handleVerify = (requestId) =>
-    executeAction(requestId, "VERIFY", () =>
-      verifyAdminRequest(requestId)
-    );
+    executeAction(requestId, verifyAdminOrganizationRequest);
 
   const handleApprove = (requestId) =>
-    executeAction(requestId, "APPROVE", () =>
-      approveAdminRequest(requestId)
-    );
+    executeAction(requestId, approveAdminOrganizationRequest);
 
   const handleReject = (requestId, rejectionReason) =>
-    executeAction(requestId, "REJECT", () =>
-      rejectAdminRequest(requestId, rejectionReason)
-    );
+    executeAction(requestId, rejectAdminOrganizationRequest, {
+      rejectionReason,
+    });
 
   // Fetch when dashboard opens.
   // Poll every 30 seconds while dashboard remains open.
@@ -128,11 +73,11 @@ function useAdminRequests() {
 
   return {
     requests,
-    isLoading,
+    isLoading: requestsLoading,
     activeRequestId,
-    activeAction,
-    error,
-    success,
+    activeAction: activeRequestAction,
+    error: requestsError,
+    success: requestSuccess,
     fetchRequests,
     handleVerify,
     handleApprove,

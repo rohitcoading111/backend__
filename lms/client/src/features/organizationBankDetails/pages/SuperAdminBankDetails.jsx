@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 import BankDetailsModal from "../components/BankDetailsModal.jsx";
 import BankVerificationStatus from "../components/BankVerificationStatus.jsx";
-import useOrganizationBankDetails from "../hooks/useOrganizationBankDetails.js";
+import { fetchSuperAdminBankDetails } from "../thunks/superAdminBankDetailsThunks.js";
 
 function formatDate(dateString) {
   if (!dateString) return "—";
@@ -17,8 +18,20 @@ function formatDate(dateString) {
 }
 
 function SuperAdminBankDetails() {
-  const { bankDetailsList, isLoading, error, fetchBankDetails } = useOrganizationBankDetails({ scope: "all" });
+  const dispatch = useDispatch();
+  const { bankDetailsList, isLoadingList, listError } = useSelector(
+    (state) => state.superAdminBankDetails,
+  );
   const [selectedOrganizationId, setSelectedOrganizationId] = useState(null);
+
+  const fetchBankDetails = useCallback(
+    (options = {}) => dispatch(fetchSuperAdminBankDetails(options)),
+    [dispatch],
+  );
+
+  useEffect(() => {
+    fetchBankDetails();
+  }, [fetchBankDetails]);
 
   return (
     <main
@@ -47,11 +60,11 @@ function SuperAdminBankDetails() {
             <h2 className="text-xl font-semibold text-white">All organizations</h2>
           </div>
 
-          {error ? (
-            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">{error}</div>
+          {listError ? (
+            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">{listError}</div>
           ) : null}
 
-          {isLoading ? (
+          {isLoadingList ? (
             <div className="space-y-3">
               {[1, 2, 3].map((item) => (
                 <div key={item} className="h-24 animate-pulse rounded-2xl bg-white/5" />
