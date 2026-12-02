@@ -20,11 +20,15 @@ const useInterviewQuestionForm = (categories) => {
   const [validationError, setValidationError] = useState("");
   const selectedCategoryId = form.categoryId || categories[0]?._id || "";
 
-  const updateFormField = (event) => {
-    const { name, value } = event.target;
+  const updateFormValue = (name, value) => {
     setForm((current) => ({ ...current, [name]: value }));
     setValidationError("");
     dispatch(clearInterviewQuestionFeedback());
+  };
+
+  const updateFormField = (event) => {
+    const { name, value } = event.target;
+    updateFormValue(name, value);
   };
 
   const updateCategory = (categoryId) => {
@@ -84,6 +88,7 @@ const useInterviewQuestionForm = (categories) => {
     error: validationError || questionSaveError,
     notice: questionSaveSuccess,
     updateFormField,
+    updateFormValue,
     updateCategory,
     submitForm,
   };

@@ -2,6 +2,7 @@ import express from "express";
 
 import {
   getInterviewCategoriesController,
+  createInterviewCategoryController,
   createInterviewQuestionController,
   deleteInterviewQuestionController,
   getAllInterviewQuestionsController,
@@ -13,6 +14,7 @@ import {
 import { superAdminMiddleware } from "../middleware/superAdmin.middleware.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import { createInterviewQuestionValidator } from "../validators/interviewQuestion.validator.js";
+import { createInterviewCategoryValidator } from "../validators/interviewCategory.validator.js";
 
 const router = express.Router();
 
@@ -26,6 +28,14 @@ router.get(
   authMiddleware,
   superAdminMiddleware,
   getInterviewCategoriesController
+);
+
+router.post(
+  "/categories",
+  authMiddleware,
+  superAdminMiddleware,
+  createInterviewCategoryValidator,
+  createInterviewCategoryController
 );
 
 router.post(

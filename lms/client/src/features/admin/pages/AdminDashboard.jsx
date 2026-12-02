@@ -195,7 +195,13 @@ function AdminDashboard() {
           </Link>
         </section>
 
-        <section className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-[#111111]">
+        <section
+          className={`mt-7 rounded-2xl border border-white/10 bg-[#111111] ${
+            showInterviewQuestions
+              ? "relative z-20"
+              : "overflow-hidden"
+          }`}
+        >
           <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]">

@@ -1,5 +1,6 @@
 import {
   createInterviewQuestion,
+  createInterviewCategory,
   deleteInterviewQuestion,
   getActiveInterviewCategories,
   getAllInterviewQuestions,
@@ -41,6 +42,31 @@ export const createInterviewQuestionController = async (req, res) => {
     return res.status(400).json({
       success: false,
       message: error.message,
+    });
+  }
+};
+
+export const createInterviewCategoryController = async (req, res) => {
+  try {
+    const category = await createInterviewCategory(req.body);
+
+    return res.status(201).json({
+      success: true,
+      message: "Interview category created successfully",
+      category,
+    });
+  } catch (error) {
+    if (error.message === "Category already exists" || error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "An interview category with that name or slug already exists.",
+      });
+    }
+
+    console.error("Interview Category Creation Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to create interview category.",
     });
   }
 };

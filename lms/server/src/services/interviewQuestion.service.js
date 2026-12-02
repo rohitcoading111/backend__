@@ -104,6 +104,41 @@ export const getAllInterviewQuestions = async ({
   };
 };
 
+export const createInterviewCategory = async (data) => {
+  const name = data.name.trim();
+  const slug = data.slug.trim().toLowerCase();
+  const { description = "" } = data;
+
+  // Check duplicate category
+  const existingCategory = await InterviewCategory.findOne({
+    $or: [{ name }, { slug }],
+  });
+
+  if (existingCategory) {
+    throw new Error("Category already exists");
+  }
+
+  let order = data.order;
+  if (order === undefined || order === null) {
+    const lastCategory = await InterviewCategory.findOne()
+      .sort({ order: -1 })
+      .select("order")
+      .lean();
+    order = (lastCategory?.order ?? 0) + 1;
+  }
+
+  // Create category
+  const category = await InterviewCategory.create({
+    name,
+    slug,
+    order,
+    description,
+    isActive: true,
+  });
+
+  return category;
+};
+
 export const getSingleQuestion = async (questionId) => {
   const question = await InterviewQuestion.findById(questionId).populate(
     "categoryId",

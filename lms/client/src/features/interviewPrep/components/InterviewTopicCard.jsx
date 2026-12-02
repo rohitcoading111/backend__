@@ -12,11 +12,11 @@ const InterviewTopicCard = ({
   return (
     <div
       onClick={onClick}
-      className="group flex h-[176px] cursor-pointer flex-col justify-between rounded-xl border border-white/10 bg-[#111111] p-5 transition-all duration-300 hover:border-white/35 hover:bg-[#161616]"
+      className="group flex h-[184px] cursor-pointer flex-col justify-between rounded-xl border border-white/10 bg-[#111111] p-5 transition-all duration-300 hover:border-white/35 hover:bg-[#161616]"
     >
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-zinc-100 transition-colors group-hover:text-white">
+          <h3 className="line-clamp-1 text-lg font-semibold text-zinc-100 transition-colors group-hover:text-white">
             {topic}
           </h3>
 

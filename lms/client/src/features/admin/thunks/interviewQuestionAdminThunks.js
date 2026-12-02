@@ -1,6 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
 import {
+  createInterviewCategory,
   createInterviewQuestion,
   deleteInterviewQuestion,
   getInterviewCategories,
@@ -19,6 +20,20 @@ export const fetchInterviewQuestionCategories = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(
         getErrorMessage(error, "Could not load categories."),
+      );
+    }
+  },
+);
+
+export const addInterviewCategory = createAsyncThunk(
+  "interviewQuestionAdmin/addCategory",
+  async (category, { rejectWithValue }) => {
+    try {
+      const response = await createInterviewCategory(category);
+      return response?.category;
+    } catch (error) {
+      return rejectWithValue(
+        getErrorMessage(error, "Could not create the category."),
       );
     }
   },

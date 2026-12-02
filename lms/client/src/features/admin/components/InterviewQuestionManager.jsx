@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { ListChecks, Plus } from "lucide-react";
+import { FolderPlus, ListChecks, Plus } from "lucide-react";
 import InterviewQuestionForm from "./InterviewQuestionForm.jsx";
 import InterviewQuestionList from "./InterviewQuestionList.jsx";
+import InterviewCategoryForm from "./InterviewCategoryForm.jsx";
 import useInterviewQuestionCategories from "../hooks/useInterviewQuestionCategories.js";
 import useInterviewQuestionForm from "../hooks/useInterviewQuestionForm.js";
 import useInterviewQuestionList from "../hooks/useInterviewQuestionList.js";
@@ -27,7 +28,28 @@ const InterviewQuestionManager = () => {
         </p>
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <button
+          type="button"
+          onClick={() => showPanel("category")}
+          aria-expanded={activePanel === "category"}
+          className={`flex items-center gap-3 rounded-xl border p-4 text-left transition ${
+            activePanel === "category"
+              ? "border-white/40 bg-white/10"
+              : "border-white/10 bg-[#111111] hover:bg-white/[0.05]"
+          }`}
+        >
+          <FolderPlus size={19} className="shrink-0 text-white" />
+          <span>
+            <span className="block text-sm font-semibold text-white">
+              Add Category
+            </span>
+            <span className="mt-1 block text-xs text-neutral-400">
+              Create a topic for interview questions.
+            </span>
+          </span>
+        </button>
+
         <button
           type="button"
           onClick={() => showPanel("add")}
@@ -71,6 +93,7 @@ const InterviewQuestionManager = () => {
         </button>
       </div>
 
+      {activePanel === "category" && <InterviewCategoryForm />}
       {activePanel === "add" && <AddQuestionPanel />}
       {activePanel === "list" && <QuestionListPanel />}
     </div>

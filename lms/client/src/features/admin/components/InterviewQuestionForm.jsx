@@ -103,19 +103,26 @@ const InterviewQuestionForm = ({
     </label>
 
     <div className="grid gap-4 sm:grid-cols-2">
-      <label className="block text-sm font-medium text-neutral-300">
-        Difficulty
-        <select
-          name="difficulty"
-          value={form.form.difficulty}
-          onChange={form.updateFormField}
-          className={inputClassName}
+      <div>
+        <label
+          htmlFor="interview-question-difficulty"
+          className="block text-sm font-medium text-neutral-300"
         >
-          <option value="BEGINNER">Beginner</option>
-          <option value="INTERMEDIATE">Intermediate</option>
-          <option value="ADVANCED">Advanced</option>
-        </select>
-      </label>
+          Difficulty
+        </label>
+        <div className="mt-2">
+          <PremiumSelect
+            id="interview-question-difficulty"
+            options={[
+              { value: "BEGINNER", label: "Beginner" },
+              { value: "INTERMEDIATE", label: "Intermediate" },
+              { value: "ADVANCED", label: "Advanced" },
+            ]}
+            value={form.form.difficulty}
+            onChange={(value) => form.updateFormValue("difficulty", value)}
+          />
+        </div>
+      </div>
 
       <label className="block text-sm font-medium text-neutral-300">
         Display order

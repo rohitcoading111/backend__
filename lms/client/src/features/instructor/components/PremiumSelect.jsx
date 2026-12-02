@@ -63,7 +63,12 @@ export default function PremiumSelect({
 
             {/* Dropdown Options */}
             {open && (
-                <ul className="absolute left-0 right-0 z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-white/15 bg-black p-2">
+                <ul
+                    tabIndex={0}
+                    onWheel={(event) => event.stopPropagation()}
+                    style={{ maxHeight: "min(220px, 45vh)" }}
+                    className="absolute left-0 right-0 z-50 mt-2 space-y-1 overflow-y-auto overscroll-contain rounded-xl border border-white/15 bg-black p-2 focus:outline-none"
+                >
 
                     {options.length === 0 ? (
                         <li className="p-3 text-center text-sm text-white/40">

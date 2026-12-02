@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 import {
+  addInterviewCategory,
   addInterviewQuestion,
   fetchInterviewQuestionCategories,
   fetchInterviewQuestions,
@@ -43,6 +44,15 @@ const interviewQuestionAdminSlice = createSlice({
       .addCase(fetchInterviewQuestionCategories.rejected, (state, action) => {
         state.categoriesLoading = false;
         state.categoriesError = action.payload || "Could not load categories.";
+      })
+      .addCase(addInterviewCategory.fulfilled, (state, action) => {
+        const category = action.payload;
+        if (
+          category &&
+          !state.categories.some((existing) => existing._id === category._id)
+        ) {
+          state.categories.push(category);
+        }
       })
       .addCase(fetchInterviewQuestions.pending, (state) => {
         state.questionsLoading = true;
