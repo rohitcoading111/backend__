@@ -1,3 +1,5 @@
+import PremiumSelect from "../../instructor/components/PremiumSelect.jsx";
+
 const InterviewPrepFilters = ({
   search,
   onSearchChange,
@@ -25,17 +27,16 @@ const InterviewPrepFilters = ({
 
       {/* Difficulty Filter */}
       <div className="sm:w-56">
-        <select
+        <PremiumSelect
+          id="interview-difficulty-filter"
+          options={difficulties.map((level) => ({
+            value: level,
+            label: level === "ALL" ? "All Difficulties" : level,
+          }))}
           value={difficulty}
-          onChange={(e) => onDifficultyChange(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-neutral-300 outline-none transition focus:border-white/40"
-        >
-          {difficulties.map((level) => (
-            <option key={level} value={level}>
-              {level === "ALL" ? "All Difficulties" : level}
-            </option>
-          ))}
-        </select>
+          onChange={onDifficultyChange}
+          placeholder="All Difficulties"
+        />
       </div>
     </div>
   );
