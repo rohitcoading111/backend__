@@ -372,7 +372,7 @@ export default function InstructorDashboard() {
       <div className="min-h-screen lg:pl-64">
 
         {/* Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-white/10 bg-black/70 px-4 backdrop-blur-xl sm:h-20 sm:px-8">
+        <header className="sticky top-0 z-30 flex h-auto min-h-16 items-center justify-between gap-3 border-b border-white/10 bg-black/70 px-4 py-3 backdrop-blur-xl sm:min-h-20 sm:px-8 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -395,7 +395,7 @@ export default function InstructorDashboard() {
           </div>
 
           {activeSection === "courses" && !isFormOpen && (
-            <div className="flex shrink-0 flex-col items-stretch gap-2">
+            <div className="flex shrink-0 flex-col items-stretch gap-2 lg:flex-row">
               <button
                 type="button"
                 onClick={handleCreateCourse}

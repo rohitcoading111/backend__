@@ -2,45 +2,20 @@ import { z } from "zod";
 import { tool } from "@langchain/core/tools";
 import { createCourse } from "../../course.services.js";
 
-export const createCourseSchema = {
-  title: z
-    .string()
-    .min(3)
-    .max(150)
-    .describe("The title of the course"),
+// 1. Form/Schema jo AI ko batayega ki kya data chahiye
+const courseSchema = z.object({
+  title: z.string().min(3).max(150).describe("The title of the course"),
+  description: z.string().min(10).max(2000).describe("Detailed description"),
+  price: z.number().min(0).describe("Course price in INR (0 if not mentioned)"),
+  category: z.string().min(2).max(50).describe("Course category"),
+  level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).describe("Difficulty level"),
+});
 
-  description: z
-    .string()
-    .min(10)
-    .max(2000)
-    .describe("A detailed description of the course"),
-
-  price: z
-    .number()
-    .min(0)
-    .describe("The course price in INR"),
-
-  category: z
-    .string()
-    .min(2)
-    .max(50)
-    .describe("The course category"),
-
-  level: z
-    .enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"])
-    .describe("The course difficulty level"),
-};
-
-export const createCourseInputSchema = z.object(createCourseSchema);
-
-export const createCourseTool = ({
-  instructorId,
-  organizationId,
-  file,
-  onCourseCreated,
-}) =>
-  tool(
+// 2. Simple Tool Function
+export const buildCreateCourseTool = ({ instructorId, organizationId, file }) => {
+  return tool(
     async (courseData) => {
+      // Seedha DB mein save karo aur course object return kar do
       const course = await createCourse({
         courseData,
         instructorId,
@@ -48,18 +23,12 @@ export const createCourseTool = ({
         file,
       });
 
-      onCourseCreated?.(course);
-
-      return JSON.stringify({
-        id: course._id.toString(),
-        title: course.title,
-        status: course.status,
-      });
+      return course;
     },
     {
       name: "create_course",
-      description:
-        "Create one LearnHub course draft from the instructor's explicit request.",
-      schema: createCourseInputSchema,
-    },
+      description: "Create one LearnHub course draft from the instructor's request.",
+      schema: courseSchema,
+    }
   );
+};
