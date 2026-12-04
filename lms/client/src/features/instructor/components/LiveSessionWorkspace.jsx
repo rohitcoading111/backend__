@@ -27,6 +27,9 @@ function LiveSessionWorkspace() {
   const isActiveSession = Boolean(
     activeSession && activeSessionCourseId === selectedCourseId
   );
+  const isRecordingEnabled = isActiveSession
+    ? Boolean(activeSession.recordingEnabled)
+    : recordingEnabled;
   const isCheckingActiveSession = Boolean(
     selectedCourseId &&
       (activeSessionCourseId !== selectedCourseId || loading)
@@ -37,7 +40,6 @@ function LiveSessionWorkspace() {
     label: course.title,
     badge: course.status === "DRAFT" ? "Draft" : undefined,
   }));
-
   return (
     <div className="text-white">
       {/* Header */}
@@ -100,35 +102,36 @@ function LiveSessionWorkspace() {
           </div>
         )}
         {/* Recording Settings */}
-<div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-  <div>
-    <p className="font-medium text-white">
-      Record live session
-    </p>
-    <p className="mt-1 text-xs text-white/40">
-      Save your live class recording for students.
-    </p>
-  </div>
+        <div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <div>
+            <p className="font-medium text-white">
+              {isRecordingEnabled ? "Recording Enabled" : "Recording Disabled"}
+            </p>
+            <p className="mt-1 text-xs text-white/40">
+              Choose whether to record your next live session.
+            </p>
+          </div>
 
-  <button
-    type="button"
-    role="switch"
-    aria-checked={recordingEnabled}
-    disabled={loading || isActiveSession}
-    onClick={() => setRecordingEnabled((prev) => !prev)}
-    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-      recordingEnabled ? "bg-white" : "bg-white/20"
-    } disabled:cursor-not-allowed disabled:opacity-50`}
-  >
-    <span
-      className={`absolute top-1 h-5 w-5 rounded-full transition-all ${
-        recordingEnabled
-          ? "left-6 bg-black"
-          : "left-1 bg-white"
-      }`}
-    />
-  </button>
-</div>
+          <button
+            type="button"
+            role="switch"
+            aria-label={`${
+              isRecordingEnabled ? "Disable" : "Enable"
+            } live session recording`}
+            aria-checked={isRecordingEnabled}
+            disabled={loading || isActiveSession}
+            onClick={() => setRecordingEnabled((previous) => !previous)}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+              isRecordingEnabled ? "bg-white" : "bg-white/20"
+            } disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            <span
+              className={`absolute top-1 h-5 w-5 rounded-full transition-all ${
+                isRecordingEnabled ? "left-6 bg-black" : "left-1 bg-white"
+              }`}
+            />
+          </button>
+        </div>
 
         {isActiveSession && (
           <p className="mt-5 rounded-xl border border-white/20 bg-white/[0.04] px-4 py-3 text-sm text-white/80">
@@ -152,8 +155,7 @@ function LiveSessionWorkspace() {
           disabled={
             !selectedCourseId ||
             loading ||
-            isCheckingActiveSession ||
-            Boolean(error || resumeError)
+            isCheckingActiveSession
           }
           className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-black transition-all hover:bg-white/85 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100 ${focusRing}`}
         >

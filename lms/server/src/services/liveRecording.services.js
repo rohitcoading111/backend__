@@ -32,17 +32,16 @@ export const startRecordingForSession = async (
     liveSession: sessionId,
   });
 
-  // Prevent duplicate recording
-  if (recording?.status === "RECORDING") {
-    return recording;
-  }
+if (recording?.status === "RECORDING") {
+  return recording;
+}
 
-  if (
-    recording &&
-    ["PROCESSING", "COMPLETED"].includes(recording.status)
-  ) {
-    throw new Error("Recording has already been stopped");
-  }
+if (
+  recording &&
+  ["PROCESSING", "COMPLETED"].includes(recording.status)
+) {
+  throw new Error("Recording has already been stopped");
+}
 
   // 5. Create recording document if it doesn't exist
   if (!recording) {
@@ -103,8 +102,12 @@ export const stopRecordingForSession = async (
   }
 
   if (recording.status !== "RECORDING") {
-    throw new Error("Recording is not active");
-  }
+  console.log(
+    `Recording is not active. Current status: ${recording.status}`
+  );
+
+  return recording;
+}
 
   await stopRoomRecording(recording.egressId);
 

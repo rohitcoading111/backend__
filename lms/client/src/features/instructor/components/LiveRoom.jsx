@@ -52,19 +52,54 @@ function ControlButton({
   );
 }
 
-function StreamCard({ title, live, children }) {
+function StreamCard({
+  title,
+  live,
+  recordingStatus,
+  recordingActive,
+  recordingFailed,
+  recordingIndicatorClass,
+  recordingTitle,
+  children,
+}) {
+  const recordingDotClass = recordingActive
+    ? "animate-pulse bg-red-300 motion-reduce:animate-none"
+    : recordingFailed
+      ? "bg-red-300"
+      : ["Saving recording", "Recording starting"].includes(recordingStatus)
+        ? "animate-pulse bg-amber-200 motion-reduce:animate-none"
+        : recordingStatus === "Recording saved"
+          ? "bg-emerald-300"
+          : "bg-white/40";
+
   return (
     <section className="overflow-hidden rounded-3xl border border-white/10 bg-black">
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
         <h2 className="text-sm font-medium text-white/80">{title}</h2>
-        <span className="inline-flex items-center gap-2 text-xs text-white/40">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              live ? "bg-white" : "border border-white/50"
-            }`}
-          />
-          {live ? "On" : "Off"}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          {recordingStatus && (
+            <span
+              role="status"
+              aria-live="polite"
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${recordingIndicatorClass}`}
+              title={recordingTitle}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${recordingDotClass}`} />
+              {recordingActive && (
+                <span className="font-bold tracking-wider">REC</span>
+              )}
+              {recordingStatus}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-2 text-xs text-white/40">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                live ? "bg-white" : "border border-white/50"
+              }`}
+            />
+            {live ? "On" : "Off"}
+          </span>
+        </div>
       </div>
       {children}
     </section>
@@ -121,8 +156,30 @@ const {
     loadMoreMessages,
   } = useLiveChat(session?._id);
 
+  const { recording } = useSelector((state) => state.liveSession);
+
   const currentUserId = user?._id || user?.id;
   const userRole = user?.role;
+  const isRecording = recording?.status === "RECORDING";
+  const isRecordingFailed = recording?.status === "FAILED";
+  const recordingStatus = !session?.recordingEnabled
+    ? "Recording off"
+    : {
+        RECORDING: "On",
+        PROCESSING: "Saving recording",
+        COMPLETED: "Recording saved",
+        FAILED: "Recording failed",
+        NOT_STARTED: "Recording starting",
+      }[recording?.status] || "Recording starting";
+  const recordingIndicatorClass = isRecording
+    ? "border-red-400/40 bg-red-500/15 text-red-200"
+    : isRecordingFailed
+      ? "border-red-400/30 bg-red-500/10 text-red-200"
+      : recording?.status === "PROCESSING"
+        ? "border-amber-300/30 bg-amber-300/10 text-amber-100"
+        : recording?.status === "COMPLETED"
+          ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+          : "border-white/20 bg-white/[0.04] text-white/60";
 
   const videoRef = useRef(null);
   const screenRef = useRef(null);
@@ -342,6 +399,11 @@ useEffect(() => {
             <StreamCard
               title="Instructor camera"
               live={isCameraEnabled && isConnected}
+              recordingStatus={recordingStatus}
+              recordingActive={isRecording}
+              recordingFailed={isRecordingFailed}
+              recordingIndicatorClass={recordingIndicatorClass}
+              recordingTitle={recording?.failureReason || recordingStatus}
             >
               <div className="flex aspect-video items-center justify-center bg-white/[0.03]">
                 {isCameraEnabled && isConnected ? (

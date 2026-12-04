@@ -8,6 +8,7 @@ import {
   endLiveSessionThunk,
   getActiveLiveSessionThunk,
 } from "../thunks/liveSessionThunk";
+import { clearLiveSessionError } from "../store/liveSessionSlice";
 
 function useLiveSession() {
   const dispatch = useDispatch();
@@ -20,6 +21,7 @@ function useLiveSession() {
     activeSessionCourseId,
     loading,
     error,
+    recording,
   } = useSelector((state) => state.liveSession);
 
   const [selectedCourseId, setSelectedCourseId] = useState(
@@ -35,11 +37,15 @@ function useLiveSession() {
 
   const handleCourseChange = (courseId) => {
     setResumeError(null);
+    dispatch(clearLiveSessionError());
     setSelectedCourseId(courseId);
   };
 
   // Continue an active session, or start a new one if none exists.
   const handleStartLive = async (recordingEnabled = true) => {
+    setResumeError(null);
+    dispatch(clearLiveSessionError());
+
     if (!selectedCourseId) {
       alert("Please select a course");
       return;
@@ -121,6 +127,7 @@ function useLiveSession() {
     resumeError,
     loading,
     error,
+    recording,
   };
 }
 

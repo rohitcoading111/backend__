@@ -24,7 +24,8 @@ export const createLiveSessionController = async (req, res) => {
     const result = await createLiveSession(
       courseId,
       instructorId,
-      req.organizationId
+      req.organizationId,
+      recordingEnabled,
     );
 
     return res.status(201).json({
@@ -34,6 +35,7 @@ export const createLiveSessionController = async (req, res) => {
         session: result.session,
         token: result.token,
         liveKitUrl: result.liveKitUrl,
+        recording: result.recording,
       },
     });
   } catch (error) {

@@ -17,6 +17,7 @@ const initialState = {
   activeSessionCourseId: null,
   loading: false,
   error: null,
+  recording:null,
 };
 
 const liveSessionSlice = createSlice({
@@ -35,6 +36,7 @@ const liveSessionSlice = createSlice({
       state.room = null;
       state.activeSessionCourseId = null;
       state.error = null;
+      state.recording = null;
     },
   },
 
@@ -45,9 +47,11 @@ const liveSessionSlice = createSlice({
       .addCase(createLiveSessionThunk.pending, (state) => {
         state.loading = true;
         state.error = null;
+        state.recording = null;
       })
       .addCase(createLiveSessionThunk.fulfilled, (state, action) => {
         state.loading = false;
+        state.recording = action.payload.recording;
 
         state.session = action.payload.session;
         state.token = action.payload.token;
@@ -67,6 +71,7 @@ const liveSessionSlice = createSlice({
       .addCase(getActiveLiveSessionThunk.pending, (state, action) => {
         state.loading = true;
         state.error = null;
+        state.recording = null;
         state.activeSessionCourseId = action.meta.arg;
         state.activeSession = null;
         state.session = null;
@@ -81,6 +86,7 @@ const liveSessionSlice = createSlice({
         state.session = action.payload?.session || null;
         state.token = action.payload?.token || null;
         state.liveKitUrl = action.payload?.liveKitUrl || null;
+        state.recording = action.payload?.recording || null;
       })
       .addCase(getActiveLiveSessionThunk.rejected, (state, action) => {
         if (state.activeSessionCourseId !== action.meta.arg) return;
@@ -103,6 +109,7 @@ const liveSessionSlice = createSlice({
         state.liveKitUrl = null;
         state.room = null;
         state.activeSessionCourseId = null;
+        state.recording = null;
       })
       .addCase(endLiveSessionThunk.rejected, (state, action) => {
         state.loading = false;
