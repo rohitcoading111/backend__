@@ -9,6 +9,7 @@ import {
 
 const initialState = {
   modules: [],
+  courseId: null,
   loading: false,
   error: null,
 };
@@ -20,6 +21,7 @@ const moduleSlice = createSlice({
   reducers: {
     clearModules(state) {
       state.modules = [];
+      state.courseId = null;
       state.error = null;
     },
 
@@ -31,18 +33,23 @@ const moduleSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Fetch modules
-      .addCase(fetchCourseModules.pending, (state) => {
+      .addCase(fetchCourseModules.pending, (state, action) => {
         state.loading = true;
         state.error = null;
+        state.courseId = action.meta.arg;
+        state.modules = [];
       })
       .addCase(fetchCourseModules.fulfilled, (state, action) => {
+        if (state.courseId !== action.meta.arg) return;
+
         state.loading = false;
 
-        // Adjust this if your backend returns a different response shape.
         const response = action.payload;
         state.modules = response?.data?.modules ?? [];
       })
       .addCase(fetchCourseModules.rejected, (state, action) => {
+        if (state.courseId !== action.meta.arg) return;
+
         state.loading = false;
         state.error = action.payload || "Failed to fetch modules";
       })

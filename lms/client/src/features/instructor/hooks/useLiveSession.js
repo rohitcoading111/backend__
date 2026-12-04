@@ -42,7 +42,11 @@ function useLiveSession() {
   };
 
   // Continue an active session, or start a new one if none exists.
-  const handleStartLive = async (recordingEnabled = true) => {
+  const handleStartLive = async (
+    moduleId,
+    title,
+    recordingEnabled = true
+  ) => {
     setResumeError(null);
     dispatch(clearLiveSessionError());
 
@@ -78,9 +82,21 @@ function useLiveSession() {
         return;
       }
 
+      if (!moduleId) {
+        setResumeError("Please select a module before starting the live session.");
+        return;
+      }
+
+      if (typeof title !== "string" || title.trim().length < 3) {
+        setResumeError("Please enter a title for today's live class.");
+        return;
+      }
+
       const result = await dispatch(
         createLiveSessionThunk({
           courseId: selectedCourseId,
+          moduleId,
+          title: title.trim(),
           recordingEnabled,
         })
       ).unwrap();

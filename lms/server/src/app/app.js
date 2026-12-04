@@ -32,6 +32,10 @@ import { globalApiLimiter } from "../middleware/globalRateLimit.middleware.js";
 const app = express();
 
 app.use(cookieParser());
+app.use(
+  "/api/live-recordings/webhook",
+  express.raw({ type: "application/webhook+json" })
+);
 app.use(express.json());
 
 const configuredOrigins = (process.env.FRONTEND_URL || "")

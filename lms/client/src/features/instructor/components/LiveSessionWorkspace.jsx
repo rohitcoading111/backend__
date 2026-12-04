@@ -1,16 +1,26 @@
-import { useId,useState } from "react";
-import { useSelector } from "react-redux";
-import { Radio } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { ChevronDown, Radio } from "lucide-react";
 import useLiveSession from "../hooks/useLiveSession";
 import PremiumSelect from "./PremiumSelect";
+import { fetchCourseModules } from "../thunks/moduleThunks";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 
 function LiveSessionWorkspace() {
   const uid = useId();
+  const dispatch = useDispatch();
   const { courses = [] } = useSelector((state) => state.instructor);
+  const {
+    modules,
+    loading: modulesLoading,
+    error: modulesError,
+    courseId: modulesCourseId,
+  } = useSelector((state) => state.modules);
   const [recordingEnabled, setRecordingEnabled] = useState(true);
+  const [selectedModuleId, setSelectedModuleId] = useState("");
+  const [liveTitle, setLiveTitle] = useState("");
 
   const {
     selectedCourseId,
@@ -23,10 +33,38 @@ function LiveSessionWorkspace() {
     error,
   } = useLiveSession();
 
+  useEffect(() => {
+    if (selectedCourseId) {
+      dispatch(fetchCourseModules(selectedCourseId));
+    }
+  }, [dispatch, selectedCourseId]);
+
+  const handleCourseChange = (courseId) => {
+    setSelectedModuleId("");
+    setSelectedCourseId(courseId);
+  };
+
   const selectedCourse = courses.find((course) => course._id === selectedCourseId);
   const isActiveSession = Boolean(
     activeSession && activeSessionCourseId === selectedCourseId
   );
+  const activeSessionModuleId =
+    activeSession?.module?._id || activeSession?.module || "";
+  const moduleValue =
+    isActiveSession && activeSessionModuleId
+      ? String(activeSessionModuleId)
+      : selectedModuleId;
+  const titleValue =
+    isActiveSession && activeSession.title
+      ? activeSession.title
+      : liveTitle;
+  const availableModules =
+    modulesCourseId === selectedCourseId ? modules : [];
+  const moduleSelectDisabled =
+    !selectedCourseId ||
+    modulesLoading ||
+    modulesCourseId !== selectedCourseId ||
+    isActiveSession;
   const isRecordingEnabled = isActiveSession
     ? Boolean(activeSession.recordingEnabled)
     : recordingEnabled;
@@ -70,10 +108,77 @@ function LiveSessionWorkspace() {
           id={`${uid}-course`}
           options={courseOptions}
           value={selectedCourseId}
-          onChange={setSelectedCourseId}
+          onChange={handleCourseChange}
           disabled={loading}
           placeholder="Choose a course"
           emptyText="No courses yet"
+        />
+
+        <label
+          htmlFor={`${uid}-module`}
+          className="mb-2 mt-6 block text-sm font-medium text-white/80"
+        >
+          Select module <span className="text-white/50">*</span>
+        </label>
+        <div className="relative">
+          <select
+            id={`${uid}-module`}
+            required={!isActiveSession}
+            aria-required={!isActiveSession}
+            value={moduleValue}
+            onChange={(event) => setSelectedModuleId(event.target.value)}
+            disabled={moduleSelectDisabled}
+            className="w-full appearance-none rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 pr-10 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <option value="" disabled className="bg-black text-white/50">
+              {!selectedCourseId
+                ? "Choose a course first"
+                : modulesLoading || modulesCourseId !== selectedCourseId
+                  ? "Loading modules..."
+                  : availableModules.length
+                    ? "Choose a module"
+                    : "No modules available"}
+            </option>
+            {availableModules.map((module) => (
+              <option
+                key={module._id}
+                value={module._id}
+                className="bg-black text-white"
+              >
+                {module.title}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={18}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/60"
+          />
+        </div>
+        {modulesError && modulesCourseId === selectedCourseId && (
+          <p role="alert" className="mt-2 text-sm text-white/70">
+            {modulesError}
+          </p>
+        )}
+
+        <label
+          htmlFor={`${uid}-title`}
+          className="mb-2 mt-6 block text-sm font-medium text-white/80"
+        >
+          Today's live class title <span className="text-white/50">*</span>
+        </label>
+        <input
+          id={`${uid}-title`}
+          type="text"
+          required={!isActiveSession}
+          aria-required={!isActiveSession}
+          minLength={3}
+          maxLength={150}
+          value={titleValue}
+          onChange={(event) => setLiveTitle(event.target.value)}
+          disabled={isActiveSession}
+          placeholder="e.g. React components and props"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder:text-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
         />
 
         {/* Selected course summary */}
@@ -151,9 +256,13 @@ function LiveSessionWorkspace() {
 
         <button
           type="button"
-          onClick={() => handleStartLive(recordingEnabled)}
+          onClick={() =>
+            handleStartLive(moduleValue, titleValue, recordingEnabled)
+          }
           disabled={
             !selectedCourseId ||
+            (!isActiveSession && !selectedModuleId) ||
+            (!isActiveSession && titleValue.trim().length < 3) ||
             loading ||
             isCheckingActiveSession
           }

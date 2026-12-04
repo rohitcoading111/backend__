@@ -4,10 +4,14 @@ import api from "../../../services/api";
 // 1. Create live session
 export const createLiveSessionService = async (
   courseId,
+  moduleId,
+  title,
   recordingEnabled = true
 ) => {
   const response = await api.post("/live-sessions", {
     courseId,
+    moduleId,
+    title,
     recordingEnabled,
   });
 

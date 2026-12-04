@@ -11,13 +11,18 @@ import {
 // CREATE LIVE SESSION
 export const createLiveSessionController = async (req, res) => {
   try {
-    const { courseId, recordingEnabled = true } = req.body;
+    const {
+      courseId,
+      moduleId,
+      title,
+      recordingEnabled = true,
+    } = req.body;
     const instructorId = req.user.id;
 
-    if (!courseId) {
+    if (!courseId || !moduleId || !title?.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Course ID is required",
+        message: "Course ID, module ID, and live class title are required",
       });
     }
 
@@ -25,6 +30,8 @@ export const createLiveSessionController = async (req, res) => {
       courseId,
       instructorId,
       req.organizationId,
+      moduleId,
+      title.trim(),
       recordingEnabled,
     );
 

@@ -1,7 +1,73 @@
 import LiveRecording from "../models/liveRecording.models.js";
 import LiveSession from "../models/liveSession.models.js";
+import config from "../config/config.js";
+import { EgressStatus } from "livekit-server-sdk";
 
 import { startRoomRecording,stopRoomRecording } from "./egress.services.js";
+
+const getS3ObjectKey = (fileResult) => {
+  const location = fileResult.location || fileResult.filename;
+  if (!location) throw new Error("S3 file location not found");
+
+  const bucket = config.AWS_S3_BUCKET;
+
+  // Agar normal filename hai (URL nahi hai)
+  if (!location.startsWith("s3://") && !location.startsWith("http")) {
+    return decodeURIComponent(location.replace(/^\/+/, ""));
+  }
+
+  // URL ko parse karein
+  const url = new URL(location);
+  const isValidBucket =
+    url.hostname === bucket ||
+    url.hostname.startsWith(`${bucket}.s3`) ||
+    location.includes(`/${bucket}/`);
+
+  if (!isValidBucket) {
+    throw new Error("Unexpected S3 bucket or location");
+  }
+
+  // Path se bucket ka naam aur shuruati '/' hata kar clean key return karein
+  const cleanKey = url.pathname
+    .replace(`/${bucket}/`, "/")
+    .replace(/^\/+/, "");
+
+  return decodeURIComponent(cleanKey);
+};
+
+export const completeRecordingFromEgress = async (egressInfo) => {
+  const { egressId, roomId, status, fileResults, error } = egressInfo;
+
+  // Database mein egressId ya roomId se recording dhoondhein
+  const query = [];
+  if (egressId) query.push({ egressId });
+  if (roomId) query.push({ roomId });
+
+  const recording = await LiveRecording.findOne({ $or: query });
+  if (!recording) throw new Error("Recording not found");
+
+  recording.egressId = egressId || recording.egressId;
+
+  // Agar recording successfully complete ho gayi hai
+  if (status === EgressStatus.EGRESS_COMPLETE) {
+    const file = fileResults?.find((item) => item.location || item.filename);
+    if (!file) throw new Error("Recording file not found");
+
+    recording.storageKey = getS3ObjectKey(file);
+    recording.duration = Number(file.duration) / 1e9; // Nanoseconds ko seconds mein badla
+    recording.fileSize = Number(file.size);
+    recording.status = "COMPLETED";
+    recording.completedAt = new Date();
+    recording.failureReason = null;
+  } else {
+    // Agar recording fail ho gayi hai
+    recording.status = "FAILED";
+    recording.failureReason = error || "Recording failed";
+  }
+
+  return await recording.save();
+};
+
 
 export const startRecordingForSession = async (
   sessionId,
@@ -48,6 +114,8 @@ if (
     recording = await LiveRecording.create({
       liveSession: liveSession._id,
       course: liveSession.course,
+      module: liveSession.module,
+      title: liveSession.title,
       instructor: liveSession.instructor,
       roomId: liveSession.roomId,
       status: "NOT_STARTED",

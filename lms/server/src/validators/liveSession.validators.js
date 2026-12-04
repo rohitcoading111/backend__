@@ -8,6 +8,26 @@ export const createLiveSessionValidator = [
     .bail()
     .isMongoId()
     .withMessage("Invalid course ID"),
+  body("moduleId")
+    .trim()
+    .notEmpty()
+    .withMessage("Module ID is required")
+    .bail()
+    .isMongoId()
+    .withMessage("Invalid module ID"),
+  body("title")
+    .trim()
+    .notEmpty()
+    .withMessage("Live class title is required")
+    .bail()
+    .isLength({ min: 3, max: 150 })
+    .withMessage("Live class title must be between 3 and 150 characters"),
+  body("recordingEnabled")
+    .optional()
+    .isBoolean()
+    .withMessage("Recording enabled must be a boolean")
+    .bail()
+    .toBoolean(),
 ];
 
 export const courseIdParamValidator = [

@@ -9,6 +9,17 @@ const liveSessionSchema = new mongoose.Schema(
       required: true,
     },
 
+    module: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Module",
+    },
+
+    title: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+    },
+
     instructor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 
 import Course from "../models/course.models.js";
+import Module from "../models/module.models.js";
 import LiveSession from "../models/liveSession.models.js";
 import LiveRecording from "../models/liveRecording.models.js";
 import User from "../models/user.models.js";
@@ -163,10 +164,20 @@ export const createLiveSession = async (
   courseId,
   instructorId,
   organizationId,
+  moduleId,
+  title,
   recordingEnabled = true,
 ) => {
   if (!mongoose.isValidObjectId(courseId)) {
     throw createError("Invalid course ID", 400);
+  }
+
+  if (!mongoose.isValidObjectId(moduleId)) {
+    throw createError("Invalid module ID", 400);
+  }
+
+  if (typeof title !== "string" || !title.trim() || title.trim().length > 150) {
+    throw createError("A valid live class title is required", 400);
   }
 
   if (!organizationId) {
@@ -187,6 +198,15 @@ export const createLiveSession = async (
 
   if (course.organizationId.toString() !== organizationId.toString()) {
     throw createError("Organization access denied", 403);
+  }
+
+  const module = await Module.findOne({
+    _id: moduleId,
+    course: course._id,
+  });
+
+  if (!module) {
+    throw createError("Module not found for this course", 404);
   }
 
   if (course.status !== "PUBLISHED") {
@@ -215,6 +235,8 @@ export const createLiveSession = async (
   try {
     liveSession = await LiveSession.create({
       course: course._id,
+      module: module._id,
+      title: title.trim(),
       instructor: instructorId,
       roomId,
       status: "LIVE",

@@ -11,10 +11,15 @@ import {
 // 1. Create live session
 export const createLiveSessionThunk = createAsyncThunk(
   "liveSession/create",
-  async ({ courseId, recordingEnabled = true }, thunkAPI) => {
+  async (
+    { courseId, moduleId, title, recordingEnabled = true },
+    thunkAPI
+  ) => {
     try {
       return await createLiveSessionService(
         courseId,
+        moduleId,
+        title,
         recordingEnabled
       );
     } catch (error) {
