@@ -14,7 +14,7 @@ import { generateLiveKitToken } from "../config/liveKit.utils.js";
 import { RoomServiceClient } from "livekit-server-sdk";
 
 
-import { stopRecordingForSession } from "./liveRecording.services.js";
+import { stopRecordingForSession,startRecordingForSession } from "./liveRecording.services.js";
 
 // Common error helper
 const createError = (message, statusCode) => {
@@ -255,6 +255,9 @@ export const createLiveSession = async (
     participantName: "Instructor",
     canPublish: true,
   });
+ if (recordingEnabled) {
+  await startRecordingForSession(liveSession._id, instructorId);
+}
 
   return {
     session: liveSession,
