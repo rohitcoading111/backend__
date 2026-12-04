@@ -59,7 +59,13 @@ const config = {
 
    TAVILY_API_KEY:process.env.TAVILY_API_KEY,
    
-   REDIS_URL:process.env.REDIS_URL,
+      // AWS S3 Configuration
+   AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+   AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+   AWS_REGION: process.env.AWS_REGION,
+   AWS_S3_BUCKET: process.env.AWS_S3_BUCKET,
+
+   REDIS_URL: process.env.REDIS_URL,
 
 };
 
