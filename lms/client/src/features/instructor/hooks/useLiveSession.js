@@ -39,7 +39,7 @@ function useLiveSession() {
   };
 
   // Continue an active session, or start a new one if none exists.
-  const handleStartLive = async () => {
+  const handleStartLive = async (recordingEnabled = true) => {
     if (!selectedCourseId) {
       alert("Please select a course");
       return;
@@ -73,7 +73,10 @@ function useLiveSession() {
       }
 
       const result = await dispatch(
-        createLiveSessionThunk(selectedCourseId)
+        createLiveSessionThunk({
+          courseId: selectedCourseId,
+          recordingEnabled,
+        })
       ).unwrap();
 
       // Navigate to live room after successful creation

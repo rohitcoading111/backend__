@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId,useState } from "react";
 import { useSelector } from "react-redux";
 import { Radio } from "lucide-react";
 import useLiveSession from "../hooks/useLiveSession";
@@ -10,6 +10,7 @@ const focusRing =
 function LiveSessionWorkspace() {
   const uid = useId();
   const { courses = [] } = useSelector((state) => state.instructor);
+  const [recordingEnabled, setRecordingEnabled] = useState(true);
 
   const {
     selectedCourseId,
@@ -98,6 +99,36 @@ function LiveSessionWorkspace() {
             </div>
           </div>
         )}
+        {/* Recording Settings */}
+<div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+  <div>
+    <p className="font-medium text-white">
+      Record live session
+    </p>
+    <p className="mt-1 text-xs text-white/40">
+      Save your live class recording for students.
+    </p>
+  </div>
+
+  <button
+    type="button"
+    role="switch"
+    aria-checked={recordingEnabled}
+    disabled={loading || isActiveSession}
+    onClick={() => setRecordingEnabled((prev) => !prev)}
+    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+      recordingEnabled ? "bg-white" : "bg-white/20"
+    } disabled:cursor-not-allowed disabled:opacity-50`}
+  >
+    <span
+      className={`absolute top-1 h-5 w-5 rounded-full transition-all ${
+        recordingEnabled
+          ? "left-6 bg-black"
+          : "left-1 bg-white"
+      }`}
+    />
+  </button>
+</div>
 
         {isActiveSession && (
           <p className="mt-5 rounded-xl border border-white/20 bg-white/[0.04] px-4 py-3 text-sm text-white/80">
@@ -117,7 +148,7 @@ function LiveSessionWorkspace() {
 
         <button
           type="button"
-          onClick={handleStartLive}
+          onClick={() => handleStartLive(recordingEnabled)}
           disabled={
             !selectedCourseId ||
             loading ||
