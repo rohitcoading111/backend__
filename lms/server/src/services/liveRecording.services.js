@@ -49,7 +49,6 @@ export const completeRecordingFromEgress = async (egressInfo) => {
     throw new Error("Egress ID or Room ID is required");
   }
 
-  console.log("🔍 Finding recording...");
 
   const recording = await LiveRecording.findOne({
     $or: query,
@@ -64,9 +63,6 @@ export const completeRecordingFromEgress = async (egressInfo) => {
     return recording;
   }
 
-  console.log("✅ Recording Found:", recording._id);
-console.log("Current Status:", recording.status);
-console.log("Egress Status:", status);
   // 3. Check Egress status
   if (status !== EgressStatus.EGRESS_COMPLETE) {
     recording.status = "FAILED";
@@ -86,8 +82,6 @@ console.log("Egress Status:", status);
 
   const storageKey = getS3ObjectKey(file);
 
-  console.log("📦 S3 File Result:", file);
-console.log("S3 Storage Key:", storageKey);
   // 5. Check if lecture already exists
   let lecture = await Lecture.findOne({
     "video.fileId": storageKey,
@@ -101,7 +95,6 @@ console.log("S3 Storage Key:", storageKey);
       storageKey,
     });
   }
-  console.log("✅ Lecture Created:", lecture._id);
 
   // 7. Update recording
   recording.egressId = egressId || recording.egressId;
