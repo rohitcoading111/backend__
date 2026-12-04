@@ -23,6 +23,9 @@ export const startRecordingForSession = async (
   if (liveSession.status !== "LIVE") {
     throw new Error("Live session is not active");
   }
+  if(!liveSession.recordingEnabled){
+    throw new Error("Recording is not enabled for this session");
+  }
 
   // 4. Check existing recording
   let recording = await LiveRecording.findOne({

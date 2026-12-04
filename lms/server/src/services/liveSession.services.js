@@ -185,7 +185,8 @@ const verifyStudentCourseAccess = async ({
 export const createLiveSession = async (
   courseId,
   instructorId,
-  organizationId
+  organizationId,
+  recordingEnabled = true,
 ) => {
   if (!mongoose.isValidObjectId(courseId)) {
     throw createError("Invalid course ID", 400);
@@ -243,6 +244,7 @@ export const createLiveSession = async (
     roomId: randomUUID(),
     status: "LIVE",
     startedAt: new Date(),
+    recordingEnabled,
   });
 
   const token = await generateLiveKitToken({

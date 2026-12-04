@@ -11,7 +11,7 @@ import {
 // CREATE LIVE SESSION
 export const createLiveSessionController = async (req, res) => {
   try {
-    const { courseId } = req.body;
+    const { courseId, recordingEnabled = true } = req.body;
     const instructorId = req.user.id;
 
     if (!courseId) {
