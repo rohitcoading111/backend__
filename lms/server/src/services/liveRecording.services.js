@@ -1,7 +1,7 @@
 import LiveRecording from "../models/liveRecording.models.js";
 import LiveSession from "../models/liveSession.models.js";
 
-import { startRoomRecording } from "./egress.services.js";
+import { startRoomRecording,stopRoomRecording } from "./egress.services.js";
 
 export const startRecordingForSession = async (
   sessionId,
@@ -80,4 +80,38 @@ export const startRecordingForSession = async (
 
     throw error;
   }
+};
+
+export const stopRecordingForSession = async (
+  sessionId,
+  instructorId
+) => {
+  const recording = await LiveRecording.findOne({
+    liveSession: sessionId,
+  });
+
+  if (!recording) {
+    throw new Error("Recording not found");
+  }
+
+  if (recording.instructor.toString() !== instructorId.toString()) {
+    throw new Error("You are not authorized to stop this recording");
+  }
+
+  if (recording.status === "PROCESSING") {
+    return recording;
+  }
+
+  if (recording.status !== "RECORDING") {
+    throw new Error("Recording is not active");
+  }
+
+  await stopRoomRecording(recording.egressId);
+
+  recording.status = "PROCESSING";
+  recording.stoppedAt = new Date();
+
+  await recording.save();
+
+  return recording;
 };

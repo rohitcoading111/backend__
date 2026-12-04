@@ -24,3 +24,7 @@ export const startRoomRecording = async (roomId, sessionId) => {
     file: fileOutput,
   });
 };
+
+export const stopRoomRecording = async (egressId) => {
+  return await egressClient.stopEgress(egressId);
+};
