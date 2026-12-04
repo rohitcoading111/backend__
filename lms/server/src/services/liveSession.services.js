@@ -14,6 +14,8 @@ import { generateLiveKitToken } from "../config/liveKit.utils.js";
 import { RoomServiceClient } from "livekit-server-sdk";
 
 
+import { stopRecordingForSession } from "./liveRecording.services.js";
+
 // Common error helper
 const createError = (message, statusCode) => {
   const error = new Error(message);
@@ -375,12 +377,22 @@ export const endLiveSession = async (
     throw createError("Organization access denied", 403);
   }
 
-  await deleteLiveKitRoom(session.roomId);
+ // Stop recording if recording was enabled
+if (session.recordingEnabled) {
+  await stopRecordingForSession(
+    session._id,
+    instructorId
+  );
+}
 
-  session.status = "ENDED";
-  session.endedAt = new Date();
+// Delete LiveKit room after requesting Egress stop
+await deleteLiveKitRoom(session.roomId);
 
-  return session.save();
+// Update live session status
+session.status = "ENDED";
+session.endedAt = new Date();
+
+return session.save();
 };
 
 

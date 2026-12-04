@@ -3,8 +3,7 @@ import { startRecordingForSession } from "../services/liveRecording.services.js"
 export const startRecordingController = async (req, res, next) => {
   try {
     const { sessionId } = req.params;
-
-    const instructorId = req.user._id;
+    const instructorId = req.user.id;
 
     const recording = await startRecordingForSession(
       sessionId,
@@ -13,7 +12,9 @@ export const startRecordingController = async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
-      message: "Recording started successfully",
+      message: recording
+        ? "Recording started successfully"
+        : "Recording is disabled for this session",
       recording,
     });
   } catch (error) {

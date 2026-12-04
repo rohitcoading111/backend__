@@ -91,7 +91,7 @@ export const stopRecordingForSession = async (
   });
 
   if (!recording) {
-    throw new Error("Recording not found");
+    return null; // No recording found, nothing to stop
   }
 
   if (recording.instructor.toString() !== instructorId.toString()) {
