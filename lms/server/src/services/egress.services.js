@@ -44,15 +44,18 @@ export const startRoomRecording = async (roomId, sessionId) => {
     webhookUrl,
   });
 
-  const egressInfo = await egressClient.startRoomCompositeEgress(roomId, {
-    file: fileOutput,
-    webhooks: [
-      {
-        url: webhookUrl,
-        signingKey: config.LIVEKIT_API_KEY,
-      },
-    ],
-  });
+  const egressInfo = await egressClient.startRoomCompositeEgress(
+    roomId,
+    { file: fileOutput },
+    {
+      webhooks: [
+        {
+          url: webhookUrl,
+          signingKey: config.LIVEKIT_API_KEY,
+        },
+      ],
+    },
+  );
 
   console.info("[LiveKit Egress] Room recording started", {
     roomId,
