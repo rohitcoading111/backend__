@@ -3,10 +3,41 @@ import Module from "../models/module.models.js";
 import courseModel from "../models/course.models.js";
 import imagekit from "../config/imagekit.js";
 import { toFile } from "@imagekit/nodejs";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import s3Client from "../config/s3.config.js";
+import config from "../config/config.js";
 import Enrollment from "../models/enrollment.models.js";
 import Payment from "../models/payment.models.js";
 import User from "../models/user.models.js";
 import Organization from "../models/organization.models.js";
+
+const isS3RecordingKey = (fileId) =>
+  typeof fileId === "string" &&
+  fileId.startsWith("learnhub/recordings/");
+
+const getS3PresignedUrl = (key) =>
+  getSignedUrl(
+    s3Client,
+    new GetObjectCommand({
+      Bucket: config.AWS_S3_BUCKET,
+      Key: key,
+    }),
+    { expiresIn: 3600 }
+  );
+
+const uploadLectureVideo = async (videoFile) => {
+  const safeFileName = videoFile.originalname.replace(
+    /[^a-zA-Z0-9._-]/g,
+    "_"
+  );
+
+  return imagekit.files.upload({
+    file: await toFile(videoFile.buffer, safeFileName),
+    fileName: `${Date.now()}-${safeFileName}`,
+    folder: "/lms/course-videos",
+  });
+};
 
 
 // --------------------------------------------------
@@ -153,41 +184,40 @@ export const createLecture = async ({
     throw new Error("Lecture order already exists");
   }
 
-  // 5. Default video
-  let video = {
-    url: null,
-    fileId: null,
-  };
+  const uploadedVideo = videoFile
+    ? await uploadLectureVideo(videoFile)
+    : null;
 
-  // 6. Upload video if provided
-  if (videoFile) {
-    const safeFileName = videoFile.originalname.replace(
-      /[^a-zA-Z0-9._-]/g,
-      "_"
-    );
-
-    const uploadedVideo = await imagekit.files.upload({
-      file: await toFile(videoFile.buffer, safeFileName),
-      fileName: `${Date.now()}-${safeFileName}`,
-      folder: "/lms/course-videos",
+  try {
+    return await Lecture.create({
+      title,
+      notes,
+      module: moduleId,
+      order,
+      video: uploadedVideo
+        ? {
+            url: uploadedVideo.url,
+            fileId: uploadedVideo.fileId,
+          }
+        : {
+            url: null,
+            fileId: null,
+          },
     });
+  } catch (error) {
+    if (uploadedVideo?.fileId) {
+      try {
+        await imagekit.files.delete(uploadedVideo.fileId);
+      } catch (cleanupError) {
+        console.error(
+          "ImageKit video cleanup after lecture creation failed:",
+          cleanupError.message
+        );
+      }
+    }
 
-    video = {
-      url: uploadedVideo.url,
-      fileId: uploadedVideo.fileId,
-    };
+    throw error;
   }
-
-  // 7. Create lecture
-  const lecture = await Lecture.create({
-    title,
-    notes,
-    module: moduleId,
-    order,
-    video,
-  });
-
-  return lecture;
 };
 
 
@@ -264,26 +294,50 @@ export const updateLecture = async ({
     lecture.notes = notes;
   }
 
-  // 7. Upload replacement video
-  if (videoFile) {
-    const safeFileName = videoFile.originalname.replace(
-      /[^a-zA-Z0-9._-]/g,
-      "_"
-    );
+  const previousVideoFileId = lecture.video?.fileId;
+  const uploadedVideo = videoFile
+    ? await uploadLectureVideo(videoFile)
+    : null;
 
-    const uploadedVideo = await imagekit.files.upload({
-      file: await toFile(videoFile.buffer, safeFileName),
-      fileName: `${Date.now()}-${safeFileName}`,
-      folder: "/lms/course-videos",
-    });
-
+  if (uploadedVideo) {
     lecture.video = {
       url: uploadedVideo.url,
       fileId: uploadedVideo.fileId,
     };
   }
 
-  await lecture.save();
+  try {
+    await lecture.save();
+  } catch (error) {
+    if (uploadedVideo?.fileId) {
+      try {
+        await imagekit.files.delete(uploadedVideo.fileId);
+      } catch (cleanupError) {
+        console.error(
+          "ImageKit video cleanup after lecture update failed:",
+          cleanupError.message
+        );
+      }
+    }
+
+    throw error;
+  }
+
+  if (
+    uploadedVideo?.fileId &&
+    previousVideoFileId &&
+    previousVideoFileId !== uploadedVideo.fileId &&
+    !isS3RecordingKey(previousVideoFileId)
+  ) {
+    try {
+      await imagekit.files.delete(previousVideoFileId);
+    } catch (cleanupError) {
+      console.error(
+        "Previous ImageKit video cleanup failed:",
+        cleanupError.message
+      );
+    }
+  }
 
   return lecture;
 };
@@ -342,7 +396,10 @@ export const deleteLecture = async ({
   // 6. Clean up uploaded video
   let videoCleanupFailed = false;
 
-  if (lecture.video?.fileId) {
+  if (
+    lecture.video?.fileId &&
+    !isS3RecordingKey(lecture.video.fileId)
+  ) {
     try {
       await imagekit.files.delete(lecture.video.fileId);
     } catch (error) {
@@ -365,6 +422,21 @@ export const deleteLecture = async ({
 // --------------------------------------------------
 // GET LECTURES
 // --------------------------------------------------
+const getLectureVideoUrl = async (lecture) => {
+  const videoKey = lecture.video?.fileId;
+
+  if (!videoKey) {
+    return lecture.video?.url || null;
+  }
+
+  // S3 recordings
+  if (isS3RecordingKey(videoKey)) {
+    return getS3PresignedUrl(videoKey);
+  }
+
+  // Existing ImageKit videos
+  return lecture.video.url;
+};
 
 export const getLectures = async ({
   moduleId,
@@ -469,9 +541,7 @@ export const getLectures = async ({
 
   return lectures.map((lecture) => ({
     ...lecture.toObject(),
-    isCompleted: completedIds.has(
-      lecture._id.toString()
-    ),
+    isCompleted: completedIds.has(lecture._id.toString()),
   }));
 };
 
@@ -587,14 +657,20 @@ export const getLectureVideo = async ({
   }
 
   // 7. Video availability
-  if (!lecture.video?.url || !lecture.video?.fileId) {
+  if (!lecture.video?.fileId) {
+    throw new Error("Video not available");
+  }
+
+  const videoUrl = await getLectureVideoUrl(lecture);
+
+  if (!videoUrl) {
     throw new Error("Video not available");
   }
 
   return {
     lectureId: lecture._id,
     title: lecture.title,
-    videoUrl: lecture.video.url,
+    videoUrl,
   };
 };
 
@@ -694,4 +770,38 @@ export const markLectureCompleted = async ({
     totalLectures,
     progress,
   };
+};
+
+// --------------------------------------------------
+// CREATE RECORDING LECTURE
+// --------------------------------------------------
+
+export const createLectureFromRecording = async ({
+  moduleId,
+  title,
+  storageKey,
+}) => {
+  const module = await Module.findById(moduleId);
+
+  if (!module) {
+    throw new Error("Module not found");
+  }
+
+  const lastLecture = await Lecture.findOne({
+    module: moduleId,
+  }).sort({ order: -1 });
+
+  const nextOrder = lastLecture
+    ? lastLecture.order + 1
+    : 1;
+
+  return await Lecture.create({
+    title,
+    module: moduleId,
+    order: nextOrder,
+    video: {
+      url: null,
+      fileId: storageKey,
+    },
+  });
 };

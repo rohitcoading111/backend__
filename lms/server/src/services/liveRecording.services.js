@@ -2,8 +2,9 @@ import LiveRecording from "../models/liveRecording.models.js";
 import LiveSession from "../models/liveSession.models.js";
 import config from "../config/config.js";
 import { EgressStatus } from "livekit-server-sdk";
-
+import { createLectureFromRecording } from "./lecture.services.js";
 import { startRoomRecording,stopRoomRecording } from "./egress.services.js";
+import Lecture from "../models/lecture.models.js";
 
 const getS3ObjectKey = (fileResult) => {
   const location = fileResult.location || fileResult.filename;
@@ -38,34 +39,82 @@ const getS3ObjectKey = (fileResult) => {
 export const completeRecordingFromEgress = async (egressInfo) => {
   const { egressId, roomId, status, fileResults, error } = egressInfo;
 
-  // Database mein egressId ya roomId se recording dhoondhein
+  // 1. Find recording
   const query = [];
+
   if (egressId) query.push({ egressId });
   if (roomId) query.push({ roomId });
 
-  const recording = await LiveRecording.findOne({ $or: query });
-  if (!recording) throw new Error("Recording not found");
-
-  recording.egressId = egressId || recording.egressId;
-
-  // Agar recording successfully complete ho gayi hai
-  if (status === EgressStatus.EGRESS_COMPLETE) {
-    const file = fileResults?.find((item) => item.location || item.filename);
-    if (!file) throw new Error("Recording file not found");
-
-    recording.storageKey = getS3ObjectKey(file);
-    recording.duration = Number(file.duration) / 1e9; // Nanoseconds ko seconds mein badla
-    recording.fileSize = Number(file.size);
-    recording.status = "COMPLETED";
-    recording.completedAt = new Date();
-    recording.failureReason = null;
-  } else {
-    // Agar recording fail ho gayi hai
-    recording.status = "FAILED";
-    recording.failureReason = error || "Recording failed";
+  if (!query.length) {
+    throw new Error("Egress ID or Room ID is required");
   }
 
+  console.log("🔍 Finding recording...");
+
+  const recording = await LiveRecording.findOne({
+    $or: query,
+  });
+
+  if (!recording) {
+    throw new Error("Recording not found");
+  }
+
+  // 2. Prevent duplicate processing
+  if (recording.status === "COMPLETED") {
+    return recording;
+  }
+
+  console.log("✅ Recording Found:", recording._id);
+console.log("Current Status:", recording.status);
+console.log("Egress Status:", status);
+  // 3. Check Egress status
+  if (status !== EgressStatus.EGRESS_COMPLETE) {
+    recording.status = "FAILED";
+    recording.failureReason = error || "Recording failed";
+
+    return await recording.save();
+  }
+
+  // 4. Get S3 file information
+  const file = fileResults?.find(
+    (item) => item.location || item.filename
+  );
+
+  if (!file) {
+    throw new Error("Recording file not found");
+  }
+
+  const storageKey = getS3ObjectKey(file);
+
+  console.log("📦 S3 File Result:", file);
+console.log("S3 Storage Key:", storageKey);
+  // 5. Check if lecture already exists
+  let lecture = await Lecture.findOne({
+    "video.fileId": storageKey,
+  });
+
+  // 6. Create lecture if it doesn't exist
+  if (!lecture) {
+    lecture = await createLectureFromRecording({
+      moduleId: recording.module,
+      title: recording.title,
+      storageKey,
+    });
+  }
+  console.log("✅ Lecture Created:", lecture._id);
+
+  // 7. Update recording
+  recording.egressId = egressId || recording.egressId;
+  recording.storageKey = storageKey;
+  recording.duration = Number(file.duration) / 1e9;
+  recording.fileSize = Number(file.size);
+  recording.status = "COMPLETED";
+  recording.completedAt = new Date();
+  recording.failureReason = null;
+
   return await recording.save();
+
+  console.log("✅ LiveRecording Saved:", recording.status);
 };
 
 
