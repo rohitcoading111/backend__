@@ -23,6 +23,7 @@ import dsaRoutes from "../routes/dsa.routes.js";
 import aiRoutes from "../routes/ai.routes.js";
 import interviewQuestionRoutes from "../routes/interviewQuestion.routes.js";
 import softwarePackageRoutes from "../routes/softwarePackage.routes.js";
+import liveRecordingRoutes from "../routes/recording.routes.js";
 
 
 // Global rate limiter
@@ -112,5 +113,6 @@ app.use("/api/interview", interviewQuestionRoutes);
 
 app.use("/api/software-packages", softwarePackageRoutes);
 
+app.use("/api/live-recordings", liveRecordingRoutes);
 
 export default app;
