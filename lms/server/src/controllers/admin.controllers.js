@@ -3,6 +3,7 @@ import User from "../models/user.models.js";
 
 import {
   suspendOrganizationAdmin,
+  unsuspendOrganizationAdmin,
 } from "../services/admin.services.js";
 
 
@@ -66,6 +67,37 @@ export const suspendOrganizationAdminController = async (
       success: false,
       message:
         error.message || "Failed to suspend Organization Admin",
+    });
+  }
+};
+
+
+
+export const unsuspendOrganizationAdminController = async (
+  req,
+  res
+) => {
+  try {
+    const { userId } = req.params;
+
+    const result = await unsuspendOrganizationAdmin(userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Organization Admin unsuspended successfully",
+      data: {
+        admin: result.admin,
+        organization: result.organization,
+      },
+    });
+
+  } catch (error) {
+    console.error("Unsuspend Organization Admin Error:", error);
+
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message:
+        error.message || "Failed to unsuspend Organization Admin",
     });
   }
 };
