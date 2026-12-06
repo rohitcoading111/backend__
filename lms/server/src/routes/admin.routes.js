@@ -8,6 +8,7 @@ import {
 import {
   getAllUsers,
   suspendOrganizationAdminController,
+  unsuspendOrganizationAdminController,
 } from "../controllers/admin.controllers.js";
 
 import { authMiddleware } from "../middleware/auth.middleware.js";
@@ -29,6 +30,14 @@ router.patch(
   suspendOrganizationAdminValidator,
   suspendOrganizationAdminController
 );
+
+router.patch(
+  "/users/:userId/unsuspend",
+  authMiddleware,
+  superAdminMiddleware,
+  adminActionLimiter,
+  unsuspendOrganizationAdminController
+)
 
 // Get all users
 router.get(
