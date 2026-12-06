@@ -97,3 +97,97 @@ export const suspendOrganizationAdmin = async (adminId) => {
     throw error;
   }
 };
+
+
+
+// Unsuspend Organization Admin and their Organization
+export const unsuspendOrganizationAdmin = async (adminId) => {
+
+  // 1. Find only Organization Admin
+  const admin = await User.findOne({
+    _id: adminId,
+    role: "ADMIN",
+    adminType: "ORGANIZATION_ADMIN",
+  }).select("_id name email adminType adminStatus organizationId");
+
+  if (!admin) {
+    throw createError("Organization Admin not found", 404);
+  }
+
+  if (admin.adminStatus !== "SUSPENDED") {
+    throw createError("Organization Admin is not suspended", 409);
+  }
+
+  if (!admin.organizationId) {
+    throw createError(
+      "Organization is not linked to this Admin",
+      409
+    );
+  }
+
+  // 2. Verify organization ownership
+  const organization = await Organization.findOne({
+    _id: admin.organizationId,
+    owner: admin._id,
+  });
+
+  if (!organization) {
+    throw createError("Admin organization not found", 404);
+  }
+
+  if (organization.status !== "SUSPENDED") {
+    throw createError("Organization is not suspended", 409);
+  }
+
+  // 3. First activate the organization
+  organization.status = "ACTIVE";
+  await organization.save();
+
+  try {
+
+    // 4. Then activate the Organization Admin
+    const activatedAdmin = await User.findOneAndUpdate(
+      {
+        _id: admin._id,
+        role: "ADMIN",
+        adminType: "ORGANIZATION_ADMIN",
+        organizationId: organization._id,
+        adminStatus: "SUSPENDED",
+      },
+      {
+        $set: {
+          adminStatus: "ACTIVE",
+          refreshToken: null,
+        },
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select("_id name email role adminType adminStatus organizationId");
+
+    if (!activatedAdmin) {
+      throw createError(
+        "Admin could not be activated",
+        409
+      );
+    }
+
+    return {
+      admin: activatedAdmin,
+      organization: {
+        id: organization._id,
+        name: organization.name,
+        status: organization.status,
+      },
+    };
+
+  } catch (error) {
+
+    // 5. Rollback organization status if Admin update fails
+    organization.status = "SUSPENDED";
+    await organization.save();
+
+    throw error;
+  }
+};
