@@ -6,10 +6,10 @@ import {
   Search,
   ShoppingBag,
   ArrowUpRight,
-  Loader2,
   RefreshCw,
   ArrowLeft,
 } from "lucide-react";
+import { CourseGridSkeleton } from "../../../components/skeleton/PageSkeleton.jsx";
 import { useNavigate } from "react-router-dom";
 
 import CourseCard from "../components/CourseCard";
@@ -476,10 +476,7 @@ function CourseCatalog() {
 
           {/* LOADING */}
           {loading ? (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-neutral-500">
-              <Loader2 size={25} className="animate-spin" />
-              <p className="text-sm">Loading courses...</p>
-            </div>
+            <CourseGridSkeleton count={6} />
           ) : error ? (
             <div className="course-catalog-message mt-8 rounded-2xl border px-6 py-16 text-center">
               <p className="text-sm text-red-600">{error}</p>

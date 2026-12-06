@@ -8,7 +8,7 @@ import InterviewPrepHeader from "../components/InterviewPrepHeader";
 import InterviewPrepFilters from "../components/InterviewPrepFilters";
 import InterviewPrepStats from "../components/InterviewPrepStats";
 import InterviewQuestionList from "../components/InterviewQuestionList";
-import InterviewQuestionSkeleton from "../components/InterviewQuestionSkeleton";
+import InterviewQuestionSkeleton from "../../../components/skeleton/InterviewQuestionSkeleton";
 import InterviewTopicsList from "../components/InterviewTopicsList";
 
 const InterviewPrepPage = () => {

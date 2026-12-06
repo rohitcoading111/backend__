@@ -3,6 +3,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import { getOrganizationPolicyStatus } from "../features/organizationPolicies/services/organizationPolicyService.js";
+import { StatusSkeleton } from "../components/skeleton/PageSkeleton.jsx";
 
 function OrganizationPolicyGuard() {
   const user = useSelector((state) => state.auth?.user);
@@ -36,13 +37,7 @@ function OrganizationPolicyGuard() {
   }, [attempt]);
 
   if (status === "loading") {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#070707] px-4 text-white">
-        <div role="status" className="rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-5 text-sm text-slate-300">
-          Checking organization policies…
-        </div>
-      </main>
-    );
+    return <StatusSkeleton label="Checking organization policies" />;
   }
 
   if (status === "required") {

@@ -26,6 +26,7 @@ import ModuleManagement from "../components/ModuleManagement.jsx";
 
 import useCourseForm from "../hooks/useCourseForm";
 import useInstructorCourses from "../hooks/useInstructorCourses";
+import { CourseGridSkeleton } from "../../../components/skeleton/PageSkeleton.jsx";
 
 const NAV_ITEMS = [
   {
@@ -56,21 +57,6 @@ const NAV_ITEMS = [
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black";
-
-function CourseSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-3xl border border-white/10">
-      <div className="aspect-[16/10] animate-pulse bg-white/5" />
-
-      <div className="space-y-3 p-6">
-        <div className="h-4 w-2/3 animate-pulse rounded-full bg-white/10" />
-        <div className="h-3 w-full animate-pulse rounded-full bg-white/5" />
-        <div className="h-3 w-4/5 animate-pulse rounded-full bg-white/5" />
-        <div className="h-10 w-full animate-pulse rounded-full bg-white/5" />
-      </div>
-    </div>
-  );
-}
 
 export default function InstructorDashboard() {
   const user = useSelector((state) => state.auth.user);
@@ -507,11 +493,7 @@ export default function InstructorDashboard() {
                   </div>
 
                   {coursesLoading ? (
-                    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                      <CourseSkeleton />
-                      <CourseSkeleton />
-                      <CourseSkeleton />
-                    </div>
+                    <CourseGridSkeleton count={3} />
                   ) : coursesError ? (
                     <p
                       role="alert"

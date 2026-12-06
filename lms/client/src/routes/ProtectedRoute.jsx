@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import { getDashboardPath } from "../features/auth/utils/getDashboardPath.js";
+import { StatusSkeleton } from "../components/skeleton/PageSkeleton.jsx";
 
 function ProtectedRoute({
   allowedRoles = [],
@@ -14,15 +15,7 @@ function ProtectedRoute({
   const { user, isRestoring } = useSelector((state) => state.auth || {});
 
   if (isRestoring) {
-    return (
-      <main
-        className="flex min-h-screen items-center justify-center bg-[#070707] text-white"
-        role="status"
-        aria-label="Restoring session"
-      >
-        <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white/80" />
-      </main>
-    );
+    return <StatusSkeleton label="Restoring session" />;
   }
 
   // Not logged in

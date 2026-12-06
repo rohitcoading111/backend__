@@ -615,6 +615,39 @@ body,
     --radius-card: 15px;
   }
 
+  body {
+    min-width: 320px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .lh-page,
+  .lh-card,
+  .lh-surface,
+  .premium-dashboard,
+  .admin-monochrome {
+    width: 100%;
+    max-width: 100vw;
+  }
+
   input,
   textarea,
   select {

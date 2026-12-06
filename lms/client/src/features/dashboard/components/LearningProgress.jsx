@@ -7,6 +7,7 @@ import {
   TrendingUp,
   RefreshCw,
 } from "lucide-react";
+import { ProgressSkeleton } from "../../../components/skeleton/PageSkeleton.jsx";
 
 function LearningProgress({
   summary = {},
@@ -26,28 +27,7 @@ function LearningProgress({
 
   // Loading State
   if (loading) {
-    return (
-      <section className="space-y-5">
-        <div className="animate-pulse rounded-2xl border border-white/[0.08] bg-[#111111] p-6">
-          <div className="h-4 w-40 rounded bg-white/10" />
-          <div className="mt-6 h-8 w-24 rounded bg-white/10" />
-          <div className="mt-5 h-2 w-full rounded-full bg-white/[0.06]" />
-          <div className="mt-4 h-3 w-52 rounded bg-white/[0.06]" />
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {[1, 2].map((item) => (
-            <div
-              key={item}
-              className="animate-pulse rounded-2xl border border-white/[0.08] bg-[#111111] p-5"
-            >
-              <div className="h-4 w-28 rounded bg-white/10" />
-              <div className="mt-5 h-8 w-20 rounded bg-white/10" />
-            </div>
-          ))}
-        </div>
-      </section>
-    );
+    return <ProgressSkeleton />;
   }
 
   // Error State

@@ -9,19 +9,7 @@ import useOrgInstructor from "../hooks/useOrgInstructor.js";
 import OrganizationHeader from "../components/OrganizationHeader.jsx";
 import OrganizationInfo from "../components/OrganizationInfo.jsx";
 import OrganizationCourseCard from "../components/OrganizationCourseCard.jsx";
-
-function CourseSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-3xl border border-white/10">
-      <div className="aspect-[16/10] animate-pulse bg-white/5" />
-      <div className="space-y-3 p-5">
-        <div className="h-4 w-2/3 animate-pulse rounded-full bg-white/10" />
-        <div className="h-3 w-full animate-pulse rounded-full bg-white/5" />
-        <div className="h-10 w-full animate-pulse rounded-full bg-white/5" />
-      </div>
-    </div>
-  );
-}
+import { CourseGridSkeleton, StatGridSkeleton, SkeletonBlock } from "../../../components/skeleton/PageSkeleton.jsx";
 
 export default function OrganizationOverview() {
   const {
@@ -48,23 +36,11 @@ export default function OrganizationOverview() {
         {/* Loading */}
         {loading && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[0, 1, 2, 3].map((item) => (
-                <div
-                  key={item}
-                  className="h-36 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
-                />
-              ))}
-            </div>
+            <StatGridSkeleton count={4} />
 
             <section>
-              <div className="mb-6 h-7 w-48 animate-pulse rounded bg-white/10" />
-
-              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                <CourseSkeleton />
-                <CourseSkeleton />
-                <CourseSkeleton />
-              </div>
+              <SkeletonBlock className="mb-6 h-7 w-48" />
+              <CourseGridSkeleton count={3} />
             </section>
           </>
         )}

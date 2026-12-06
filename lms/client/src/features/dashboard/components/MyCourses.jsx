@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import CourseCard from "./CourseCard.jsx";
+import { CourseGridSkeleton } from "../../../components/skeleton/PageSkeleton.jsx";
 
 function MyCourses({
   enrollments = [],
@@ -19,27 +20,7 @@ function MyCourses({
 }) {
   // Loading State
   if (loading) {
-    return (
-      <section className="space-y-5">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111111]"
-            >
-              <div className="aspect-video animate-pulse bg-white/[0.06]" />
-
-              <div className="space-y-4 p-5">
-                <div className="h-4 w-3/4 animate-pulse rounded bg-white/10" />
-                <div className="h-3 w-full animate-pulse rounded bg-white/[0.06]" />
-                <div className="h-3 w-1/2 animate-pulse rounded bg-white/[0.06]" />
-                <div className="h-10 w-full animate-pulse rounded-xl bg-white/[0.06]" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    );
+    return <CourseGridSkeleton count={3} />;
   }
 
   // Error State

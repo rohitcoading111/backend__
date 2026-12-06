@@ -1,12 +1,7 @@
-import "./auth.css";
+import "../../features/auth/components/auth.css";
 
 function SkeletonBlock({ className = "" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`auth-skeleton-block ${className}`}
-    />
-  );
+  return <span aria-hidden="true" className={`auth-skeleton-block ${className}`} />;
 }
 
 function AuthPageSkeleton({ variant = "login" }) {
@@ -14,11 +9,7 @@ function AuthPageSkeleton({ variant = "login" }) {
   const fieldCount = isRegister ? 5 : 2;
 
   return (
-    <main
-      className="auth-page"
-      aria-busy="true"
-      aria-label={`Loading ${isRegister ? "registration" : "login"} page`}
-    >
+    <main className="auth-page" aria-busy="true" aria-label={`Loading ${isRegister ? "registration" : "login"} page`}>
       <div className="auth-main-card auth-skeleton-card">
         <section className="auth-branding" aria-hidden="true">
           <div className="auth-skeleton-brand">
@@ -65,9 +56,7 @@ function AuthPageSkeleton({ variant = "login" }) {
           <SkeletonBlock className="auth-skeleton-bottom-link" />
         </section>
       </div>
-      <span className="sr-only" role="status">
-        Checking your session…
-      </span>
+      <span className="sr-only" role="status">Checking your session...</span>
     </main>
   );
 }

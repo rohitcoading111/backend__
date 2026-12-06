@@ -72,16 +72,12 @@ const SoftwarePackagesPage = lazy(
 
 import InterviewPrepPage from "../features/interviewPrep/pages/InterviewPrepPage.jsx"
 
+import PageSkeleton from "../components/skeleton/PageSkeleton.jsx";
+
 // Reusable loading fallback
 function LazyPage({ component: Component }) {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-blue-500" />
-        </div>
-      }
-    >
+    <Suspense fallback={<PageSkeleton />}>
       <Component />
     </Suspense>
   );
