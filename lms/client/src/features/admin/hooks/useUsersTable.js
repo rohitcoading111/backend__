@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { suspendAdminUser } from "../thunks/adminThunks.js";
+import { suspendAdminUser,unsuspendAdminUser } from "../thunks/adminThunks.js";
 import { clearAdminFeedback } from "../store/adminSlice.js";
 
 const useUsersTable = (users, onAdminSuspended) => {
   const dispatch = useDispatch();
 
-  const { suspendingUserId, suspendError } = useSelector(
-    (state) => state.admin
-  );
+  const {
+  suspendingUserId,
+  suspendError,
+  unsuspendingUserId,
+  unsuspendError,
+} = useSelector((state) => state.admin);
 
   const [search, setSearch] = useState("");
 
@@ -45,6 +48,21 @@ const useUsersTable = (users, onAdminSuspended) => {
       await onAdminSuspended?.();
     }
   };
+  const handleUnsuspend = async (user) => {
+  const confirmed = window.confirm(
+    `Are you sure you want to unsuspend ${user.name || user.email || "this admin"} and their organization?`
+  );
+
+  if (!confirmed) return;
+
+  dispatch(clearAdminFeedback("users"));
+
+  const result = await dispatch(unsuspendAdminUser(user._id));
+
+  if (unsuspendAdminUser.fulfilled.match(result)) {
+    await onAdminSuspended?.();
+  }
+};
 
   return {
     search,
@@ -53,6 +71,9 @@ const useUsersTable = (users, onAdminSuspended) => {
     suspendingUserId,
     suspendError,
     handleSuspend,
+    unsuspendingUserId,
+    unsuspendError,
+    handleUnsuspend,
   };
 };
 

@@ -3,13 +3,13 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import {
   getAllUsers,
   suspendOrganizationAdmin,
+  unsuspendOrganizationAdmin,
 } from "../services/adminService.js";
 import {
   approveAdminRequest,
   getPendingAdminRequests,
   rejectAdminRequest,
   verifyAdminRequest,
-  unsuspendOrganizationAdmin,
 } from "../services/adminRequestService.js";
 
 const getErrorMessage = (error, fallback) =>

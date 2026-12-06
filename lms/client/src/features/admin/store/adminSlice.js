@@ -1,4 +1,3 @@
-
 import { createSlice } from "@reduxjs/toolkit";
 
 import {
@@ -8,6 +7,7 @@ import {
   rejectAdminOrganizationRequest,
   suspendAdminUser,
   verifyAdminOrganizationRequest,
+  unsuspendAdminUser,
 } from "../thunks/adminThunks.js";
 
 const initialState = {
@@ -16,6 +16,9 @@ const initialState = {
   usersError: "",
   suspendingUserId: null,
   suspendError: "",
+
+  unsuspendingUserId: null,
+  unsuspendError: "",
 
   requests: [],
   requestsLoading: true,
@@ -41,6 +44,7 @@ const adminSlice = createSlice({
 
       if (!area || area === "users") {
         state.suspendError = "";
+        state.unsuspendError = "";
       }
     },
   },
@@ -61,9 +65,9 @@ const adminSlice = createSlice({
 
       .addCase(fetchAdminUsers.rejected, (state, action) => {
         state.usersLoading = false;
-        state.usersError = action.payload || "Unable to load organization admins";
+        state.usersError =
+          action.payload || "Unable to load organization admins";
       })
-
 
       // SUSPEND ADMIN
       .addCase(suspendAdminUser.pending, (state, action) => {
@@ -81,6 +85,21 @@ const adminSlice = createSlice({
           action.payload || "Unable to suspend organization admin";
       })
 
+      // UNSUSPEND ADMIN
+      .addCase(unsuspendAdminUser.pending, (state, action) => {
+        state.unsuspendingUserId = action.meta.arg;
+        state.unsuspendError = "";
+      })
+
+      .addCase(unsuspendAdminUser.fulfilled, (state) => {
+        state.unsuspendingUserId = null;
+      })
+
+      .addCase(unsuspendAdminUser.rejected, (state, action) => {
+        state.unsuspendingUserId = null;
+        state.unsuspendError =
+          action.payload || "Unable to unsuspend organization admin";
+      })
 
       // FETCH ORGANIZATION REQUESTS
       .addCase(fetchAdminRequests.pending, (state, action) => {
@@ -112,7 +131,6 @@ const adminSlice = createSlice({
           "Unable to load organization requests";
       })
 
-
       // VERIFY REQUEST - PENDING
       .addCase(verifyAdminOrganizationRequest.pending, (state, action) => {
         state.activeRequestId = action.meta.arg;
@@ -139,7 +157,6 @@ const adminSlice = createSlice({
           "Unable to process organization request";
       })
 
-
       // APPROVE REQUEST - PENDING
       .addCase(approveAdminOrganizationRequest.pending, (state, action) => {
         state.activeRequestId = action.meta.arg.requestId;
@@ -165,7 +182,6 @@ const adminSlice = createSlice({
           action.error.message ||
           "Unable to process organization request";
       })
-
 
       // REJECT REQUEST - PENDING
       .addCase(rejectAdminOrganizationRequest.pending, (state, action) => {
