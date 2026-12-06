@@ -14,3 +14,8 @@ export const suspendOrganizationAdmin = async (userId) => {
 
   return response.data;
 };
+
+export const unsuspendOrganizationAdmin = async (userId) => {
+  const res = await api.patch(`/admin/users/${userId}/unsuspend`);
+  return res.data;
+}

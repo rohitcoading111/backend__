@@ -9,6 +9,7 @@ import {
   getPendingAdminRequests,
   rejectAdminRequest,
   verifyAdminRequest,
+  unsuspendOrganizationAdmin,
 } from "../services/adminRequestService.js";
 
 const getErrorMessage = (error, fallback) =>
@@ -132,3 +133,16 @@ export const rejectAdminOrganizationRequest = createAdminRequestAction(
   rejectAdminRequest,
 );
 
+export const unsuspendAdminUser = createAsyncThunk(
+  "admin/unsuspendUser",
+  async(userId, { rejectWithValue}) =>{
+    try{
+      return unsuspendOrganizationAdmin(userId)
+    }
+    catch (error){
+      return rejectWithValue(
+         getErrorMessage(error, "Unable to unsuspend organization admin"),
+      )
+    }
+  }
+)
