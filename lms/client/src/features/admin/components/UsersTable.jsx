@@ -1,4 +1,3 @@
-
 import {
   Search,
   Building2,
@@ -13,17 +12,17 @@ import {
 import useUsersTable from "../hooks/useUsersTable.js";
 
 const UsersTable = ({ users = [], onAdminSuspended }) => {
- const {
-  search,
-  setSearch,
-  filteredUsers,
-  suspendingUserId,
-  suspendError,
-  handleSuspend,
-  handleUnsuspend, // Add this
-  unsuspendError,
-  unsuspendingUserId,
-} = useUsersTable(users, onAdminSuspended);
+  const {
+    search,
+    setSearch,
+    filteredUsers,
+    suspendingUserId,
+    suspendError,
+    handleSuspend,
+    handleUnsuspend, // Add this
+    unsuspendError,
+    unsuspendingUserId,
+  } = useUsersTable(users, onAdminSuspended);
 
   return (
     <div>
@@ -58,9 +57,7 @@ const UsersTable = ({ users = [], onAdminSuspended }) => {
       {/* Suspend Error */}
       {suspendError && (
         <div className="mx-5 mt-5 rounded-xl border border-red-100 bg-red-50 p-4 sm:mx-7">
-          <p className="text-sm text-red-700">
-            {suspendError}
-          </p>
+          <p className="text-sm text-red-700">{suspendError}</p>
         </div>
       )}
 
@@ -70,9 +67,7 @@ const UsersTable = ({ users = [], onAdminSuspended }) => {
           <Building2 size={30} className="text-slate-400" />
 
           <h3 className="mt-4 text-base font-semibold text-slate-800">
-            {search
-              ? "No matching administrators"
-              : "No administrators yet"}
+            {search ? "No matching administrators" : "No administrators yet"}
           </h3>
 
           <p className="mt-2 text-sm text-slate-400">
@@ -226,55 +221,55 @@ const UsersTable = ({ users = [], onAdminSuspended }) => {
                     {/* Action */}
                     <td className="px-7 py-5">
                       <button
-  type="button"
-  disabled={
-    needsSetup ||
-    Boolean(suspendingUserId) ||
-    Boolean(unsuspendingUserId)
-  }
-  title={
-    needsSetup
-      ? "Link an organization before managing its status"
-      : ""
-  }
-  onClick={() =>
-    isSuspended
-      ? handleUnsuspend(user)
-      : handleSuspend(user)
-  }
-  className={`flex items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${
-    isSuspended
-      ? "border-green-200 bg-white text-green-600 hover:bg-green-50"
-      : "border-red-200 bg-white text-red-600 hover:bg-red-50"
-  }`}
->
-  {suspendingUserId === user._id ? (
-    <>
-      <LoaderCircle size={14} className="animate-spin" />
-      Suspending
-    </>
-  ) : unsuspendingUserId === user._id ? (
-    <>
-      <LoaderCircle size={14} className="animate-spin" />
-      Unsuspending
-    </>
-  ) : isSuspended ? (
-    <>
-      <ShieldCheck size={14} />
-      Unsuspend
-    </>
-  ) : needsSetup ? (
-    <>
-      <AlertCircle size={14} />
-      Link Organization
-    </>
-  ) : (
-    <>
-      <Ban size={14} />
-      Suspend
-    </>
-  )}
-</button>
+                        type="button"
+                        disabled={
+                          needsSetup ||
+                          Boolean(suspendingUserId) ||
+                          Boolean(unsuspendingUserId)
+                        }
+                        title={
+                          needsSetup
+                            ? "Link an organization before managing its status"
+                            : ""
+                        }
+                        onClick={() =>
+                          isSuspended
+                            ? handleUnsuspend(user)
+                            : handleSuspend(user)
+                        }
+                        className={`flex items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${
+                          isSuspended
+                            ? "border-green-200 bg-white text-green-600 hover:bg-green-50"
+                            : "border-red-200 bg-white text-red-600 hover:bg-red-50"
+                        }`}
+                      >
+                        {suspendingUserId === user._id ? (
+                          <>
+                            <LoaderCircle size={14} className="animate-spin" />
+                            Suspending
+                          </>
+                        ) : unsuspendingUserId === user._id ? (
+                          <>
+                            <LoaderCircle size={14} className="animate-spin" />
+                            Unsuspending
+                          </>
+                        ) : isSuspended ? (
+                          <>
+                            <ShieldCheck size={14} />
+                            Unsuspend
+                          </>
+                        ) : needsSetup ? (
+                          <>
+                            <AlertCircle size={14} />
+                            Link Organization
+                          </>
+                        ) : (
+                          <>
+                            <Ban size={14} />
+                            Suspend
+                          </>
+                        )}
+                      </button>
                     </td>
                   </tr>
                 );
@@ -289,13 +284,8 @@ const UsersTable = ({ users = [], onAdminSuspended }) => {
         <div className="flex flex-col justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-5 py-4 text-xs text-slate-400 sm:flex-row sm:px-7">
           <p>
             Showing{" "}
-            <strong className="text-slate-600">
-              {filteredUsers.length}
-            </strong>{" "}
-            of{" "}
-            <strong className="text-slate-600">
-              {users.length}
-            </strong>{" "}
+            <strong className="text-slate-600">{filteredUsers.length}</strong>{" "}
+            of <strong className="text-slate-600">{users.length}</strong>{" "}
             administrators
           </p>
 
