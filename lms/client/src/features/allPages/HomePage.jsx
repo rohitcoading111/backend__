@@ -104,7 +104,7 @@ export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <main className="learnhub-home min-h-screen overflow-hidden text-white">
+    <main className={`learnhub-home min-h-screen overflow-hidden text-white${mobileMenuOpen ? " is-mobile-menu-open" : ""}`}>
       <SEO
         title="Online Courses, DSA Practice & Interview Prep | LearnHub"
         description="Learn with expert-led online courses, practice data structures and algorithms, prepare for technical interviews, and attend live classes on LearnHub."
@@ -160,89 +160,90 @@ export default function HomePage() {
 
           {mobileMenuOpen && (
             <div
-              id="home-mobile-navigation"
-              className="absolute left-4 right-4 top-full z-50 grid gap-2 rounded-2xl border border-white/10 bg-[#101010] p-3 shadow-2xl lg:hidden"
-            >
-              <a href="#features" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                Features
-              </a>
-              <a href="#courses" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                Learning
-              </a>
-              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                How It Works
-              </a>
-              <a href="#faq" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                FAQs
-              </a>
-              <Link
-  to="/founder"
-  onClick={() => setMobileMenuOpen(false)}
-  className="learnhub-about-link"
->
-  Founder
-</Link>
-              <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                About
-              </Link>
-              <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                Contact
-              </Link>
-              <Link to="/technologies" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                Technology Library
-              </Link>
-              <Link
-                to="/interview-prep"
-                state={{ returnTo: "/" }}
-                onClick={() => setMobileMenuOpen(false)}
-                className="learnhub-about-link"
+                id="home-mobile-navigation"
+                className="absolute left-4 right-4 top-full z-50 grid gap-2 rounded-2xl border border-white/10 bg-[#101010] p-3 shadow-2xl lg:hidden"
               >
-                Interview Prep
-              </Link>
-              <Link
-                to="/dsa-practice"
-                state={{ returnTo: "/" }}
-                onClick={() => setMobileMenuOpen(false)}
-                className="learnhub-about-link"
-              >
-                DSA Practice
-              </Link>
-              <Link
-                to="/ai-assistant"
-                state={{ returnTo: "/" }}
-                onClick={() => setMobileMenuOpen(false)}
-                className="learnhub-about-link"
-              >
-                AI Assistant
-              </Link>
-              <Link
-                to="/software-packages"
-                state={{ returnTo: "/" }}
-                onClick={() => setMobileMenuOpen(false)}
-                className="learnhub-about-link"
-              >
-                Software Packages
-              </Link>
-              <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                Login
-              </Link>
-              <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
-                Get Started
-              </Link>
-            </div>
+                <a href="#features" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  Features
+                </a>
+                <a href="#courses" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  Learning
+                </a>
+                <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  How It Works
+                </a>
+                <a href="#faq" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  FAQs
+                </a>
+                <Link to="/founder" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  Founder
+                </Link>
+                <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  About
+                </Link>
+                <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  Contact
+                </Link>
+                <Link to="/technologies" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  Technology Library
+                </Link>
+                <Link
+                  to="/interview-prep"
+                  state={{ returnTo: "/" }}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="learnhub-about-link"
+                >
+                  Interview Prep
+                </Link>
+                <Link
+                  to="/dsa-practice"
+                  state={{ returnTo: "/" }}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="learnhub-about-link"
+                >
+                  DSA Practice
+                </Link>
+                <Link
+                  to="/ai-assistant"
+                  state={{ returnTo: "/" }}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="learnhub-about-link"
+                >
+                  AI Assistant
+                </Link>
+                <Link
+                  to="/software-packages"
+                  state={{ returnTo: "/" }}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="learnhub-about-link"
+                >
+                  Software Packages
+                </Link>
+                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  Login
+                </Link>
+                <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="learnhub-about-link">
+                  Get Started
+                </Link>
+                <p className="learnhub-home-menu-note">
+                  Explore. Learn. Grow.
+                </p>
+              </div>
           )}
         </nav>
       </header>
+      {mobileMenuOpen && (
+        <div className="learnhub-home-menu-backdrop" aria-hidden="true" />
+      )}
 
       {/* HERO */}
       <section className="learnhub-home-hero relative isolate mx-auto mt-5 max-w-7xl overflow-hidden rounded-[28px] border px-5 py-24 sm:mt-8 sm:py-32">
         <div className="relative z-10 mx-auto max-w-5xl text-center">
-          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-4 py-2 text-sm text-cyan-300">
-            <span className="h-2 w-2 rounded-full bg-cyan-400" />
+          <div className="learnhub-home-eyebrow mb-6 inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-neutral-300 sm:mb-8 sm:px-4 sm:text-sm">
             A smarter way to learn online
           </div>
 
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="learnhub-home-title text-[32px] font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-7xl">
             Online Learning.
             <br />
             <span className="bg-gradient-to-r from-cyan-300 to-blue-500 bg-clip-text text-transparent">
@@ -250,13 +251,13 @@ export default function HomePage() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-7 max-w-2xl text-base leading-8 text-slate-400 sm:text-lg">
+          <p className="learnhub-home-description mx-auto mt-5 max-w-2xl text-sm leading-6 text-slate-400 sm:mt-7 sm:text-lg sm:leading-8">
             LearnHub is an online learning platform where you can
             explore courses, follow structured lectures, attend live
             classes and track your learning progress.
           </p>
 
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <div className="learnhub-home-actions mt-7 grid grid-cols-2 gap-2.5 sm:mt-10 sm:flex sm:flex-wrap sm:justify-center sm:gap-4">
             <Link
               to="/register"
               className="rounded-xl bg-cyan-400 px-5 py-3.5 font-bold text-slate-950 transition hover:-translate-y-1 hover:bg-cyan-300 sm:px-7"
@@ -313,7 +314,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <p className="mt-5 text-sm text-slate-500">
+          <p className="learnhub-home-footnote mt-5 hidden text-sm text-slate-500 sm:block">
             Learn at your pace. Track your progress. Keep growing.
           </p>
         </div>
