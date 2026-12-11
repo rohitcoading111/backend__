@@ -5,7 +5,7 @@ const mobileQueue = new Queue("mobile-otp-queue", {
   connection: bullmqConnection,
 
   defaultJobOptions: {
-    attempts: 3,
+    attempts: 1,
 
     backoff: {
       type: "exponential",
