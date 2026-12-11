@@ -1,4 +1,3 @@
-
 import {
   compareOtpHashes,
   hashOtp,
@@ -14,16 +13,20 @@ const MOBILE_PURPOSES = new Set([
   "mobile-registration",
 ]);
 
-const isCurrentRequest = (pending, requestedAt) => {
+const isCurrentRequest = (pending, requestedAt, toleranceMs = 2000) => {
   if (!pending || pending.expiresAt <= new Date()) {
     return false;
   }
 
   const requestedAtMs = Date.parse(requestedAt);
+  const lastSentMs = pending.lastOtpSentAt
+    ? new Date(pending.lastOtpSentAt).getTime()
+    : NaN;
 
   return (
     Number.isFinite(requestedAtMs) &&
-    pending.lastOtpSentAt?.getTime() === requestedAtMs
+    Number.isFinite(lastSentMs) &&
+    Math.abs(lastSentMs - requestedAtMs) <= toleranceMs
   );
 };
 
@@ -36,7 +39,7 @@ export const createEmailOtpHandler = ({
   sendEmailOTP,
   findPending,
 }) => async (job) => {
-  const { email, otp, purpose, pendingId, requestedAt } = job.data;
+  const { email, otp, purpose, pendingId, requestedAt } = job.data || {};
 
   if (
     !email ||
@@ -71,7 +74,7 @@ export const createMobileOtpHandler = ({
   sendMobileOTP,
   findPending,
 }) => async (job) => {
-  const { mobile, purpose, pendingId, requestedAt } = job.data;
+  const { mobile, purpose, pendingId, requestedAt } = job.data || {};
 
   if (
     !mobile ||
@@ -85,7 +88,11 @@ export const createMobileOtpHandler = ({
   const pending = await findPending(purpose, pendingId);
 
   if (!isCurrentRequest(pending, requestedAt)) {
-    console.info(`Skipping stale mobile OTP job: ${job.id}`);
+    console.info(`Skipping stale mobile OTP job: ${job.id}`, {
+      mobile,
+      purpose,
+      pendingId,
+    });
     return;
   }
 
