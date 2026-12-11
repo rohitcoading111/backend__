@@ -2,7 +2,7 @@ import mobileQueue from "../../../queues/mobile.queue.js";
 import {
   sendMobileOTP,
   verifyMobileOTP,
-} from "../../otp.services.js";
+} from "./otp.services.js";
 
 export const MOBILE_OTP_PURPOSES = {
   LOGIN: "mobile-login",
