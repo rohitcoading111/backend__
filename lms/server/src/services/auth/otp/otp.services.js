@@ -15,11 +15,6 @@ export const sendMobileOTP = async (mobile) => {
   const number = normalizeMobile(mobile);
   const apiKey = config?.FAST2SMS_API_KEY || process.env.FAST2SMS_API_KEY;
 
-
-  console.log("[F2S-LOG][ENV-CHECK]", {
-  fromConfig: Boolean(config?.FAST2SMS_API_KEY),
-  fromEnv: Boolean(process.env.FAST2SMS_API_KEY),
-});
   console.log("[F2S-LOG][3] sendMobileOTP called", {
     rawMobile: mobile,
     number,
