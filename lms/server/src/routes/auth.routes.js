@@ -1,4 +1,3 @@
-
 import express from "express";
 
 import {
@@ -48,16 +47,16 @@ import {
   validateResetPassword,
 } from "../validators/forgotPassword.validator.js";
 
-import {
-  loginLimiter,
-  registerLimiter,
-  otpVerificationLimiter,
-  forgotPasswordLimiter,
-  resetPasswordLimiter,
-  googleAuthLimiter,
-  googleCallbackLimiter,
-  googleRegisterLimiter,
-} from "../middleware/authRateLimit.middleware.js";
+// import {
+//   loginLimiter,
+//   registerLimiter,
+//   otpVerificationLimiter,
+//   forgotPasswordLimiter,
+//   resetPasswordLimiter,
+//   googleAuthLimiter,
+//   googleCallbackLimiter,
+//   googleRegisterLimiter,
+// } from "../middleware/authRateLimit.middleware.js";
 
 import { verifyLoginOTPController } from "../controllers/loginOTP.controllers.js";
 import { verifyMobileRegistrationController } from "../controllers/mobileRegistration.controllers.js";
@@ -75,7 +74,7 @@ const router = express.Router();
 // User registration
 router.post(
   "/register",
-  registerLimiter,
+  // registerLimiter,
   upload.single("avatar"),
   userValidation,
   registerUser
@@ -84,7 +83,7 @@ router.post(
 // User login
 router.post(
   "/login",
-  loginLimiter,
+  // loginLimiter,
   LoginValidation,
   Login
 );
@@ -109,7 +108,7 @@ router.get(
 // Mobile registration OTP verification
 router.post(
   "/verify-otp",
-  otpVerificationLimiter,
+  // otpVerificationLimiter,
   verifyMobileOTPValidator,
   checkMobileRegistrationValidation,
   verifyMobileRegistrationController
@@ -118,7 +117,7 @@ router.post(
 // Mobile login OTP verification
 router.post(
   "/verify-login-otp",
-  otpVerificationLimiter,
+  // otpVerificationLimiter,
   verifyMobileOTPValidator,
   checkMobileRegistrationValidation,
   verifyLoginOTPController
@@ -127,7 +126,7 @@ router.post(
 // Email registration OTP verification
 router.post(
   "/verify-email-otp",
-  otpVerificationLimiter,
+  // otpVerificationLimiter,
   verifyEmailOTPValidator,
   checkEmailOTPValidation,
   verifyEmailRegistrationController
@@ -136,7 +135,7 @@ router.post(
 // Email login OTP verification
 router.post(
   "/verify-email-login-otp",
-  otpVerificationLimiter,
+  // otpVerificationLimiter,
   verifyEmailLoginOTPValidator,
   checkEmailLoginOTPValidation,
   verifyEmailLoginOTPController
@@ -145,7 +144,7 @@ router.post(
 // Forgot password
 router.post(
   "/forgot-password",
-  forgotPasswordLimiter,
+  // forgotPasswordLimiter,
   forgotPasswordValidator,
   validateForgotPassword,
   forgotPasswordController
@@ -154,7 +153,7 @@ router.post(
 // Verify password reset OTP
 router.post(
   "/verify-reset-otp",
-  otpVerificationLimiter,
+  // otpVerificationLimiter,
   verifyResetOTPValidator,
   validateVerifyResetOTP,
   verifyPasswordResetOTPController
@@ -163,7 +162,7 @@ router.post(
 // Reset password
 router.post(
   "/reset-password",
-  resetPasswordLimiter,
+  // resetPasswordLimiter,
   resetPasswordValidator,
   validateResetPassword,
   resetPasswordController
@@ -172,7 +171,7 @@ router.post(
 // Google OAuth login
 router.get(
   "/google",
-  googleAuthLimiter,
+  // googleAuthLimiter,
   passport.authenticate("google", {
     scope: ["profile", "email"],
     session: false,
@@ -182,7 +181,7 @@ router.get(
 // Google OAuth callback
 router.get(
   "/google/callback",
-  googleCallbackLimiter,
+  // googleCallbackLimiter,
   passport.authenticate("google", {
     session: false,
     failureRedirect: "/api/auth/google/failure",
@@ -201,14 +200,14 @@ router.get("/google/failure", (req, res) => {
 // Exchange Google authorization code
 router.post(
   "/google/exchange",
-  googleAuthLimiter,
+  // googleAuthLimiter,
   exchangeGoogleAuthCode
 );
 
 // Google registration
 router.post(
   "/google/register",
-  googleRegisterLimiter,
+  // googleRegisterLimiter,
   completeGoogleRegistration
 );
 

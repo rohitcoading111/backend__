@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import config from "../../../config/config.js";
 
-const otpStore = new Map();
 const OTP_TTL_MS = 5 * 60 * 1000;
+const OTP_KEY_PREFIX = "mobile-otp:";
 
 const hashOtp = (otp) =>
   crypto.createHash("sha256").update(String(otp)).digest("hex");
@@ -10,75 +10,82 @@ const hashOtp = (otp) =>
 const normalizeMobile = (mobile) =>
   String(mobile || "").replace(/\D/g, "").slice(-10);
 
-// User ke mobile number par OTP SMS bhejna
-export const sendMobileOTP = async (mobile) => {
-  const number = normalizeMobile(mobile);
-  const apiKey = config?.FAST2SMS_API_KEY || process.env.FAST2SMS_API_KEY;
+export const createMobileOtpService = ({
+  redis,
+  fetchImpl = fetch,
+  randomInt = crypto.randomInt,
+  apiKey = config?.FAST2SMS_API_KEY || process.env.FAST2SMS_API_KEY,
+}) => {
+  const getOtpKey = (mobile) => `${OTP_KEY_PREFIX}${normalizeMobile(mobile)}`;
 
-  console.log("[F2S-LOG][3] sendMobileOTP called", {
-    rawMobile: mobile,
-    number,
-    hasApiKey: Boolean(apiKey),
-  });
+  const sendMobileOTP = async (mobile) => {
+    const number = normalizeMobile(mobile);
 
-  if (!/^[6-9]\d{9}$/.test(number)) {
-    throw new Error("Invalid mobile number");
-  }
-  if (!apiKey) {
-    throw new Error("FAST2SMS_API_KEY missing");
-  }
+    if (!/^[6-9]\d{9}$/.test(number)) {
+      throw new Error("Invalid mobile number");
+    }
+    if (!apiKey) {
+      throw new Error("FAST2SMS_API_KEY missing");
+    }
 
-  const otp = String(crypto.randomInt(100000, 999999));
-  otpStore.set(number, {
-    hash: hashOtp(otp),
-    expiresAt: Date.now() + OTP_TTL_MS,
-  });
+    const otp = String(randomInt(100000, 999999));
+    const key = getOtpKey(number);
 
-  const res = await fetch("https://www.fast2sms.com/dev/bulkV2", {
-    method: "POST",
-    headers: {
-      authorization: apiKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      route: "q",
-      message: `Your OTP is ${otp}. Valid for 5 minutes.`,
-      language: "english",
-      flash: 0,
-      numbers: number,
-    }),
-  });
+    await redis.set(key, hashOtp(otp), "EX", Math.ceil(OTP_TTL_MS / 1000));
 
-  const data = await res.json().catch(() => ({}));
-  console.log("[F2S-LOG][4] Fast2SMS response", {
-    status: res.status,
-    ok: res.ok,
-    data,
-  });
+    try {
+      const response = await fetchImpl("https://www.fast2sms.com/dev/bulkV2", {
+        method: "POST",
+        headers: {
+          authorization: apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          route: "q",
+          message: `Your OTP is ${otp}. Valid for 5 minutes.`,
+          language: "english",
+          flash: 0,
+          numbers: number,
+        }),
+      });
 
-  if (!res.ok || data.return === false) {
-    otpStore.delete(number);
-    throw new Error(data.message || "Failed to send OTP");
-  }
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.return === false) {
+        throw new Error(data.message || "Failed to send OTP");
+      }
+    } catch (error) {
+      await redis.del(key);
+      throw error;
+    }
 
-  return true;
+    return true;
+  };
+
+  const verifyMobileOTP = async (mobile, code) => {
+    const number = normalizeMobile(mobile);
+    const cleanCode = String(code ?? "").trim();
+    if (!number || !cleanCode) return false;
+
+    const key = getOtpKey(number);
+    const storedHash = await redis.get(key);
+    if (!storedHash) return false;
+
+    const isValid = hashOtp(cleanCode) === storedHash;
+    if (isValid) await redis.del(key);
+
+    return isValid;
+  };
+
+  return { sendMobileOTP, verifyMobileOTP };
 };
 
-// User ke enter kiye hue OTP ko verify karna
-export const verifyMobileOTP = async (mobile, code) => {
-  const number = normalizeMobile(mobile);
-  const cleanCode = String(code ?? "").trim();
-  const entry = otpStore.get(number);
-
-  if (!number || !cleanCode || !entry) return false;
-
-  if (Date.now() > entry.expiresAt) {
-    otpStore.delete(number);
-    return false;
-  }
-
-  const isValid = hashOtp(cleanCode) === entry.hash;
-  if (isValid) otpStore.delete(number);
-
-  return isValid;
+const getMobileOtpService = async () => {
+  const { default: redis } = await import("../../../config/bullmq.js");
+  return createMobileOtpService({ redis });
 };
+
+export const sendMobileOTP = async (mobile) =>
+  (await getMobileOtpService()).sendMobileOTP(mobile);
+
+export const verifyMobileOTP = async (mobile, code) =>
+  (await getMobileOtpService()).verifyMobileOTP(mobile, code);

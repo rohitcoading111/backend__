@@ -16,9 +16,7 @@ export const queueMobileOtp = async ({
   requestedAt,
 }) => {
   const jobId = `${purpose}:${pendingId}:${requestedAt.getTime()}`;
-  console.log("[F2S-LOG][1] Adding job to mobileQueue", { mobile, purpose, jobId });
-
-  const job = await mobileQueue.add(
+  return mobileQueue.add(
     "send-otp",
     {
       mobile,
@@ -30,9 +28,6 @@ export const queueMobileOtp = async ({
       jobId,
     }
   );
-
-  console.log("[F2S-LOG][2] Job added", { jobId: job.id });
-  return job;
 };
 
 export const sendMobileOtp = sendMobileOTP;
