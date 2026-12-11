@@ -9,13 +9,16 @@ export const MOBILE_OTP_PURPOSES = {
   REGISTRATION: "mobile-registration",
 };
 
-export const queueMobileOtp = ({
+export const queueMobileOtp = async ({
   mobile,
   purpose,
   pendingId,
   requestedAt,
-}) =>
-  mobileQueue.add(
+}) => {
+  const jobId = `${purpose}:${pendingId}:${requestedAt.getTime()}`;
+  console.log("[F2S-LOG][1] Adding job to mobileQueue", { mobile, purpose, jobId });
+
+  const job = await mobileQueue.add(
     "send-otp",
     {
       mobile,
@@ -24,9 +27,13 @@ export const queueMobileOtp = ({
       requestedAt,
     },
     {
-      jobId: `${purpose}:${pendingId}:${requestedAt.getTime()}`,
+      jobId,
     }
   );
+
+  console.log("[F2S-LOG][2] Job added", { jobId: job.id });
+  return job;
+};
 
 export const sendMobileOtp = sendMobileOTP;
 export const verifyMobileOtp = verifyMobileOTP;

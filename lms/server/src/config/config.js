@@ -66,6 +66,8 @@ const config = {
    AWS_REGION: process.env.AWS_REGION,
    AWS_S3_BUCKET: process.env.AWS_S3_BUCKET,
 
+   FAST2SMS_API_KEY: process.env.FAST2SMS_API_KEY,
+
    REDIS_URL: process.env.REDIS_URL,
 
 };
