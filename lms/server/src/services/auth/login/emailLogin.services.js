@@ -21,6 +21,23 @@ import {
   OTP_TTL_MS,
 } from "../otp/otp.constants.js";
 
+const createLoginUserData = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  mobile: user.mobile,
+  role: user.role,
+  adminType: user.adminType || null,
+  adminStatus: user.adminStatus || null,
+  organizationId: user.organizationId || null,
+  hiredBy: user.hiredBy || null,
+  instructorCode: user.instructorCode || null,
+  employmentStatus: user.employmentStatus || null,
+  accountType: user.accountType,
+  isVerified: user.isVerified,
+  mobileVerified: user.mobileVerified,
+});
+
 export const startEmailLoginOTP = async (user) => {
   const now = new Date();
   let pendingLogin = await PendingLogin.findOne({
@@ -35,13 +52,12 @@ export const startEmailLoginOTP = async (user) => {
   assertOtpCanBeSent(pendingLogin, now);
 
   const otp = generateEmailOtp();
-  const otpHash = hashOtp(otp);
 
   if (!pendingLogin) {
     pendingLogin = new PendingLogin({
       userId: user._id,
       email: user.email,
-      otpHash,
+      otpHash: hashOtp(otp),
       otpAttempts: 0,
       expiresAt: new Date(now.getTime() + OTP_TTL_MS),
       otpWindowStartedAt: now,
@@ -51,7 +67,7 @@ export const startEmailLoginOTP = async (user) => {
   } else {
     updateOtpSendState(pendingLogin, now);
     pendingLogin.email = user.email;
-    pendingLogin.otpHash = otpHash;
+    pendingLogin.otpHash = hashOtp(otp);
     pendingLogin.otpAttempts = 0;
     pendingLogin.expiresAt = new Date(now.getTime() + OTP_TTL_MS);
   }
@@ -103,37 +119,33 @@ export const verifyEmailLoginOTP = async ({ email, code }) => {
     throw new Error("OTP_ATTEMPTS_EXCEEDED");
   }
 
-  const submittedHash = hashOtp(normalizedCode);
-  const isOTPValid = compareOtpHashes(
-    submittedHash,
-    pendingLogin.otpHash
-  );
-
-  if (!isOTPValid) {
+  if (
+    !compareOtpHashes(hashOtp(normalizedCode), pendingLogin.otpHash)
+  ) {
     pendingLogin.otpAttempts += 1;
     await pendingLogin.save();
     throw new Error("INVALID_LOGIN_OTP");
   }
 
-  const existingUser = await userModel.findById(pendingLogin.userId);
+  const user = await userModel.findById(pendingLogin.userId);
 
   if (
-    !existingUser ||
-    existingUser.email?.toLowerCase() !== normalizedEmail
+    !user ||
+    user.email?.toLowerCase() !== normalizedEmail
   ) {
     await PendingLogin.deleteOne({ _id: pendingLogin._id });
     throw new Error("LOGIN_SESSION_NOT_FOUND");
   }
 
-  const accessToken = generateAccessToken(existingUser);
-  const refreshToken = generateRefreshToken(existingUser);
+  const accessToken = generateAccessToken(user);
+  const refreshToken = generateRefreshToken(user);
 
-  existingUser.refreshToken = refreshToken;
-  await existingUser.save();
+  user.refreshToken = refreshToken;
+  await user.save();
 
   await sendLoginNotification({
-    email: existingUser.email,
-    name: existingUser.name,
+    email: user.email,
+    name: user.name,
     loginMethod: "EMAIL OTP",
   });
 
@@ -142,21 +154,6 @@ export const verifyEmailLoginOTP = async ({ email, code }) => {
   return {
     accessToken,
     refreshToken,
-    user: {
-      id: existingUser._id,
-      name: existingUser.name,
-      email: existingUser.email,
-      mobile: existingUser.mobile,
-      role: existingUser.role,
-      adminType: existingUser.adminType || null,
-      adminStatus: existingUser.adminStatus || null,
-      organizationId: existingUser.organizationId || null,
-      hiredBy: existingUser.hiredBy || null,
-      instructorCode: existingUser.instructorCode || null,
-      employmentStatus: existingUser.employmentStatus || null,
-      accountType: existingUser.accountType,
-      isVerified: existingUser.isVerified,
-      mobileVerified: existingUser.mobileVerified,
-    },
+    user: createLoginUserData(user),
   };
 };
