@@ -98,6 +98,18 @@ export const registerUser = async (req, res) => {
       });
     }
 
+    if (error.message === "MOBILE_OTP_SEND_FAILED") {
+      console.error("Mobile OTP queue failed:", {
+        providerCode: error.providerCode,
+      });
+
+      return res.status(502).json({
+        success: false,
+        message: "Could not send verification OTP. Please try again.",
+        code: "MOBILE_OTP_SEND_FAILED",
+      });
+    }
+
     if (error.message === "EMAIL_OTP_SEND_FAILED") {
       console.error("Registration OTP delivery failed:", {
         providerCode: error.providerCode || "EMAIL_DELIVERY_FAILED",

@@ -4,9 +4,22 @@ import User from "../../../models/user.models.js";
 import PendingRegistration from "../../../models/pendingRegistration.models.js";
 import { generateAccessToken, generateRefreshToken } from "../../../utils/auth.utils.js";
 import { sendMobileRegistrationNotification } from "../../registrationNotification.services.js";
-import { sendMobileOtp, verifyMobileOtp } from "../otp/mobileOtp.services.js";
-import { MAX_OTP_SENDS_PER_WINDOW, OTP_RESEND_COOLDOWN_MS, OTP_SEND_WINDOW_MS, OTP_TTL_MS } from "../otp/otp.constants.js";
-import { prepareRegistrationData, throwDuplicateRegistrationError, uploadAvatar } from "./registration.helpers.js";
+import {
+  MOBILE_OTP_PURPOSES,
+  queueMobileOtp,
+  verifyMobileOtp,
+} from "../otp/mobileOtp.services.js";
+import {
+  MAX_OTP_SENDS_PER_WINDOW,
+  OTP_RESEND_COOLDOWN_MS,
+  OTP_SEND_WINDOW_MS,
+  OTP_TTL_MS,
+} from "../otp/otp.constants.js";
+import {
+  prepareRegistrationData,
+  throwDuplicateRegistrationError,
+  uploadAvatar,
+} from "./registration.helpers.js";
 
 const normalizeEmail = (email) => email?.trim().toLowerCase() || undefined;
 const normalizeRole = (role) => {
@@ -15,13 +28,22 @@ const normalizeRole = (role) => {
   return r;
 };
 
-export const startMobileRegistration = async ({ name, email, mobile, password, file, role }) => {
+export const startMobileRegistration = async ({
+  name,
+  email,
+  mobile,
+  password,
+  file,
+  role,
+}) => {
   const normalizedName = name?.trim();
   const normalizedEmail = normalizeEmail(email);
   const normalizedMobile = mobile?.trim();
   const normalizedRole = normalizeRole(role);
 
-  if (!normalizedName || !normalizedMobile || !password) throw new Error("Name, mobile and password are required");
+  if (!normalizedName || !normalizedMobile || !password) {
+    throw new Error("Name, mobile and password are required");
+  }
   if (password.length < 8) throw new Error("Password must be at least 8 characters");
   if (!/^\+[1-9]\d{7,14}$/.test(normalizedMobile)) {
     throw new Error("Enter mobile number with country code, e.g. +919876543210");
@@ -51,7 +73,9 @@ export const startMobileRegistration = async ({ name, email, mobile, password, f
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  const avatarData = file ? await uploadAvatar(file) : pending?.avatar ?? { url: null, fileId: null };
+  const avatarData = file
+    ? await uploadAvatar(file)
+    : pending?.avatar ?? { url: null, fileId: null };
   const baseData = {
     name: normalizedName,
     email: normalizedEmail,
@@ -65,10 +89,18 @@ export const startMobileRegistration = async ({ name, email, mobile, password, f
 
   try {
     if (!pending) {
-      pending = await PendingRegistration.create({ ...baseData, otpWindowStartedAt: now, otpSendCount: 0 });
+      pending = await PendingRegistration.create({
+        ...baseData,
+        otpWindowStartedAt: now,
+        otpSendCount: 0,
+      });
     } else {
       Object.assign(pending, baseData);
-      if (!pending.otpWindowStartedAt || pending.otpWindowStartedAt <= new Date(now.getTime() - OTP_SEND_WINDOW_MS)) {
+      if (
+        !pending.otpWindowStartedAt ||
+        pending.otpWindowStartedAt <=
+          new Date(now.getTime() - OTP_SEND_WINDOW_MS)
+      ) {
         pending.otpWindowStartedAt = now;
         pending.otpSendCount = 0;
       }
@@ -77,7 +109,11 @@ export const startMobileRegistration = async ({ name, email, mobile, password, f
     if (pending.otpSendCount >= MAX_OTP_SENDS_PER_WINDOW) {
       throw new Error("OTP send limit reached. Please try again later");
     }
-    if (pending.lastOtpSentAt && now.getTime() - new Date(pending.lastOtpSentAt).getTime() < OTP_RESEND_COOLDOWN_MS) {
+    if (
+      pending.lastOtpSentAt &&
+      now.getTime() - new Date(pending.lastOtpSentAt).getTime() <
+        OTP_RESEND_COOLDOWN_MS
+    ) {
       throw new Error("Please wait before requesting another OTP");
     }
 
@@ -89,24 +125,35 @@ export const startMobileRegistration = async ({ name, email, mobile, password, f
   }
 
   try {
-    await sendMobileOtp(normalizedMobile);
+    await queueMobileOtp({
+      mobile: normalizedMobile,
+      purpose: MOBILE_OTP_PURPOSES.REGISTRATION,
+      pendingId: pending._id.toString(),
+      requestedAt: now,
+    });
   } catch (error) {
     await PendingRegistration.deleteOne({ _id: pending._id });
 
     const deliveryError = new Error("MOBILE_OTP_SEND_FAILED", {
       cause: error,
     });
-    deliveryError.providerCode = error.message || "MOBILE_DELIVERY_FAILED";
+    deliveryError.providerCode = error.code || "MOBILE_QUEUE_FAILED";
     throw deliveryError;
   }
 
-  return { message: "OTP sent successfully", mobile: normalizedMobile, role: normalizedRole };
+  return {
+    message: "OTP sent successfully",
+    mobile: normalizedMobile,
+    role: normalizedRole,
+  };
 };
 
 export const completeMobileRegistration = async ({ mobile, code }) => {
   const normalizedMobile = mobile?.trim();
   const normalizedCode = String(code ?? "").trim();
-  if (!normalizedMobile || !normalizedCode) throw new Error("Mobile number and OTP are required");
+  if (!normalizedMobile || !normalizedCode) {
+    throw new Error("Mobile number and OTP are required");
+  }
 
   const pending = await PendingRegistration.findOne({ mobile: normalizedMobile });
   if (!pending) throw new Error("No pending registration found");
@@ -161,7 +208,10 @@ export const completeMobileRegistration = async ({ mobile, code }) => {
   newUser.refreshToken = refreshToken;
   await newUser.save();
 
-  await sendMobileRegistrationNotification({ mobile: newUser.mobile, name: newUser.name });
+  await sendMobileRegistrationNotification({
+    mobile: newUser.mobile,
+    name: newUser.name,
+  });
   await PendingRegistration.deleteOne({ _id: pending._id });
 
   return {

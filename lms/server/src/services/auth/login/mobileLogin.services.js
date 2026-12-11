@@ -4,17 +4,13 @@ import {
   generateAccessToken,
   generateRefreshToken,
 } from "../../../utils/auth.utils.js";
+import { sendMobileLoginNotification } from "../../loginNotification.services.js";
 import {
-  sendMobileLoginNotification,
-} from "../../loginNotification.services.js";
-import {
-  sendMobileOtp,
+  MOBILE_OTP_PURPOSES,
+  queueMobileOtp,
   verifyMobileOtp,
 } from "../otp/mobileOtp.services.js";
-import {
-  assertOtpCanBeSent,
-  updateOtpSendState,
-} from "../otp/otp.helpers.js";
+import { assertOtpCanBeSent, updateOtpSendState } from "../otp/otp.helpers.js";
 import { OTP_TTL_MS } from "../otp/otp.constants.js";
 
 export const startLoginOTP = async (user) => {
@@ -48,14 +44,19 @@ export const startLoginOTP = async (user) => {
   await pendingLogin.save();
 
   try {
-    await sendMobileOtp(user.mobile);
+    await queueMobileOtp({
+      mobile: user.mobile,
+      purpose: MOBILE_OTP_PURPOSES.LOGIN,
+      pendingId: pendingLogin._id.toString(),
+      requestedAt: now,
+    });
   } catch (error) {
     await PendingLogin.deleteOne({ _id: pendingLogin._id });
 
     const deliveryError = new Error("MOBILE_OTP_SEND_FAILED", {
       cause: error,
     });
-    deliveryError.providerCode = error.message || "MOBILE_DELIVERY_FAILED";
+    deliveryError.providerCode = error.code || "MOBILE_QUEUE_FAILED";
     throw deliveryError;
   }
 
@@ -93,10 +94,7 @@ export const verifyLoginOTP = async ({ mobile, code }) => {
     throw new Error("LOGIN_SESSION_NOT_FOUND");
   }
 
-  const isOTPValid = await verifyMobileOtp(
-    normalizedMobile,
-    normalizedCode
-  );
+  const isOTPValid = await verifyMobileOtp(normalizedMobile, normalizedCode);
 
   if (!isOTPValid) {
     throw new Error("INVALID_LOGIN_OTP");
