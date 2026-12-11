@@ -1,5 +1,7 @@
 
-import { completeMobileRegistration } from "../services/mobileRegistration.services.js";
+import {
+  completeMobileRegistration,
+} from "../services/auth/registration/mobileRegistration.services.js";
 import { setRefreshCookie } from "../utils/refreshCookie.js";
 
 export const verifyMobileRegistrationController = async (req, res) => {

@@ -1,4 +1,6 @@
-import { verifyEmailLoginOTP } from "../services/auth.services.js";
+import {
+  verifyEmailLoginOTP,
+} from "../services/auth/login/emailLogin.services.js";
 import { setRefreshCookie } from "../utils/refreshCookie.js";
 
 export const verifyEmailLoginOTPController = async (req, res) => {

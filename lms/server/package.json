@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
     "dev": "nodemon src/server.js",
+    "dev:worker": "nodemon src/worker.js",
     "start": "node src/server.js",
+    "worker": "node src/worker.js",
     "create-admin": "node src/scripts/create-admin.js",
     "create-instructors": "node src/scripts/create-instructor.js",
     "generate:gmail-token": "node src/scripts/generateGmailRefreshToken.js",

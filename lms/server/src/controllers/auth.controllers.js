@@ -1,16 +1,22 @@
-import { registerUser as registerUserService } from "../services/auth.services.js";
-import { LoginUser } from "../services/auth.services.js";
+import {
+  registerUser as registerUserService,
+} from "../services/auth/registration/emailRegistration.services.js";
+import { LoginUser } from "../services/auth/login/login.services.js";
 import config from "../config/config.js";
 import jwt from "jsonwebtoken";
-import { LogoutUser } from "../services/auth.services.js";
-import { refreshTokenService } from "../services/auth.services.js";
-import { startMobileRegistration } from "../services/mobileRegistration.services.js";
+import {
+  LogoutUser,
+  refreshTokenService,
+} from "../services/auth/session/session.services.js";
+import {
+  startMobileRegistration,
+} from "../services/auth/registration/mobileRegistration.services.js";
 import { clearRefreshCookie } from "../utils/refreshCookie.js";
 import {
   startPasswordReset,
   verifyPasswordResetOTP,
   resetPassword,
-} from "../services/auth.services.js";
+} from "../services/auth/password-reset/passwordReset.services.js";
 
 
 

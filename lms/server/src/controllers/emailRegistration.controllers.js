@@ -1,5 +1,7 @@
 
-import { verifyEmailRegistration } from "../services/emailRegistration.services.js";
+import {
+  verifyEmailRegistration,
+} from "../services/auth/registration/emailRegistration.services.js";
 import { setRefreshCookie } from "../utils/refreshCookie.js";
 
 export const verifyEmailRegistrationController = async (req, res) => {
