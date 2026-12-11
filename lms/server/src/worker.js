@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 import db from "./config/db.js";
 import bullmqConnection from "./config/bullmq.js";
 import emailWorker from "./workers/email.worker.js";
-import mobileWorker from "./workers/mobile.worker.js";
 
 await db();
 
@@ -12,7 +11,6 @@ const shutdown = async (signal) => {
 
   await Promise.all([
     emailWorker.close(),
-    mobileWorker.close(),
     bullmqConnection.quit(),
     mongoose.disconnect(),
   ]);

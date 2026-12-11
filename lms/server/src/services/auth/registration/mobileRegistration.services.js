@@ -4,7 +4,7 @@ import User from "../../../models/user.models.js";
 import PendingRegistration from "../../../models/pendingRegistration.models.js";
 import { generateAccessToken, generateRefreshToken } from "../../../utils/auth.utils.js";
 import { sendMobileRegistrationNotification } from "../../registrationNotification.services.js";
-import { MOBILE_OTP_PURPOSES, queueMobileOtp, verifyMobileOtp } from "../otp/mobileOtp.services.js";
+import { sendMobileOtp, verifyMobileOtp } from "../otp/mobileOtp.services.js";
 import { MAX_OTP_SENDS_PER_WINDOW, OTP_RESEND_COOLDOWN_MS, OTP_SEND_WINDOW_MS, OTP_TTL_MS } from "../otp/otp.constants.js";
 import { prepareRegistrationData, throwDuplicateRegistrationError, uploadAvatar } from "./registration.helpers.js";
 
@@ -84,15 +84,20 @@ export const startMobileRegistration = async ({ name, email, mobile, password, f
     pending.otpSendCount = (pending.otpSendCount || 0) + 1;
     pending.lastOtpSentAt = now;
     await pending.save();
-
-    await queueMobileOtp({
-      mobile: normalizedMobile,
-      purpose: MOBILE_OTP_PURPOSES.REGISTRATION,
-      pendingId: pending._id.toString(),
-      requestedAt: now,
-    });
   } catch (error) {
     throwDuplicateRegistrationError(error);
+  }
+
+  try {
+    await sendMobileOtp(normalizedMobile);
+  } catch (error) {
+    await PendingRegistration.deleteOne({ _id: pending._id });
+
+    const deliveryError = new Error("MOBILE_OTP_SEND_FAILED", {
+      cause: error,
+    });
+    deliveryError.providerCode = error.message || "MOBILE_DELIVERY_FAILED";
+    throw deliveryError;
   }
 
   return { message: "OTP sent successfully", mobile: normalizedMobile, role: normalizedRole };

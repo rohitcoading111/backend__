@@ -8,8 +8,7 @@ import {
   sendMobileLoginNotification,
 } from "../../loginNotification.services.js";
 import {
-  MOBILE_OTP_PURPOSES,
-  queueMobileOtp,
+  sendMobileOtp,
   verifyMobileOtp,
 } from "../otp/mobileOtp.services.js";
 import {
@@ -48,12 +47,17 @@ export const startLoginOTP = async (user) => {
 
   await pendingLogin.save();
 
-  await queueMobileOtp({
-    mobile: user.mobile,
-    purpose: MOBILE_OTP_PURPOSES.LOGIN,
-    pendingId: pendingLogin._id.toString(),
-    requestedAt: now,
-  });
+  try {
+    await sendMobileOtp(user.mobile);
+  } catch (error) {
+    await PendingLogin.deleteOne({ _id: pendingLogin._id });
+
+    const deliveryError = new Error("MOBILE_OTP_SEND_FAILED", {
+      cause: error,
+    });
+    deliveryError.providerCode = error.message || "MOBILE_DELIVERY_FAILED";
+    throw deliveryError;
+  }
 
   return {
     message: "OTP sent successfully",
