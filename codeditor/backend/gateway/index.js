@@ -17,7 +17,7 @@ app.use(
 app.use(cookieParser());
 app.use(morgan("dev"));
 
-app.use("/auth", proxy(config.AUTH_SERVICE));
+app.use("/api/auth", proxy(config.AUTH_SERVICE));
 
 app.listen(port, () => {
   console.log(`server is listen on port ${port}`);
