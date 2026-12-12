@@ -1,5 +1,6 @@
 services:
   server:
+    image: learnhubcloud/learnhub-backend:latest
     build: ./server
     container_name: learnhub-backend
     ports:
@@ -9,6 +10,7 @@ services:
     restart: unless-stopped
 
   client:
+    image: learnhubcloud/learnhub-frontend:latest
     build: ./client
     container_name: learnhub-frontend
     ports:

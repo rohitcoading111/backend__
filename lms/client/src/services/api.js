@@ -1,4 +1,3 @@
-
 import axios from "axios";
 import { store } from "../app/store.js";
 import {
@@ -6,27 +5,8 @@ import {
   logout,
 } from "../features/auth/authSlices/authSlice";
 
-const productionApiUrl = "https://learnhub-com.onrender.com/api";
-const developmentApiUrl = "http://localhost:3000/api";
-const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
-
-const isLocalApiUrl = (value) => {
-  try {
-    const hostname = new URL(value).hostname.replace(/^\[|\]$/g, "");
-    return ["localhost", "127.0.0.1", "::1"].includes(hostname);
-  } catch {
-    return false;
-  }
-};
-
-const fallbackApiUrl = import.meta.env.DEV
-  ? developmentApiUrl
-  : productionApiUrl;
-
 const baseURL =
-  import.meta.env.PROD && configuredApiUrl && isLocalApiUrl(configuredApiUrl)
-    ? productionApiUrl
-    : configuredApiUrl || fallbackApiUrl;
+  import.meta.env.VITE_API_URL?.trim() || "http://localhost:3000/api";
 
 // Main Axios instance
 const api = axios.create({
@@ -105,7 +85,6 @@ api.interceptors.response.use(
 
       // Retry original request with new access token
       return api(originalRequest);
-
     } catch (refreshError) {
       store.dispatch(logout());
       return Promise.reject(refreshError);
