@@ -1,12 +1,14 @@
 import express from "express";
-import config from "./config/config.js"
+import config from "./config/config.js";
 const app = express();
-app.use(express());
+app.use(express.json());
 
+const port = config.PORT || 8000;
 
-const port = config.PORT;
+app.get("/", (req, res) => {
+  res.json({ message: "hellow from auth" });
+});
 
-app.listen(port, ()=>{
-    console.log(`server is listen on port ${port}`);
-})
-
+app.listen(port, () => {
+  console.log(`auth is listen on port ${port}`);
+});
