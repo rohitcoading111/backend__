@@ -2,6 +2,8 @@ import React from 'react'
 import {auth, googleProvider} from "../firebase.js"
 import { signInWithPopup } from "firebase/auth"
 import {login} from "./features/login.js"
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Dashboard from "./pages/Dashboard.jsx"
 const App = () => {
   
   const handleLogin = async ()=>{
@@ -11,9 +13,11 @@ const App = () => {
     console.log(data);
   }
   return (
-    <div>
-      <button onClick={handleLogin}> Continue with google </button>
-    </div>
+    <BrowserRouter >
+      <Routes>
+         <Route path='/'  element={<Dashboard/>} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
