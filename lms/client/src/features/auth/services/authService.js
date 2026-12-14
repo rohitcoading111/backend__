@@ -1,4 +1,6 @@
 import api from "../../../services/api";
+import { signInWithPopup } from "firebase/auth";
+import { auth, provider } from "../../../utils/firebaseAuth.js"; // path apne folder ke hisaab se adjust kar lena
 
 const authService = {
   // 1. Register
@@ -95,22 +97,13 @@ const authService = {
     return response.data;
   },
 
-  // 14. Google OAuth URL
-  getGoogleAuthUrl: () => {
-    return `${api.defaults.baseURL}/auth/google`;
-  },
+  // 14. Google Login via Firebase
+  googleLogin: async ({ role = "STUDENT" } = {}) => {
+    const result = await signInWithPopup(auth, provider);
+    const idToken = await result.user.getIdToken();
 
-  exchangeGoogleAuthCode: async (code) => {
-    const response = await api.post("/auth/google/exchange", {
-      code,
-    });
-
-    return response.data;
-  },
-
-  completeGoogleRegistration: async ({ code, role }) => {
-    const response = await api.post("/auth/google/register", {
-      code,
+    const response = await api.post("/auth/google", {
+      idToken,
       role,
     });
 
