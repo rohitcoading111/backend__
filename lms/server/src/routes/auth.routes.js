@@ -12,12 +12,7 @@ import {
   resetPasswordController,
 } from "../controllers/auth.controllers.js";
 
-import {
-  exchangeGoogleAuthCode,
-  completeGoogleRegistration,
-} from "../controllers/googleAuthControllers.js";
-
-import { googleAuthCallback } from "../controllers/googleAuthControllers.js";
+import { googleAuth } from "../controllers/googleAuthControllers.js";
 
 import userValidation, {
   LoginValidation,
@@ -54,8 +49,6 @@ import {
   forgotPasswordLimiter,
   resetPasswordLimiter,
   googleAuthLimiter,
-  googleCallbackLimiter,
-  googleRegisterLimiter,
 } from "../middleware/authRateLimit.middleware.js";
 
 import { verifyLoginOTPController } from "../controllers/loginOTP.controllers.js";
@@ -66,8 +59,6 @@ import { verifyEmailLoginOTPController } from "../controllers/emailLoginOTP.cont
 import { authMiddleware } from "../middleware/auth.middleware.js";
 import { roleMiddleware } from "../middleware/role.middleware.js";
 import upload from "../middleware/upload.middleware.js";
-
-import passport from "../config/googleStrategy.js";
 
 const router = express.Router();
 
@@ -168,47 +159,7 @@ router.post(
   resetPasswordController
 );
 
-// Google OAuth login
-router.get(
-  "/google",
-  googleAuthLimiter,
-  passport.authenticate("google", {
-    scope: ["profile", "email"],
-    session: false,
-  })
-);
-
-// Google OAuth callback
-router.get(
-  "/google/callback",
-  googleCallbackLimiter,
-  passport.authenticate("google", {
-    session: false,
-    failureRedirect: "/api/auth/google/failure",
-  }),
-  googleAuthCallback
-);
-
-// Google login failure
-router.get("/google/failure", (req, res) => {
-  res.status(401).json({
-    success: false,
-    message: "Google authentication failed",
-  });
-});
-
-// Exchange Google authorization code
-router.post(
-  "/google/exchange",
-  googleAuthLimiter,
-  exchangeGoogleAuthCode
-);
-
-// Google registration
-router.post(
-  "/google/register",
-  googleRegisterLimiter,
-  completeGoogleRegistration
-);
+// Firebase Google authentication
+router.post("/google", googleAuthLimiter, googleAuth);
 
 export default router;

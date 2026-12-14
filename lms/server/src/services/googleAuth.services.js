@@ -1,4 +1,3 @@
-
 import User from "../models/user.models.js";
 import crypto from "node:crypto";
 
@@ -18,32 +17,29 @@ export const findOrCreateGoogleUser = async (
   const googleLinkedUser = await User.findOne({ googleId });
 
   if (googleLinkedUser) {
+    if (!googleLinkedUser.avatar?.url && avatar) {
+      googleLinkedUser.avatar = {
+        ...googleLinkedUser.avatar?.toObject?.(),
+        url: avatar,
+        fileId: googleLinkedUser.avatar?.fileId || null,
+      };
+      await googleLinkedUser.save();
+    }
+
     return {
       user: googleLinkedUser,
       isNewUser: false,
     };
   }
 
-  // 2. Existing account with the same verified email
+  // 2. Existing account with the same verified email (includes legacy Google users)
   const existingUser = await User.findOne({
     email: normalizedEmail,
   });
 
   if (existingUser) {
-    // Only link automatically when the existing account's
-    // email was already verified by your application.
-    if (existingUser.isVerified !== true) {
-      throw new Error("GOOGLE_ACCOUNT_LINK_REQUIRED");
-    }
-
-    if (
-      existingUser.googleId &&
-      existingUser.googleId !== googleId
-    ) {
-      throw new Error("ANOTHER_GOOGLE_ACCOUNT_LINKED");
-    }
-
     existingUser.googleId = googleId;
+    existingUser.isVerified = true;
 
     if (!existingUser.avatar?.url && avatar) {
       existingUser.avatar = {
@@ -87,8 +83,10 @@ export const findOrCreateGoogleUser = async (
   };
 
   if (normalizedRole === "INSTRUCTOR") {
-    userData.instructorCode =
-      `INS-${crypto.randomBytes(10).toString("hex").toUpperCase()}`;
+    userData.instructorCode = `INS-${crypto
+      .randomBytes(10)
+      .toString("hex")
+      .toUpperCase()}`;
     userData.employmentStatus = "INDEPENDENT";
     userData.organizationId = null;
     userData.hiredBy = null;

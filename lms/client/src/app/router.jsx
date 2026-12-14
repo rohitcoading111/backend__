@@ -5,7 +5,6 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 const Login = lazy(() => import("../features/auth/pages/Login.jsx"));
 const Register = lazy(() => import("../features/auth/pages/Register.jsx"));
 const VerifyOtp = lazy(() => import("../features/auth/pages/VerifyOtp.jsx"));
-const GoogleAuthCallback = lazy(() => import("../features/auth/pages/GoogleAuthCallback.jsx"));
 const ForgotPassword = lazy(() => import("../features/auth/components/ForgotPassword.jsx"));
 
 // Student
@@ -154,12 +153,6 @@ export const router = createBrowserRouter([
   {
     path: "/verify-otp",
     element: <LazyPage component={VerifyOtp} />,
-  },
-
-  // Google Authentication
-  {
-    path: "/auth/google/callback",
-    element: <LazyPage component={GoogleAuthCallback} />,
   },
 
   // Student Routes

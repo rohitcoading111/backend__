@@ -1,14 +1,21 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { ArrowRight, AlertCircle, X } from "lucide-react";
 
 import LoginForm from "../components/LoginForm";
 import AuthLayout from "../components/AuthLayout";
 import authService from "../services/authService";
+import { setGoogleAuth } from "../authSlices/authSlice.js";
+import { getDashboardPath } from "../utils/getDashboardPath.js";
 
 function Login() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
   const [googleError, setGoogleError] = useState("");
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   useEffect(() => {
     const error = searchParams.get("error");
@@ -17,15 +24,48 @@ function Login() {
       setGoogleError(
         "Too many Google login attempts. Please try again after some time."
       );
-      // URL se error param clean karne ke liye (optional)
       searchParams.delete("error");
       setSearchParams(searchParams, { replace: true });
     }
   }, [searchParams, setSearchParams]);
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     setGoogleError("");
-    window.location.href = authService.getGoogleAuthUrl();
+    setIsGoogleLoading(true);
+
+    try {
+      const result = await authService.googleLogin();
+      const payload = result?.data ?? result;
+
+      if (!payload?.user || !payload?.accessToken) {
+        throw new Error("Invalid response from server during Google login.");
+      }
+
+      dispatch(
+        setGoogleAuth({
+          user: payload.user,
+          accessToken: payload.accessToken,
+        })
+      );
+
+      navigate(getDashboardPath(payload.user), { replace: true });
+    } catch (err) {
+      if (err?.code === "auth/popup-closed-by-user") {
+        setGoogleError("Google sign-in popup was closed before completing.");
+      } else if (err?.response?.status === 429) {
+        setGoogleError(
+          "Too many Google login attempts. Please try again after some time."
+        );
+      } else {
+        setGoogleError(
+          err?.response?.data?.message ||
+            err?.message ||
+            "Google login failed. Please try again."
+        );
+      }
+    } finally {
+      setIsGoogleLoading(false);
+    }
   };
 
   return (
@@ -72,7 +112,8 @@ function Login() {
       <button
         type="button"
         onClick={handleGoogleLogin}
-        className="auth-google-button"
+        disabled={isGoogleLoading}
+        className="auth-google-button disabled:opacity-60"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -98,7 +139,7 @@ function Login() {
           />
         </svg>
 
-        Continue with Google
+        {isGoogleLoading ? "Signing in with Google..." : "Continue with Google"}
         <ArrowRight size={16} />
       </button>
 

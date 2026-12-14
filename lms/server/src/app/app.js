@@ -9,7 +9,6 @@ import moduleRoutes from "../routes/module.routes.js";
 import lectureRoutes from "../routes/lecture.routes.js";
 import enrollmentRoutes from "../routes/enrollment.routes.js";
 import paymentRoutes from "../routes/payment.routes.js";
-import passport from '../config/googleStrategy.js';
 import liveSessionRoutes from "../routes/liveSession.routes.js";
 import progressRoutes from "../routes/progress.routes.js";
 import organizationRoutes from "../routes/organization.routes.js";
@@ -66,8 +65,6 @@ app.use(
 
 // // Apply global rate limiter to all API routes
 // app.use("/api", globalApiLimiter);
-
-app.use(passport.initialize());
 
 // Auth APIs
 app.use('/api/auth', authRoutes);

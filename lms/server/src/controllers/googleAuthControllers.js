@@ -1,57 +1,38 @@
+import { firebaseAuth } from "../config/firebaseAdmin.js";
+import { findOrCreateGoogleUser } from "../services/googleAuth.services.js";
 import {
   generateAccessToken,
   generateRefreshToken,
 } from "../utils/auth.utils.js";
-import crypto from "node:crypto";
-import GoogleAuthCode from "../models/googleAuthCode.models.js";
-import User from "../models/user.models.js";
-import { findOrCreateGoogleUser } from "../services/googleAuth.services.js";
+import { setRefreshCookie } from "../utils/refreshCookie.js";
 import { sendLoginNotification } from "../services/loginNotification.services.js";
 import { sendRegistrationNotification } from "../services/registrationNotification.services.js";
-import { setRefreshCookie } from "../utils/refreshCookie.js";
 
-export const googleAuthCallback = async (req, res) => {
+export const googleAuth = async (req, res) => {
   try {
-    const googleUser = req.user;
+    const { idToken, role = "STUDENT" } = req.body;
 
-    if (!googleUser) {
-      return res.status(401).json({
+    if (!idToken || typeof idToken !== "string") {
+      return res.status(400).json({
         success: false,
-        message: "Google authentication failed",
+        message: "Google idToken is required",
       });
     }
 
-    const { user, isNewUser } = await findOrCreateGoogleUser(
-      googleUser,
-      { createIfMissing: false }
-    );
+    const decoded = await firebaseAuth.verifyIdToken(idToken);
 
-    if (!user) {
-      const rawCode = crypto.randomBytes(32).toString("hex");
-      const codeHash = crypto
-        .createHash("sha256")
-        .update(rawCode)
-        .digest("hex");
+    const googleUser = {
+      googleId: decoded.uid,
+      name: decoded.name,
+      email: decoded.email,
+      emailVerified: decoded.email_verified === true,
+      avatar: decoded.picture || null,
+    };
 
-      await GoogleAuthCode.create({
-        codeHash,
-        googleUser: {
-          googleId: googleUser.googleId,
-          name: googleUser.name,
-          email: googleUser.email,
-          avatar: googleUser.avatar,
-          emailVerified: googleUser.emailVerified,
-        },
-        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-      });
-
-      const frontendUrl =
-        process.env.FRONTEND_URL || "http://localhost:5173";
-
-      return res.redirect(
-        `${frontendUrl}/auth/google/callback?code=${rawCode}&registration=1`
-      );
-    }
+    const { user, isNewUser } = await findOrCreateGoogleUser(googleUser, {
+      createIfMissing: true,
+      role,
+    });
 
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
@@ -81,26 +62,27 @@ export const googleAuthCallback = async (req, res) => {
       );
     }
 
-    const rawCode = crypto.randomBytes(32).toString("hex");
-
-const codeHash = crypto
-  .createHash("sha256")
-  .update(rawCode)
-  .digest("hex");
-
-await GoogleAuthCode.create({
-  codeHash,
-  userId: user._id,
-  expiresAt: new Date(Date.now() + 60 * 1000),
-});
-
-const frontendUrl =
-  process.env.FRONTEND_URL || "http://localhost:5173";
-
-return res.redirect(
-  `${frontendUrl}/auth/google/callback?code=${rawCode}`
-);
-
+    return res.status(200).json({
+      success: true,
+      message: isNewUser
+        ? "Google registration successful"
+        : "Google authentication successful",
+      data: {
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          avatar: user.avatar,
+          instructorCode: user.instructorCode || null,
+          adminType: user.adminType,
+          organizationId: user.organizationId,
+          hiredBy: user.hiredBy,
+          employmentStatus: user.employmentStatus,
+        },
+        accessToken,
+      },
+    });
   } catch (error) {
     console.error("Google Auth Error:", error.message);
 
@@ -110,8 +92,14 @@ return res.redirect(
     ) {
       return res.status(409).json({
         success: false,
-        message:
-          "This account cannot be linked automatically.",
+        message: "This account cannot be linked automatically.",
+      });
+    }
+
+    if (error.message === "INVALID_ROLE") {
+      return res.status(400).json({
+        success: false,
+        message: "A valid role is required",
       });
     }
 
@@ -129,174 +117,7 @@ return res.redirect(
       });
     }
 
-    return res.status(500).json({
-      success: false,
-      message: "Google authentication failed",
-    });
-  }
-};
-
-export const completeGoogleRegistration = async (req, res) => {
-  try {
-    const { code, role } = req.body;
-
-    if (
-      typeof code !== "string" ||
-      !["STUDENT", "INSTRUCTOR"].includes(
-        String(role).trim().toUpperCase()
-      )
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Authorization code and a valid role are required",
-      });
-    }
-
-    const codeHash = crypto
-      .createHash("sha256")
-      .update(code)
-      .digest("hex");
-
-    const authCode = await GoogleAuthCode.findOneAndDelete({
-      codeHash,
-      userId: { $exists: false },
-      expiresAt: { $gt: new Date() },
-    });
-
-    if (!authCode?.googleUser?.googleId || !authCode.googleUser.email) {
-      return res.status(401).json({
-        success: false,
-        message: "Google registration session is invalid or expired",
-      });
-    }
-
-    const { user, isNewUser } = await findOrCreateGoogleUser(
-      authCode.googleUser,
-      { role: String(role).trim().toUpperCase() }
-    );
-
-    const accessToken = generateAccessToken(user);
-    const refreshToken = generateRefreshToken(user);
-
-    user.refreshToken = refreshToken;
-    await user.save();
-    setRefreshCookie(res, refreshToken);
-
-    if (isNewUser) {
-      try {
-        await sendRegistrationNotification({
-          email: user.email,
-          name: user.name,
-        });
-      } catch (notificationError) {
-        console.error(
-          "Google registration notification failed:",
-          notificationError.message
-        );
-      }
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: "Google registration successful",
-      data: {
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          avatar: user.avatar,
-          instructorCode: user.instructorCode || null,
-          adminType: user.adminType,
-          organizationId: user.organizationId,
-          hiredBy: user.hiredBy,
-          employmentStatus: user.employmentStatus,
-        },
-        accessToken,
-      },
-    });
-  } catch (error) {
-    console.error("Google registration error:", error.message);
-
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: "Account already exists. Please try Google login again.",
-      });
-    }
-
-    return res.status(500).json({
-      success: false,
-      message: "Google registration failed",
-    });
-  }
-};
-
-export const exchangeGoogleAuthCode = async (req, res) => {
-  try {
-    const { code } = req.body;
-
-    if (!code || typeof code !== "string") {
-      return res.status(400).json({
-        success: false,
-        message: "Authorization code is required",
-      });
-    }
-
-    const codeHash = crypto
-      .createHash("sha256")
-      .update(code)
-      .digest("hex");
-
-    // Atomically consume the code only once.
-    const authCode = await GoogleAuthCode.findOneAndDelete({
-      codeHash,
-      expiresAt: { $gt: new Date() },
-    });
-
-    if (!authCode) {
-      return res.status(401).json({
-        success: false,
-        message: "Authorization code is invalid or expired",
-      });
-    }
-
-    const user = await User.findById(authCode.userId).select(
-      "_id name email role avatar instructorCode adminType organizationId hiredBy employmentStatus"
-    );
-
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    const accessToken = generateAccessToken(user);
-
-    return res.status(200).json({
-      success: true,
-      message: "Google authentication successful",
-      data: {
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          avatar: user.avatar,
-          instructorCode: user.instructorCode || null,
-          adminType: user.adminType,
-          organizationId: user.organizationId,
-          hiredBy: user.hiredBy,
-          employmentStatus: user.employmentStatus,
-        },
-        accessToken,
-      },
-    });
-  } catch (error) {
-    console.error("Google code exchange error:", error.message);
-
-    return res.status(500).json({
+    return res.status(401).json({
       success: false,
       message: "Google authentication failed",
     });
