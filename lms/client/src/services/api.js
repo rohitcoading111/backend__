@@ -5,8 +5,11 @@ import {
   logout,
 } from "../features/auth/authSlices/authSlice";
 
-const baseURL =
-  import.meta.env.VITE_API_URL?.trim() || "http://localhost:3000/api";
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim();
+
+const baseURL = rawApiUrl
+  ? rawApiUrl.replace(/\/+$/, "")
+  : "/api";
 
 // Main Axios instance
 const api = axios.create({
