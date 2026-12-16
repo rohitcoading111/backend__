@@ -5,8 +5,6 @@ services:
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
-    ports:
-      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -16,10 +14,7 @@ services:
 
   server:
     image: learnhubcloud/learnhub-backend:latest
-    build: ./server
     container_name: learnhub-backend
-    ports:
-      - "127.0.0.1:3000:3000"
     env_file:
       - ./server/.env
     depends_on:
@@ -29,10 +24,19 @@ services:
 
   client:
     image: learnhubcloud/learnhub-frontend:latest
-    build: ./client
     container_name: learnhub-frontend
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: learnhub-nginx
     ports:
-      - "127.0.0.1:8080:80"
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - server
+      - client
     restart: unless-stopped
 
 volumes:
