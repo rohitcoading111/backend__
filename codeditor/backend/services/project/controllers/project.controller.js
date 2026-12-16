@@ -32,7 +32,7 @@ const getProject = async (req,res) => {
             })
         }
 
-       const projects = Project.find({
+       const projects = await Project.find({
         owner:userId
        }).sort({updatedAt:-1})
 
@@ -45,8 +45,13 @@ const getProject = async (req,res) => {
 const getProjectbyId = async (req,res) => {
     try {
         const {id} = req.params
-        const project = Project.findById(id);
-        project.lastOpenedAt=new Date.now();
+        const project = await Project.findById(id);
+        if(!project){
+        return res.status(401).json({
+            message:"project not found"
+        })
+       }
+        project.lastOpenedAt= Date.now();
         await project.save();
         return res.status(200).json(project)
     } catch (error) {
@@ -63,7 +68,7 @@ const getStarred = async (req,res) => {
             })
         }
 
-       const projects = Project.find({
+       const projects = await Project.find({
         owner:userId,
         starred:true
        }).sort({updatedAt:-1})
@@ -71,5 +76,29 @@ const getStarred = async (req,res) => {
         return res.status(200).json(projects)
     } catch (error) {
         return res.status(500).json({message:`get starred error ${error}`})
+    }
+}
+
+export const toggleStar = async (req,res) => {
+    try {
+        const userId = req.headers["x-user-id"]
+        if(!userId){
+            return res.status(401).json({
+                message:"user id is required"
+            })
+        }
+        const {id} = req.params
+
+       const project = await Project.findById(id);
+       if(!project){
+        return res.status(401).json({
+            message:"project not found"
+        })
+       }
+       project.starred = !project.starred
+        await project.save();
+        return res.status(200).json(project)
+    } catch (error) {
+        return res.status(500).json({message:`toggle starred error ${error}`})
     }
 }
