@@ -20,7 +20,7 @@ app.use(cookieParser());
 app.use(morgan("dev"));
 
 app.use("/api/auth", proxy(config.AUTH_SERVICE));
-app.get("/me",protect,getCurrentUser);
+app.get("/api/me",protect,getCurrentUser);
 
 app.listen(port, () => {
   console.log(`server is listen on port ${port}`);
