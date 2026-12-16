@@ -1,6 +1,6 @@
 import Project from "../models/project.models.js"
 
-const createProject = async (req,res) => {
+export const createProject = async (req,res) => {
     try {
         const userId = req.headers["x-user-id"]
         if(!userId){
@@ -23,7 +23,7 @@ const createProject = async (req,res) => {
     }
 }
 
-const getProject = async (req,res) => {
+export const getProject = async (req,res) => {
     try {
         const userId = req.headers["x-user-id"]
         if(!userId){
@@ -42,7 +42,7 @@ const getProject = async (req,res) => {
     }
 }
 
-const getProjectbyId = async (req,res) => {
+export const getProjectbyId = async (req,res) => {
     try {
         const {id} = req.params
         const project = await Project.findById(id);
@@ -59,7 +59,7 @@ const getProjectbyId = async (req,res) => {
     }
 }
 
-const getStarred = async (req,res) => {
+export const getStarred = async (req,res) => {
     try {
         const userId = req.headers["x-user-id"]
         if(!userId){
@@ -79,7 +79,7 @@ const getStarred = async (req,res) => {
     }
 }
 
-export const toggleStar = async (req,res) => {
+export  const toggleStar = async (req,res) => {
     try {
         const {id} = req.params
 
@@ -98,7 +98,7 @@ export const toggleStar = async (req,res) => {
 }
 
 
-export const deleteProject = async (req,res) => {
+export  const deleteProject = async (req,res) => {
     try {
         const {id} = req.params
 
