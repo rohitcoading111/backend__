@@ -4,7 +4,7 @@ const redis = new Redis(process.env.REDIS_URL);
 
 
 redis.on("connect" ,()=>{
-    console.log("connected");
+    console.log("redis connected");
 })
 
 export default redis;
