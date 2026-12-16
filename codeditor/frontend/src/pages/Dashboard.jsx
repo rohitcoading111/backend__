@@ -3,15 +3,18 @@ import {auth, googleProvider} from "../../firebase.js"
 import { signInWithPopup } from "firebase/auth"
 import {login} from "../features/login.js"
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { setUserData } from "../redux/userSlice.js"
 const Dashboard = () => {
 
-    const [loading, setloading] = useState(false)
-
+  const [loading, setloading] = useState(false)
+  const dispatch  = useDispatch();
   const handleLogin = async ()=>{
     setloading(true)
     const result = await signInWithPopup(auth,googleProvider)
     const token = await result.user.getIdToken();
     const data = await login(token)
+    dispatch(setUserData(data))
     setloading(false)
     console.log(data);
   }
