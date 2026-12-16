@@ -4,7 +4,8 @@ dotenv.config();
 const config = {
     PORT:process.env.PORT,
     FRONTEND_URL:process.env.FRONTEND_URL,
-    AUTH_SERVICE:process.env.AUTH_SERVICE
+    AUTH_SERVICE:process.env.AUTH_SERVICE,
+    PROJECT_SERVICE:process.env.PROJECT_SERVICE
 }
 
 export default config;

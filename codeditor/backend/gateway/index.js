@@ -21,6 +21,7 @@ app.use(morgan("dev"));
 
 app.use("/api/auth", proxy(config.AUTH_SERVICE));
 app.get("/api/me",protect,getCurrentUser);
+app.use("/api/project",protect,proxy(config.PROJECT_SERVICE))
 
 app.listen(port, () => {
   console.log(`server is listen on port ${port}`);
