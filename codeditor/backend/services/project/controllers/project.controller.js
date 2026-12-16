@@ -81,12 +81,6 @@ const getStarred = async (req,res) => {
 
 export const toggleStar = async (req,res) => {
     try {
-        const userId = req.headers["x-user-id"]
-        if(!userId){
-            return res.status(401).json({
-                message:"user id is required"
-            })
-        }
         const {id} = req.params
 
        const project = await Project.findById(id);
@@ -100,5 +94,24 @@ export const toggleStar = async (req,res) => {
         return res.status(200).json(project)
     } catch (error) {
         return res.status(500).json({message:`toggle starred error ${error}`})
+    }
+}
+
+
+export const deleteProject = async (req,res) => {
+    try {
+        const {id} = req.params
+
+       const project = await Project.findByIdAndDelete(id);
+       if(!project){
+        return res.status(401).json({
+            message:"project not found"
+        })
+       }
+      
+        await project.save();
+        return res.status(200).json(project)
+    } catch (error) {
+        return res.status(500).json({message:`project delete error ${error}`})
     }
 }
