@@ -4,6 +4,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import proxy from "express-http-proxy";
+import {protect} from "./middleware/protect.js"
+import { getCurrentUser } from "./controllers/user.controller.js";
 const app = express();
 const port = config.PORT;
 
@@ -18,6 +20,7 @@ app.use(cookieParser());
 app.use(morgan("dev"));
 
 app.use("/api/auth", proxy(config.AUTH_SERVICE));
+app.get("/me",protect,getCurrentUser);
 
 app.listen(port, () => {
   console.log(`server is listen on port ${port}`);

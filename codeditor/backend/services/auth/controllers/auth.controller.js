@@ -27,7 +27,7 @@ export const login = async (req, res) => {
             `session-${sessionId}`,
             JSON.stringify({
                 name: user.name,
-                userId: user._id,
+                _id: user._id,
                 email: user.email,
                 avtar: user.avtar
             }),
