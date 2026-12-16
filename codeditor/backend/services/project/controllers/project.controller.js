@@ -36,8 +36,20 @@ const getProject = async (req,res) => {
         owner:userId
        }).sort({updatedAt:-1})
 
-        return res.status(201).json(projects)
+        return res.status(200).json(projects)
     } catch (error) {
         return res.status(500).json({message:`get projects error ${error}`})
+    }
+}
+
+const getProjectbyId = async (req,res) => {
+    try {
+        const {id} = req.params
+
+       const project = Project.findById(id);
+
+        return res.status(200).json(project)
+    } catch (error) {
+        return res.status(500).json({message:`get project by id error ${error}`})
     }
 }
