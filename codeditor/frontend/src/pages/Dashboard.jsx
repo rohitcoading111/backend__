@@ -5,6 +5,8 @@ import {login} from "../features/login.js"
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice.js"
+import Navbar from "../components/Navbar.jsx";
+
 const Dashboard = () => {
 
   const [loading, setloading] = useState(false)
@@ -60,7 +62,7 @@ const Dashboard = () => {
        <div className='pointer-events-none absolute right-0 top-1/3 hidden h-[500px] w-[500px] rounded-full bg-white/[0.03] blur-[130px] dark:block'/>
 
       <div className=" relative flex min-h-0 flex-1 flex-col ">
-        
+         <Navbar />
       </div>
 
     </div>
