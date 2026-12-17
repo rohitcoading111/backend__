@@ -19,5 +19,5 @@ const projectSlice=createSlice({
     }
 })
 
-export const {setProjects,addNewProject,setStarredProjects} = userSlice.actions;
-export default userSlice.reducer
+export const {setProjects,addNewProject,setStarredProjects} = projectSlice.actions;
+export default projectSlice.reducer
