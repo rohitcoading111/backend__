@@ -6,10 +6,12 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice.js"
 import Navbar from "../components/Navbar.jsx";
+import Sidebar from "../components/Sidebar.jsx";
 
 const Dashboard = () => {
 
   const [loading, setloading] = useState(false)
+  const [activeSession, setActiveSession] = useState("projects")
   const dispatch  = useDispatch();
   const {userData} = useSelector(state => state.user)
   const handleLogin = async ()=>{
@@ -63,6 +65,9 @@ const Dashboard = () => {
 
       <div className=" relative flex min-h-0 flex-1 flex-col ">
          <Navbar />
+         <div className="flex min-h-0 flex-1 ">
+            <Sidebar activeSession={activeSession} setActiveSession={setActiveSession} />
+         </div>
       </div>
 
     </div>
