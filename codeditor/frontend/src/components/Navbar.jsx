@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { IoSunnyOutline } from "react-icons/io5";
 import { FaRegMoon } from "react-icons/fa";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { ChevronDown, LogOut } from "lucide-react";
+import {logout} from "../features/logout.js"
+import { setUserData } from "../redux/userSlice.js";
+
 
 const Navbar = () => {
   const [isDark, setisDark] = useState(true);
+  const dispatch = useDispatch()
   useEffect(() => {
     if (typeof window == undefined) {
       return;
@@ -33,6 +37,11 @@ const Navbar = () => {
     .toUpperCase();
 
   const [isMenu, setisMenu] = useState(false);
+
+  const handleLogout = async ()=>{
+    await logout();
+    dispatch(setUserData(null))
+  }
 
   return (
     <div className="w-full h-16 bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border-b border-slate-200/70 dark:border-white/[0.07] flex items-center px-6 gap-6 font-sans transition-colors duration-300">
@@ -92,7 +101,7 @@ const Navbar = () => {
                    </div>
                   
                 </div>
-                <button className='w-full flex justify-center items-center gap-2.5 px-3.5 py-2 text-xs text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors duration-150'>
+                <button onClick={handleLogout} className='w-full flex justify-center items-center gap-2.5 px-3.5 py-2 text-xs text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors duration-150'>
                       <LogOut size={15}/>
                       Logout
                    </button>
