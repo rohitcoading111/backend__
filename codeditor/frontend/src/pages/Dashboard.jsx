@@ -55,9 +55,16 @@ const Dashboard = () => {
   }
 
   return(
-    <div>
+    <div className='relative flex h-screen w-full flex-col overflow-hidden bg-slate-50 transition-colors duration-300 dark:bg-[#07070c]'>
+       <div className='pointer-events-none absolute -top-40 left-1/3 hidden h-[700px] w-[700px] rounded-full bg-white/[0.04] blur-[140px] dark:block'/>
+       <div className='pointer-events-none absolute right-0 top-1/3 hidden h-[500px] w-[500px] rounded-full bg-white/[0.03] blur-[130px] dark:block'/>
+
+      <div className=" relative flex min-h-0 flex-1 flex-col ">
         
+      </div>
+
     </div>
+
   )
 
 };
