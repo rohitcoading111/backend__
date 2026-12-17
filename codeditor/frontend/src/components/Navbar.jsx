@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { IoSunnyOutline } from "react-icons/io5";
 import { FaRegMoon } from "react-icons/fa";
 import { useSelector } from "react-redux";
+import { ChevronDown, LogOut } from "lucide-react";
+
 const Navbar = () => {
   const [isDark, setisDark] = useState(true);
   useEffect(() => {
@@ -22,8 +24,15 @@ const Navbar = () => {
   };
 
   const { userData } = useSelector((state) => state.user);
-  const name = userData.name || "Guest"
-  const initials = name.split(" ").map((w)=>w[0]).join("").slice(0,2).toUpperCase()
+  const name = userData.name || "Guest";
+  const initials = name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const [isMenu, setisMenu] = useState(false);
 
   return (
     <div className="w-full h-16 bg-white/70 dark:bg-white/[0.03] backdrop-blur-xl border-b border-slate-200/70 dark:border-white/[0.07] flex items-center px-6 gap-6 font-sans transition-colors duration-300">
@@ -42,13 +51,53 @@ const Navbar = () => {
         </button>
 
         <div className=" relative ml-1 ">
-          <button className="flex items-center gap-2 pl-1.5 pr-2 h-10 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors duration-150">
-           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 dark:from-slate-200 dark:to-white flex items-center justify-center overflow-hidden ring-1 ring-black/5 dark:ring-white/20">
+          <button
+            onClick={() => {
+              setisMenu((p) => !p);
+            }}
+            className="flex items-center gap-2 pl-1.5 pr-2 h-10 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors duration-150"
+          >
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 dark:from-slate-200 dark:to-white flex items-center justify-center overflow-hidden ring-1 ring-black/5 dark:ring-white/20">
               <span className="text-[12px] font-semibold text-white dark:text-slate-900">
                 {initials}
               </span>
             </div>
+            <span className="text-[13.5px] font-medium text-slate-700 dark:text-slate-200 hidden sm:inline">
+              {name}
+
+              <ChevronDown
+                size={14}
+                className={`text-slate-400 dark:text-slate-500 transition-transform duration-150 ${
+                  isMenu ? "rotate-180" : ""
+                }`}
+              />
+            </span>
           </button>
+
+          {isMenu && (
+            <div className="absolute right-0 mt-2 w-52 bg-white/95 dark:bg-[#12121c]/95 backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] rounded-xl shadow-xl py-1.5 z-50 animate-[fadeIn_0.15s_ease-out]">
+                <div className='px-3.5 py-2.5 border-b border-slate-100 dark:border-white/5 flex items-center gap-2.5'>
+                   <div className='w-8 h-8 rounded-full bg-linear-to-br from-slate-600 to-slate-700 dark:from-slate-200 dark:to-white flex items-center justify-center shrink-0 ring-1 ring-black/5 dark:ring-white/20'>
+                      <span  className="text-[12px] font-semibold text-white dark:text-slate-900">
+                        {initials}
+                      </span>
+                   </div>
+                   <div className="min-w-0 ">
+                      <p className='text-xs font-medium text-slate-800 dark:text-slate-200 truncate'>
+                        {name}
+                      </p>
+                      <p className='text-xs text-slate-400 dark:text-slate-500 truncate'>
+                        {userData?.email}
+                      </p>
+                   </div>
+                  
+                </div>
+                <button className='w-full flex justify-center items-center gap-2.5 px-3.5 py-2 text-xs text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors duration-150'>
+                      <LogOut size={15}/>
+                      Logout
+                   </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
