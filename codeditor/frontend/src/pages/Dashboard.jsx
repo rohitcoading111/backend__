@@ -10,14 +10,18 @@ import Sidebar from "../components/Sidebar.jsx";
 import { Folder, Loader2, Plus } from "lucide-react";
 import { getProjects, getStarredProjects } from "../features/project.js";
 import { setProjects, setStarredProjects } from "../redux/projectSlice.js";
+import ProjectCard from "../components/ProjectCard.jsx";
+import CreateProjectModal from "../components/CreateProjectModal.jsx";
 
 const Dashboard = () => {
   const [loading, setLoading] = useState(false);
   const [activeSession, setActiveSession] = useState("projects");
   const [loadingProjects, setLoadingProjects] = useState(false);
+  const [openModel, setOpenModel] = useState(false)
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.user);
   const { projects, starredProjects } = useSelector((state) => state.project);
+ 
   const fetchAllProjects = async () => {
     setLoadingProjects(true);
     const data = await getProjects();
@@ -28,7 +32,7 @@ const Dashboard = () => {
   const fetchStarredProjects = async () => {
     setLoadingProjects(true);
     const data = await getStarredProjects();
-    dispatch(setStarredProjects(data));
+    dispatch(setProjects(data));
     setLoadingProjects(false);
   };
 
@@ -122,6 +126,7 @@ const Dashboard = () => {
                 </p>
               </div>
               <button
+              onClick={()=> setOpenModel(true)}
                 className="flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-sm transition-opacity duration-150 
               hover:opacity-90 dark:bg-white dark:text-slate-900"
               >
@@ -165,11 +170,18 @@ const Dashboard = () => {
                 </p>
               </div>
             ) : (
-              <></>
+               <div className="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                {projects.map((p,i)=>(
+                    <ProjectCard />
+                ))}
+                 
+               </div>
             )}
           </div>
         </div>
       </div>
+      {openModel &&  <CreateProjectModal open={openModel} onClose={()=> setOpenModel(false)} />}
+     
     </div>
   );
 };
