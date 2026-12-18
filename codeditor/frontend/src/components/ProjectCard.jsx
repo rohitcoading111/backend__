@@ -1,20 +1,25 @@
 import React, { useState } from "react";
-import { Star } from "lucide-react";
+import { Star, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
-import {useDispatch} from "react-redux"
+import { useDispatch } from "react-redux";
 import { deleteProject, toggleStarProject } from "../features/project.js";
-import {starProject} from "../redux/projectSlice.js"
+import { starProject } from "../redux/projectSlice.js";
 const ProjectCard = ({ project }) => {
   const [loadingStar, setLoadingStar] = useState(false);
+  const [loadingDelete, setLoadingDelete] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const dispatch = useDispatch();
   const handleToggleStar = async () => {
     setLoadingStar(true);
     await toggleStarProject(project._id);
-    dispatch(starProject(project._id))
+    dispatch(starProject(project._id));
+    setLoadingStar(false);
   };
 
   const handleDelete = async () => {
+    setLoadingDelete(true)
     await deleteProject(project._id);
+    setLoadingDelete(false)
   };
   return (
     <motion.div
@@ -53,8 +58,62 @@ const ProjectCard = ({ project }) => {
         } ${loadingStar ? "cursor-wait opacity-60" : ""}`}
       >
         <Star size={15} className={project.starred ? "fill-amber-400" : ""} />
-
       </motion.div>
+
+      <h3 className="mb-1.5 truncate pr-6 text-[14px] font-semibold tracking-tight text-zinc-900 dark:text-white">
+        {project.name}
+      </h3>
+      <p className="line-clamp-2 min-h-[2.5em] text-[12.5px] leading-snug text-zinc-500">
+        {project.description || "No Description"}
+      </p>
+
+      <div className="mt-4 flex items-center justify-end border-t border-black/5 pt-3 dark:border-white/[0.06]">
+        {confirmDelete ? (
+          <motion.div
+            initial={{
+              opacity: 0,
+            }}
+            animate={{
+              opacity: 1,
+            }}
+            exit={{
+              opacity: 0,
+            }}
+            className="flex items-center gap-2 "
+          >
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(false)}
+              className="rounded-md px-2 py-1 text-[11px] text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="rounded-md bg-red-500/10 px-2 py-1 text-[11px] font-medium text-red-500 hover:bg-red-500/20
+               dark:text-red-400 disabled:cursor-wait disabled:opacity-50"
+            >
+              Yes
+            </button>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setConfirmDelete(true);
+            }}
+            className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-zinc-400 opacity-0 transition-opacity
+             hover:text-red-500 group-hover:opacity-100 dark:text-zinc-600 dark:hover:text-red-400"
+          >
+           <Trash2 size={13}/>
+          </motion.div>
+        )}
+      </div>
     </motion.div>
   );
 };
