@@ -8,9 +8,9 @@ app.use(express.json());
 const port = config.PORT || 8002;
 
 
-app.get("/", (req, res) => {
-  res.json({ message: "hellow from project" });
-});
+// app.get("/", (req, res) => {
+//   res.json({ message: "hellow from project" });
+// });
 app.use("/", router)
 connectDb()
 app.listen(port, () => {
