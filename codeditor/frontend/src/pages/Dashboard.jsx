@@ -9,7 +9,7 @@ import Navbar from "../components/Navbar.jsx";
 import Sidebar from "../components/Sidebar.jsx";
 import { Folder, Loader2, Plus } from "lucide-react";
 import { getProjects, getStarredProjects } from "../features/project.js";
-import { setProjects, setStarredProjects } from "../redux/projectSlice.js";
+import { setProjects } from "../redux/projectSlice.js";
 import ProjectCard from "../components/ProjectCard.jsx";
 import CreateProjectModal from "../components/CreateProjectModal.jsx";
 

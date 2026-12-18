@@ -1,13 +1,16 @@
 import React, { useState } from "react";
 import { Star } from "lucide-react";
 import { motion } from "motion/react";
+import {useDispatch} from "react-redux"
 import { deleteProject, toggleStarProject } from "../features/project.js";
+import {starProject} from "../redux/projectSlice.js"
 const ProjectCard = ({ project }) => {
   const [loadingStar, setLoadingStar] = useState(false);
-
+  const dispatch = useDispatch();
   const handleToggleStar = async () => {
     setLoadingStar(true);
     await toggleStarProject(project._id);
+    dispatch(starProject(project._id))
   };
 
   const handleDelete = async () => {
