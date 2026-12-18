@@ -17,9 +17,12 @@ const projectSlice=createSlice({
             if(project){
                 project.starred = !project.starred
             }
+        },
+        setDeleteProject:(state,action) => {
+            state.projects=state.projects.filter(p=>p._id !== action.payload)
         }
     }
 })
 
-export const {setProjects,addNewProject,starProject} = projectSlice.actions;
+export const {setProjects,addNewProject,starProject,setDeleteProject} = projectSlice.actions;
 export default projectSlice.reducer

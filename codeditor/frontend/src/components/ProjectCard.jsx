@@ -3,7 +3,7 @@ import { Star, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { useDispatch } from "react-redux";
 import { deleteProject, toggleStarProject } from "../features/project.js";
-import { starProject } from "../redux/projectSlice.js";
+import { setDeleteProject, starProject } from "../redux/projectSlice.js";
 const ProjectCard = ({ project }) => {
   const [loadingStar, setLoadingStar] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
@@ -19,7 +19,9 @@ const ProjectCard = ({ project }) => {
   const handleDelete = async () => {
     setLoadingDelete(true)
     await deleteProject(project._id);
+    dispatch(setDeleteProject(project._id))
     setLoadingDelete(false)
+    
   };
   return (
     <motion.div
@@ -89,6 +91,7 @@ const ProjectCard = ({ project }) => {
               Cancel
             </button>
             <button
+             disabled={loadingDelete}
               type="button"
               onClick={handleDelete}
               className="rounded-md bg-red-500/10 px-2 py-1 text-[11px] font-medium text-red-500 hover:bg-red-500/20
