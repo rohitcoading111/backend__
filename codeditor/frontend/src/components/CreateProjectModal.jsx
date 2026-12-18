@@ -1,8 +1,23 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
+import { createProject } from "../features/project";
+import {useDispatch} from "react-redux"
+import {addNewProject} from "../redux/projectSlice.js"
 
 const CreateProjectModal = ({ openModel, onClose }) => {
+    const[name , setName] = useState("")
+    const[description,setDescription] = useState("")
+    const[loading,setLoading] = useState(false)
+    const dispatch = useDispatch()
+    const handleCreateProject = async (e)=>{
+        e.preventDefault();
+        setLoading(true)
+        const data = await createProject({name,description})
+        dispatch(addNewProject(data))
+        setLoading(false)  
+        onClose()
+    }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <motion.div
@@ -66,6 +81,7 @@ const CreateProjectModal = ({ openModel, onClose }) => {
               Project Name
             </div>
             <input
+            onChange={(e)=>setName(e.target.value)}
               placeholder="My Awesome Project"
               autoFocus
               className="w-full rounded-xl border border-black/8 bg-black/2 px-4 py-3 text-[15px] text-zinc-900 placeholder-zinc-400
@@ -79,6 +95,7 @@ const CreateProjectModal = ({ openModel, onClose }) => {
               Description
             </div>
             <textarea
+             onChange={(e)=>setDescription(e.target.value)}
               rows={3}
               placeholder="what is the project about"
               autoFocus
@@ -101,10 +118,11 @@ const CreateProjectModal = ({ openModel, onClose }) => {
           </button>
 
           <button
+          onClick={handleCreateProject}
             type="submit"
             className="cursor-pointer rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.3)] transition-all hover:bg-zinc-800 active:scale-[0.98] dark:bg-sky-500 dark:text-zinc-950 dark:font-semibold dark:shadow-[0_8px_24px_-6px_rgba(14,165,233,0.45)] dark:hover:bg-sky-400"
           >
-            Create Project
+            {loading?"Creating":"Create New Project"}
           </button>
         </div>
       </motion.div>
