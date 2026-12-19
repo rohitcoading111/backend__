@@ -78,7 +78,7 @@ export const createFolder=async (req,res) => {
     }
 }
 
-
+ 
 export const createFile=async (req,res) => {
     try {
         const {projectId,name,parentId,content="",language="plaintext"} = req.body;
@@ -158,6 +158,19 @@ export const updateFile=async (req,res) => {
     } catch (error) {
         return res.status(500).json({
                 message:`file update erros ${error}`
+        })
+    }
+}
+
+export const deleteFile=async (req,res) => {
+    try {
+        const file = await File.findByIdAndUpdate(req.params.id,{
+            isDeleted:true
+        });
+        return res.status(200).json(file)
+    } catch (error) {
+        return res.status(500).json({
+                message:`file delete erros ${error}`
         })
     }
 }
