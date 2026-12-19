@@ -1,5 +1,5 @@
 import File from "../models/file.models.js";
-
+import {buildTree} from "../utils/buildTree.js"
 // Helper function extension nikalne ke liye
 const getFileExtension = (filename) => {
   return filename.includes(".") ? filename.split(".").pop() : "";
@@ -215,5 +215,30 @@ export const getFile = async (req, res) => {
     return res.status(200).json({ file });
   } catch (error) {
     return res.status(500).json({ message: `Get file error: ${error.message}` });
+  }
+};
+
+export const getTree = async (req, res) => {
+  try {
+    const userId = req.headers["x-user-id"];
+    const { projectId } = req.params; // Make sure route mein /:projectId likha ho
+
+    // 1. Bug Fix: findOne ki jagah find() use karein (kyunki saari files chahiye)
+    // 2. Bug Fix: Sort mein 'type: -1' pehle aayega taaki folders upar rahein
+    const files = await File.find({
+      projectId,
+      owner: userId,
+      isDeleted: false,
+    }).sort({
+      type: -1, // "folder" pehle, "file" baad mein
+      name: 1,  // Phir A to Z sorting
+    });
+
+    // 3. Bug Fix: 'await' hata diya kyunki buildTree synchronous hai
+    const tree = buildTree(files);
+
+    return res.status(200).json({ tree });
+  } catch (error) {
+    return res.status(500).json({ message: `Get tree error: ${error.message}` });
   }
 };
