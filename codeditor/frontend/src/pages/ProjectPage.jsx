@@ -1,5 +1,6 @@
 import React from 'react'
 import TopBar from '../components/TopBar'
+import ActivityBar from '../components/ActivityBar'
 
 const ProjectPage = () => {
   return (
@@ -8,6 +9,10 @@ const ProjectPage = () => {
         <div className='pointer-events-none absolute -top-20 right-1/4 h-80 w-80 rounded-full bg-violet-500/10 blur-[140px]' />
 
         <TopBar />
+
+        <div className='flex flex-1 overflow-hidden'>
+         <ActivityBar/>
+        </div>
 
     </div>
   )
