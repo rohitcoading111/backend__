@@ -174,3 +174,29 @@ export const deleteFile=async (req,res) => {
         })
     }
 }
+
+export const getFile = async(req,res) =>{
+    try {
+        const userId = req.headers["x-user-id"];
+        
+        const file = await File.findOne({
+            _id:req.params.id,
+            owner:userId,
+            isDeleted:false
+        })
+
+        if(!file){
+            return res.status(400).json({
+                message:"file not found"
+            })
+        }
+
+        return res.status(201).json({
+            file
+        })
+    } catch (error) {
+        return res.status(500).json({
+                message:`get file erros ${error}`
+        })
+    }
+}
