@@ -4,6 +4,7 @@ import Dashboard from "./pages/Dashboard.jsx"
 import { me } from './features/login.js'
 import { useDispatch } from 'react-redux'
 import { setUserData } from './redux/userSlice.js'
+import ProjectPage from './pages/ProjectPage.jsx'
 const App = () => {
   const dispatch = useDispatch()
   useEffect(()=>{
@@ -17,6 +18,7 @@ const App = () => {
     <BrowserRouter >
       <Routes>
          <Route path='/'  element={<Dashboard/>} />
+         <Route path='/project/:id'  element={<ProjectPage/>} />
       </Routes>
     </BrowserRouter>
   )

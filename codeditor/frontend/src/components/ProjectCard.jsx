@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import { Star, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { useDispatch } from "react-redux";
+import {useNavigate} from "react-router-dom"
 import { deleteProject, toggleStarProject } from "../features/project.js";
 import { setDeleteProject, starProject } from "../redux/projectSlice.js";
 const ProjectCard = ({ project }) => {
   const [loadingStar, setLoadingStar] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const navigate = useNavigate()
   const dispatch = useDispatch();
   const handleToggleStar = async () => {
     setLoadingStar(true);
@@ -44,6 +46,7 @@ const ProjectCard = ({ project }) => {
         duration: 0.18,
         ease: "easeOut",
       }}
+      onClick={()=>navigate(`/project/${project._id}`)}
       className="group relative cursor-pointer rounded-2xl border border-black/6 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-200 
        hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] dark:border-white/7 dark:bg-white/3 dark:shadow-none dark:hover:border-white/14 dark:hover:bg-white/4.5"
     >
