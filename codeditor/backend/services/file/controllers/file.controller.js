@@ -77,3 +77,50 @@ export const createFolder=async (req,res) => {
         })
     }
 }
+
+
+export const createFile=async (req,res) => {
+    try {
+        const {projectId,name,parentId,content="",language="plaintext"} = req.body;
+        const userId = req.headers["x-user-id"];
+        if(!projectId || !name || !parentId){
+            return res.status(400).json({
+                message:"projectid,parentId and name is reqquired"
+            })
+        }
+        const exist = await File.findOne({
+            name,
+            projectId,
+            parentId:parentId,
+            isDeleted:false
+        })
+
+        if(!exist){
+            return res.status(400).json({
+                message:"folder already exists"
+            })
+        }
+
+        const extension = name.includes(".")?name.split(".").pop():""
+
+        const File = await File.create({
+            owner:userId,
+            name:name,
+            projectId,
+            type:"file",
+            language,
+            content,
+            extension,
+            size:content.length,
+            parentId:parentId || null
+        })
+
+        return res.status(201).json({
+            File
+        })
+    } catch (error) {
+        return res.status(500).json({
+                message:`create folder erros ${error}`
+        })
+    }
+}
