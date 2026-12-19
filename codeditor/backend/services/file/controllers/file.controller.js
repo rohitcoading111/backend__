@@ -124,3 +124,40 @@ export const createFile=async (req,res) => {
         })
     }
 }
+
+export const updateFile=async (req,res) => {
+    try {
+        const {name,content} = req.body;
+        const userId = req.headers["x-user-id"];
+        
+        const file = await File.findOne({
+            _id:req.params.id,
+            owner:userId,
+            isDeleted:false
+        })
+
+        if(!file){
+            return res.status(400).json({
+                message:"file not found"
+            })
+        }
+
+        if(name){
+            file.name = name
+            const extension = name.includes(".")?name.split(".").pop():""
+        }
+        if(content!== undefined){
+            file.content = content,
+            file.size = content.length
+        }
+        await file.save();
+
+        return res.status(201).json({
+            file
+        })
+    } catch (error) {
+        return res.status(500).json({
+                message:`file update erros ${error}`
+        })
+    }
+}
