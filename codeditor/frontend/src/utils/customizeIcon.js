@@ -21,3 +21,5 @@ const getFolderColour = (name) => {
 
   return map[key] || "text-sky-400";
 };
+
+export default getFolderColour

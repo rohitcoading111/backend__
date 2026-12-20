@@ -1,8 +1,10 @@
 import { motion } from "motion/react";
 import { useState } from "react";
-import { ChevronRight, FolderClosed, FolderOpen } from "lucide-react"
+import { ChevronRight, FolderClosed, FolderOpen } from "lucide-react";
+import getFolderColour from "../utils/customizeIcon.js";
 const Folder = ({ node, projectId, tree, reloadTree }) => {
   const [open, setOpen] = useState(false);
+  const folderColour = getFolderColour(node.name);
   return (
     <div className="relative">
       <motion.div
@@ -22,9 +24,11 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
             <ChevronRight />
           </motion.div>
 
-          {
-            open?<FolderOpen size={16} className="shrink-0" /> : <FolderClosed />
-          }
+          {open ? (
+            <FolderOpen size={16} className={`shrink-0 ${folderColour}`} />
+          ) : (
+            <FolderClosed size={16} className={`shrink-0 ${folderColour}`} />
+          )}
         </div>
       </motion.div>
     </div>
