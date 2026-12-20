@@ -57,14 +57,19 @@ export const deleteFile = async (id) => {
 
 // 6. Get file tree by Project ID
 export const getTree = async (projectId) => {
+  // 1. Agar projectId nahi hai toh API call mat karein
+  if (!projectId) return [];
+
   try {
     const { data } = await api.get(`/api/file/tree/${projectId}`);
-    return data;
+    // 2. Make sure hamesha array return ho
+    return Array.isArray(data) ? data : data?.tree || [];
   } catch (error) {
     console.error("Error fetching file tree:", error);
-    return null;
+    return []; // ✅ 'null' ki jagah empty array '[]' return karein
   }
 };
+
 
 // 7. Get single file by ID
 export const getFile = async (id) => {

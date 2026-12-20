@@ -237,7 +237,7 @@ export const getTree = async (req, res) => {
     // 3. Bug Fix: 'await' hata diya kyunki buildTree synchronous hai
     const tree = buildTree(files);
 
-    return res.status(200).json({ tree });
+    return res.status(200).json( tree);
   } catch (error) {
     return res.status(500).json({ message: `Get tree error: ${error.message}` });
   }

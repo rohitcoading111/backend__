@@ -16,6 +16,7 @@ const ProjectPage = () => {
   const [showAiChat, setShowAiChat] = useState(false);
   const [showTerminal, setShowTerminal] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const[tree,setTree] = useState("")
 
   const handleGetProject = async ()=>{
     const data = await getProjectById(id);
@@ -23,6 +24,7 @@ const ProjectPage = () => {
   }
   const loadTree = async ()=>{
    const data =  await getTree(id)
+   setTree(data)
    console.log(data);
   }
 
@@ -50,7 +52,11 @@ const ProjectPage = () => {
 
         <AnimatePresence initial={false}>
           {showExplorer && (
-            <Explorer />
+            <Explorer
+            projectId={id}
+            tree={tree}
+            reloadTree={loadTree}
+            />
           )}
         
         </AnimatePresence>
