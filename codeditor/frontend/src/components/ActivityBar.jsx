@@ -84,7 +84,7 @@ const ActivityBar = () => {
         icon={SquareTerminal}
         label={"Terminal"}
         active={showTerminal}
-        onClick={() => setShowTerminal((p) => !p)}
+        onClick={() => setShowTerminal( (p) => !p)}
       />
       </div>
     </div>
