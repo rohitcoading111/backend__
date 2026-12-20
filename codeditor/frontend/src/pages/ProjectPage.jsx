@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import TopBar from "../components/TopBar";
 import ActivityBar from "../components/ActivityBar";
+import { AnimatePresence } from "motion/react";
+import Explorer from "../components/Explorer";
 
 const ProjectPage = () => {
   const [showExplorer, setShowExplorer] = useState(false);
@@ -23,6 +25,13 @@ const ProjectPage = () => {
           showTerminal={showTerminal}
           setShowTerminal={setShowTerminal}
         />
+
+        <AnimatePresence initial={false}>
+          {showExplorer && (
+            <Explorer />
+          )}
+        
+        </AnimatePresence>
       </div>
     </div>
   );
