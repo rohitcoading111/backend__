@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {  Bot, Files } from "lucide-react";
+import {  Bot, Files, SquareTerminal } from "lucide-react";
 function ActivityIcons({ icon: Icon, label, active, onClick }) {
   const [hovered, setHovered] = useState(false);
   return (
@@ -61,6 +61,7 @@ function ActivityIcons({ icon: Icon, label, active, onClick }) {
 const ActivityBar = () => {
   const [showExplorer, setShowExplorer] = useState(false);
   const [showAiChat,setShowAiChat] = useState(false)
+  const [showTerminal,setShowTerminal] = useState(false)
   return (
     <div className="flex w-14 shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-[#111113]/90 py-3">
       <ActivityIcons
@@ -76,6 +77,16 @@ const ActivityBar = () => {
         active={showAiChat}
         onClick={() => setShowAiChat((p) => !p)}
       />
+
+      <div className="mt-auto flex flex-col items-center gap-2">
+        <div className=" mb-1 h-px w-6 bg-white/[0.06] "/>
+         <ActivityIcons
+        icon={SquareTerminal}
+        label={"Terminal"}
+        active={showTerminal}
+        onClick={() => setShowTerminal((p) => !p)}
+      />
+      </div>
     </div>
   );
 };
