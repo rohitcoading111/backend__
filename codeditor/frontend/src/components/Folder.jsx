@@ -171,7 +171,6 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
                     className="group mx-1 flex w-[calc(100%-8px)] items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-[13px] text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white"
                     onClick={() => {
                       setMenu(null);
-                 
                     }}
                   >
                     <Pencil
@@ -185,7 +184,6 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
                     className="group mx-1 flex w-[calc(100%-8px)] items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-[13px] text-red-400/90 transition-colors hover:bg-red-500/10 hover:text-red-400"
                     onClick={() => {
                       setMenu(null);
-           
                     }}
                   >
                     <Trash
@@ -200,6 +198,24 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
           </AnimatePresence>,
           document.body,
         )}
+      {open && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          className="ml-5 overflow-hidden border-l border-white/[0.05] pl-1"
+        >
+          {node.children.map((child)=>{
+            <Folder 
+              node={child} 
+              projectId={projectId}
+              tree={tree} 
+              reloadTree={reloadTree}  
+            />
+          })}
+        </motion.div>
+      )}
     </div>
   );
 };
