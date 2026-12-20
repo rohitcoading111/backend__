@@ -2,11 +2,17 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { ChevronRight, FolderClosed, FolderOpen } from "lucide-react";
 import getFolderColour from "../utils/customizeIcon.js";
+import {createFolder} from "../features/file.js"
 const Folder = ({ node, projectId, tree, reloadTree }) => {
-  console.log(node);
-  
   const [open, setOpen] = useState(false);
   const folderColour = getFolderColour(node.name);
+  const [name,setName] = useState(node?.name)
+
+  const handleCreateFolder = async ()=>{
+    const data = await createFolder({projectId,name,parentId:node._id})
+    await reloadTree()
+  }
+  
   return (
     <div className="relative">
       <motion.div
