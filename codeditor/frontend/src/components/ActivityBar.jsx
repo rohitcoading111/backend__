@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {  Files } from "lucide-react";
+import {  Bot, Files } from "lucide-react";
 function ActivityIcons({ icon: Icon, label, active, onClick }) {
   const [hovered, setHovered] = useState(false);
   return (
@@ -60,6 +60,7 @@ function ActivityIcons({ icon: Icon, label, active, onClick }) {
 }
 const ActivityBar = () => {
   const [showExplorer, setShowExplorer] = useState(false);
+  const [showAiChat,setShowAiChat] = useState(false)
   return (
     <div className="flex w-14 shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-[#111113]/90 py-3">
       <ActivityIcons
@@ -67,6 +68,13 @@ const ActivityBar = () => {
         label={"Explorer"}
         active={showExplorer}
         onClick={() => setShowExplorer((p) => !p)}
+      />
+
+       <ActivityIcons
+        icon={Bot}
+        label={"AiChat"}
+        active={showAiChat}
+        onClick={() => setShowAiChat((p) => !p)}
       />
     </div>
   );
