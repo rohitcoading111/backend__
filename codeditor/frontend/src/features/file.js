@@ -2,13 +2,8 @@ import { api } from "../utils/axios";
 
 // 1. Create root folder
 export const createRootFolder = async ({projectId,projectName}) => {
-  try {
-    const { data } = await api.post("/api/file/create-root-folder", {projectId,projectName});
-    return data;
-  } catch (error) {
-    console.error("Error creating root folder:", error);
-    return null;
-  }
+  const { data } = await api.post("/api/file/create-root-folder", {projectId,projectName});
+  return data;
 };
 
 // 2. Create folder

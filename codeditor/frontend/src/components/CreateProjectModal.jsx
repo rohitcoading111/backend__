@@ -4,20 +4,50 @@ import { X } from "lucide-react";
 import { createProject } from "../features/project";
 import {useDispatch} from "react-redux"
 import {addNewProject} from "../redux/projectSlice.js"
+import {createRootFolder} from "../features/file.js"
 
 const CreateProjectModal = ({ openModel, onClose }) => {
     const[name , setName] = useState("")
     const[description,setDescription] = useState("")
     const[loading,setLoading] = useState(false)
+    const[errorMessage,setErrorMessage] = useState("")
     const dispatch = useDispatch()
-    const handleCreateProject = async (e)=>{
-        e.preventDefault();
-        setLoading(true)
-        const data = await createProject({name,description})
-        dispatch(addNewProject(data))
-        setLoading(false)  
-        onClose()
+   const handleCreateProject = async (e) => {
+  e.preventDefault();
+  if (loading || !name.trim()) return;
+
+  setLoading(true);
+  setErrorMessage("");
+  try {
+    const res = await createProject({ name, description });
+    const project = res?.project ?? res?.data ?? res;
+
+    if (!project?._id) {
+      throw new Error("Project _id missing in createProject response");
     }
+
+    const rootFolderResponse = await createRootFolder({
+      projectId: project._id,
+      projectName: project.name,
+    });
+
+    if (!rootFolderResponse?.rootFolder) {
+      throw new Error("Root folder was not created");
+    }
+
+    dispatch(addNewProject(project));
+    onClose();
+  } catch (err) {
+    console.error("Create project failed:", err);
+    setErrorMessage(
+      err.response?.data?.message ||
+        err.message ||
+        "Project or root folder could not be created"
+    );
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <motion.div
@@ -76,6 +106,11 @@ const CreateProjectModal = ({ openModel, onClose }) => {
         </div>
 
         <div className="space-y-6 px-7 py-6">
+          {errorMessage && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {errorMessage}
+            </p>
+          )}
           <div>
             <div className="mb-2 block text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
               Project Name

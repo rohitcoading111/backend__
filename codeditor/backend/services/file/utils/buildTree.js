@@ -1,4 +1,4 @@
-export const buildTree = async(files) =>{
+export const buildTree = (files) =>{
     let map = {}
     let tree = []
     files.forEach(file => {
