@@ -8,6 +8,8 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
   const folderColour = getFolderColour(node.name);
   const [folderName, setFolderName] = useState(node?.name);
   const [fileName, setFileName] = useState(node?.name);
+  const [creatingFolderIn,setCreatingFolderIn] = useState(null)
+  const [creatingFileIn,setCreatingFileIn] = useState(null)
 
   const handleCreateFolder = async () => {
     const data = await createFolder({
@@ -27,6 +29,15 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
     await reloadTree();
   };
 
+  const handleNewFolder = async (folder)=>{
+    setCreatingFolderIn(folder._id);
+    setCreatingFileIn(null)
+  }
+  
+  const handleNewFile = async (folder)=>{
+    setCreatingFileIn(folder._id);
+    setCreatingFolderIn(null)
+  }
   return (
     <div className="relative">
       <motion.div
