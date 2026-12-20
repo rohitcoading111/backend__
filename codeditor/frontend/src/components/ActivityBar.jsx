@@ -58,10 +58,7 @@ function ActivityIcons({ icon: Icon, label, active, onClick }) {
     </div>
   );
 }
-const ActivityBar = () => {
-  const [showExplorer, setShowExplorer] = useState(false);
-  const [showAiChat,setShowAiChat] = useState(false)
-  const [showTerminal,setShowTerminal] = useState(false)
+const ActivityBar = ({showExplorer,showAiChat,showTerminal,setShowExplorer,setShowAiChat,setShowTerminal}) => {
   return (
     <div className="flex w-14 shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-[#111113]/90 py-3">
       <ActivityIcons
