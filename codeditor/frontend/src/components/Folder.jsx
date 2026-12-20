@@ -1,16 +1,34 @@
-import { FileText, FolderClosed } from "lucide-react";
-
-const Folder = ({ node }) => {
+import { motion } from "motion/react";
+import { useState } from "react";
+import { ChevronRight, FolderClosed, FolderOpen } from "lucide-react"
+const Folder = ({ node, projectId, tree, reloadTree }) => {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-zinc-300">
-      {node.type === "folder" ? (
-        <FolderClosed size={15} className="shrink-0 text-sky-400" />
-      ) : (
-        <FileText size={15} className="shrink-0 text-zinc-500" />
-      )}
-      <span className="truncate">{node.name}</span>
-    </div>
-  )
-}
+    <div className="relative">
+      <motion.div
+        whileHover={{ x: 2 }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
+        className="group flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/[0.05] transition-colors"
+      >
+        <div
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5"
+          onClick={() => setOpen(!open)}
+        >
+          <motion.div
+            animate={{ rotate: open ? 90 : 0 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+            className="shrink-0"
+          >
+            <ChevronRight />
+          </motion.div>
 
-export default Folder
+          {
+            open?<FolderOpen size={16} className="shrink-0" /> : <FolderClosed />
+          }
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default Folder;
