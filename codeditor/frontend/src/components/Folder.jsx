@@ -3,6 +3,8 @@ import { useState } from "react";
 import { ChevronRight, FolderClosed, FolderOpen } from "lucide-react";
 import getFolderColour from "../utils/customizeIcon.js";
 const Folder = ({ node, projectId, tree, reloadTree }) => {
+  console.log(node);
+  
   const [open, setOpen] = useState(false);
   const folderColour = getFolderColour(node.name);
   return (
@@ -29,6 +31,10 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
           ) : (
             <FolderClosed size={16} className={`shrink-0 ${folderColour}`} />
           )}
+          <span className='truncate text-[13px] text-zinc-300 transition-colors group-hover:text-white'>
+            {node?.name}
+          </span>
+
         </div>
       </motion.div>
     </div>
