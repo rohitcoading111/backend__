@@ -1,24 +1,32 @@
 import { motion } from "motion/react";
 import { useState } from "react";
-import { ChevronRight, FolderClosed, FolderOpen } from "lucide-react";
+import { ChevronRight, FilePlus, FolderClosed, FolderOpen, FolderPlus } from "lucide-react";
 import getFolderColour from "../utils/customizeIcon.js";
-import {createFile, createFolder} from "../features/file.js"
+import { createFile, createFolder } from "../features/file.js";
 const Folder = ({ node, projectId, tree, reloadTree }) => {
   const [open, setOpen] = useState(false);
   const folderColour = getFolderColour(node.name);
-  const [folderName,setFolderName] = useState(node?.name)
-  const [fileName,setFileName] = useState(node?.name)
+  const [folderName, setFolderName] = useState(node?.name);
+  const [fileName, setFileName] = useState(node?.name);
 
-  const handleCreateFolder = async ()=>{
-    const data = await createFolder({projectId,name:folderName,parentId:node._id})
-    await reloadTree()
-  }
+  const handleCreateFolder = async () => {
+    const data = await createFolder({
+      projectId,
+      name: folderName,
+      parentId: node._id,
+    });
+    await reloadTree();
+  };
 
-   const handleCreateFile = async ()=>{
-    const data = await createFile({projectId,name:fileName,parentId:node._id})
-    await reloadTree()
-  }
-  
+  const handleCreateFile = async () => {
+    const data = await createFile({
+      projectId,
+      name: fileName,
+      parentId: node._id,
+    });
+    await reloadTree();
+  };
+
   return (
     <div className="relative">
       <motion.div
@@ -43,10 +51,35 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
           ) : (
             <FolderClosed size={16} className={`shrink-0 ${folderColour}`} />
           )}
-          <span className='truncate text-[13px] text-zinc-300 transition-colors group-hover:text-white'>
+          <span className="truncate text-[13px] text-zinc-300 transition-colors group-hover:text-white">
             {node?.name}
           </span>
+        </div>
 
+        <div className="hidden items-center gap-0.5 group-hover:flex">
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.92 }}
+            className="rounded-md p-1 text-zinc-500 hover:bg-white/10 hover:text-white"
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen(true);
+            }}
+          >
+            <FilePlus size={13} />
+          </motion.button>
+
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.92 }}
+            className="rounded-md p-1 text-zinc-500 hover:bg-white/10 hover:text-white"
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen(true);
+            }}
+          >
+            <FolderPlus size={13} />
+          </motion.button>
         </div>
       </motion.div>
     </div>
