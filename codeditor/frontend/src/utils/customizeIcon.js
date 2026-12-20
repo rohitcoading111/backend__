@@ -14,7 +14,7 @@ import {
 import {
   SiC,
   SiCplusplus,
-  SiCss3,
+  SiCss,
   SiDart,
   SiDocker,
   SiGit,
@@ -85,7 +85,7 @@ export const getFileIcon = (name = "") => {
     // Web & Styling
     html: { icon: SiHtml5, color: "text-orange-500" },
     htm: { icon: SiHtml5, color: "text-orange-500" },
-    css: { icon: SiCss3, color: "text-sky-400" },
+    css: { icon: SiCss, color: "text-sky-400" },
     scss: { icon: SiSass, color: "text-pink-400" },
     sass: { icon: SiSass, color: "text-pink-400" },
     less: { icon: SiLess, color: "text-indigo-400" },
@@ -133,12 +133,12 @@ export const getFileIcon = (name = "") => {
     pdf: { icon: FileText, color: "text-red-400" },
 
     // Images & Media
-    png: { icon: ImageIcon, color: "text-pink-400" },
-    jpg: { icon: ImageIcon, color: "text-pink-400" },
-    jpeg: { icon: ImageIcon, color: "text-pink-400" },
+    png: { icon: ImageIcon, color: "text-green-400" },
+    jpg: { icon: ImageIcon, color: "text-green-400" },
+    jpeg: { icon: ImageIcon, color: "text-green-400" },
     svg: { icon: ImageIcon, color: "text-amber-400" },
     gif: { icon: ImageIcon, color: "text-purple-400" },
-    webp: { icon: ImageIcon, color: "text-pink-400" },
+    webp: { icon: ImageIcon, color: "text-green-400" },
     ico: { icon: ImageIcon, color: "text-yellow-300" },
     mp4: { icon: FileVideo, color: "text-indigo-400" },
     webm: { icon: FileVideo, color: "text-indigo-400" },
@@ -162,7 +162,7 @@ const getFolderColour = (name) => {
     src: "text-sky-400",
     public: "text-emerald-400",
     images: "text-pink-400",
-    img: "text-pink-400",
+    img: "text-green-400",
     assets: "text-pink-400",
     css: "text-violet-400",
     styles: "text-violet-400",

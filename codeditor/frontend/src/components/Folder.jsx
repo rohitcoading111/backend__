@@ -14,6 +14,7 @@ import {
   Trash,
 } from "lucide-react";
 import getFolderColour from "../utils/customizeIcon.js";
+import {getFileIcon} from "../utils/customizeIcon.js"
 import { createFile, createFolder } from "../features/file.js";
 const Folder = ({ node, projectId, tree, reloadTree }) => {
   const [open, setOpen] = useState(false);
@@ -53,6 +54,7 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
   };
 
   if (node.type === "file") {
+    const {icon:Icon,color} = getFileIcon(node.name)
     return (
       <div className="relative">
         <motion.div
@@ -68,7 +70,8 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5"
             onClick={() => setOpen(!open)}
           >
-            <File />
+           <Icon size={13} className={`shrink-0 ${color}`} />
+
             <span className="truncate text-[13px] text-zinc-300 transition-colors group-hover:text-white">
               {node?.name}
             </span>
