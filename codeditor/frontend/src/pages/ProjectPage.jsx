@@ -8,7 +8,7 @@ import { getProjectById } from "../features/project.js";
 import { setCurrentProject } from "../redux/projectSlice.js";
 import { getTree } from "../features/file.js";
 import { useDispatch } from "react-redux";
-import { Maximize, Minimize } from "lucide-react";
+import { Code2, Eye, Maximize, Minimize } from "lucide-react";
 
 const ProjectPage = () => {
   const { id } = useParams();
@@ -92,9 +92,53 @@ const ProjectPage = () => {
                 }
                 className="pointer-events-auto flex items-center justify-center rounded-lg border border-white/10 bg-[#111113]/95 p-1.5 text-zinc-400 shadow-lg shadow-black/40 backdrop-blur-sm hover:text-white sm:p-2"
               >
-                {isPreviewFullScreen?<Minimize size={15} /> : <Maximize size={15} />}
+                {isPreviewFullScreen ? (
+                  <Minimize size={15} />
+                ) : (
+                  <Maximize size={15} />
+                )}
               </motion.div>
             )}
+            <div className="pointer-events-auto flex items-center gap-0.5 rounded-lg border border-white/10 bg-[#111113]/95 p-1 shadow-lg shadow-black/40 backdrop-blur">
+              <button
+                onClick={() => {
+                  setShowPreview(false);
+                  setIsPreviewFullScreen(false);
+                }}
+                className={`relative flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${
+                  !showPreview
+                    ? "text-white"
+                    : "text-zinc-500 hover:text-zinc-300"
+                }`}
+              >
+                {!showPreview && (
+                  <motion.div
+                    className="absolute inset-0 rounded-md bg-gradient-to-b from-zinc-700 to-zinc-800"
+                    transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
+                  />
+                )}
+                <Code2 size={13} className="reletive" />
+                <span className="reletive hidden sm:inline">Editor</span>
+              </button>
+
+              <button
+                onClick={() => setShowPreview(true)}
+                className={`relative flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${
+                  showPreview
+                    ? "text-white"
+                    : "text-zinc-500 hover:text-zinc-300"
+                }`}
+              >
+                {showPreview && (
+                  <motion.div
+                    className="absolute inset-0 rounded-md bg-gradient-to-b from-zinc-700 to-zinc-800"
+                    transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
+                  />
+                )}
+                <Eye size={13} className="reletive"  />
+                <span className="reletive hidden sm:inline">Preview</span>Preview
+              </button>
+            </div>
           </div>
         </div>
       </div>
