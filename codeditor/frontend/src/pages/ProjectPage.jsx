@@ -44,7 +44,7 @@ const ProjectPage = () => {
     setActiveTab(file)
     setShowPreview(false);
   }
-  
+
   useEffect(() => {
     handleGetProject();
     loadTree();
@@ -79,7 +79,7 @@ const ProjectPage = () => {
         >
           <AnimatePresence initial={false}>
             {showExplorer && (
-              <Explorer projectId={id} tree={tree} reloadTree={loadTree} />
+              <Explorer projectId={id} tree={tree} reloadTree={loadTree} openFile={openFile} />
             )}
           </AnimatePresence>
         </div>
@@ -153,7 +153,12 @@ const ProjectPage = () => {
             </div>
 
             <div className="flex min-h-0 flex-1 overflow-hidden">
-                {showPreview ? <Preview tree={tree} />: <Editor/>}
+                {showPreview ? <Preview tree={tree} />: <Editor 
+                 activeTab={activeTab} 
+                 openTabs={openTabs} 
+                 setOpenTabs={setOpenTabs} 
+                 setActiveTab={setActiveTab}
+                 />}
             </div>
           </div>
         </div>

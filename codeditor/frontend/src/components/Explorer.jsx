@@ -1,7 +1,7 @@
 import { FolderTree, RefreshCcw } from "lucide-react";
 import { motion } from "motion/react";
 import Folder from "./Folder";
-const Explorer = ({ projectId, tree, reloadTree }) => {
+const Explorer = ({ projectId, tree, reloadTree,openFile }) => {
   return (
     <motion.div
       initial={{ opacity: 0, x: -16, width: 0 }}
@@ -52,6 +52,7 @@ hover:[&::-webkit-scrollbar-thumb]:bg-white/[0.15]
               node={node}
               projectId={projectId}
               reloadTree={reloadTree}
+              openFile={openFile}
             />
           ))
         )}

@@ -22,7 +22,7 @@ import {
   updateFile,
 } from "../features/file.js";
 
-const Folder = ({ node, projectId, tree, reloadTree }) => {
+const Folder = ({ node, projectId, tree, reloadTree,openFile }) => {
   const [open, setOpen] = useState(false);
 
   const folderColour = getFolderColour(node.name);
@@ -119,7 +119,9 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
     const { icon: Icon, color } = getFileIcon(node.name);
 
     return (
-      <div className="relative">
+      <div className="relative"
+      onClick={()=>openFile(node)}
+      >
         <motion.div
           whileHover={{ x: 2 }}
           transition={{ duration: 0.15, ease: "easeOut" }}

@@ -1,6 +1,6 @@
 import React from 'react'
 
-const Editor = () => {
+const Editor = ({ activeTab,openTab,setOpenTabs,setActiveTab}) => {
   return (
     <div>
       
