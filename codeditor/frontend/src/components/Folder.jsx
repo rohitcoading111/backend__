@@ -385,14 +385,8 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
                       className="group mx-1 flex w-[calc(100%-8px)] items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-[13px] text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white"
                       onClick={() => {
                         setMenu(null);
-
-                        // Step 1: Select current folder ID
                         setSelectedNodeId(node._id);
-
-                        // Step 2: Clear previous input
                         setRenameValue("");
-
-                        // Step 3: Show rename input
                         setRenaming(true);
                       }}
                     >
