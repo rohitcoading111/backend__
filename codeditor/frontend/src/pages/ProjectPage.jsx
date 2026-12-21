@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import TopBar from "../components/TopBar";
-import Preview from "../components/Preview.jsx"
-import Editor from "../components/Editor.jsx"
+import Preview from "../components/Preview.jsx";
+import Editor from "../components/Editor.jsx";
 import ActivityBar from "../components/ActivityBar";
 import { AnimatePresence, motion } from "motion/react";
 import Explorer from "../components/Explorer";
@@ -21,8 +21,8 @@ const ProjectPage = () => {
   const [showTerminal, setShowTerminal] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isPreviewFullScreen, setIsPreviewFullScreen] = useState(false);
-  const [openTabs,setOpenTabs] = useState([])
-  const [activeTab,setActiveTab] = useState(null)
+  const [openTabs, setOpenTabs] = useState([]);
+  const [activeTab, setActiveTab] = useState(null);
   const [tree, setTree] = useState([]);
   const [mobilePane, setMobilePane] = useState("explorer");
 
@@ -37,13 +37,11 @@ const ProjectPage = () => {
   };
 
   const openFile = (file) => {
-    const exist = openTabs.find(tab => tab._id == file._id)
-    if(!exist)(
-      setOpenTabs(prev=>[...prev,file])
-    )
-    setActiveTab(file)
+    const exist = openTabs.find((tab) => tab._id == file._id);
+    if (!exist) setOpenTabs((prev) => [...prev, file]);
+    setActiveTab(file);
     setShowPreview(false);
-  }
+  };
 
   useEffect(() => {
     handleGetProject();
@@ -79,7 +77,12 @@ const ProjectPage = () => {
         >
           <AnimatePresence initial={false}>
             {showExplorer && (
-              <Explorer projectId={id} tree={tree} reloadTree={loadTree} openFile={openFile} />
+              <Explorer
+                projectId={id}
+                tree={tree}
+                reloadTree={loadTree}
+                openFile={openFile}
+              />
             )}
           </AnimatePresence>
         </div>
@@ -125,12 +128,13 @@ const ProjectPage = () => {
               >
                 {!showPreview && (
                   <motion.div
+                    layoutId="activeTogglePill"
                     className="absolute inset-0 rounded-md bg-gradient-to-b from-zinc-700 to-zinc-800"
                     transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
                   />
                 )}
-                <Code2 size={13} className="reletive" />
-                <span className="reletive hidden sm:inline">Editor</span>
+                <Code2 size={13} className="relative z-10" />
+                <span className="relative z-10 hidden sm:inline">Editor</span>
               </button>
 
               <button
@@ -143,23 +147,28 @@ const ProjectPage = () => {
               >
                 {showPreview && (
                   <motion.div
+                    layoutId="activeTogglePill"
                     className="absolute inset-0 rounded-md bg-gradient-to-b from-zinc-700 to-zinc-800"
                     transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
                   />
                 )}
-                <Eye size={13} className="reletive"  />
-                <span className="reletive hidden sm:inline">Preview</span>Preview
+                <Eye size={13} className="relative z-10" />
+                <span className="relative z-10 hidden sm:inline">Preview</span>
               </button>
             </div>
+          </div>
 
-            <div className="flex min-h-0 flex-1 overflow-hidden">
-                {showPreview ? <Preview tree={tree} />: <Editor 
-                 activeTab={activeTab} 
-                 openTabs={openTabs} 
-                 setOpenTabs={setOpenTabs} 
-                 setActiveTab={setActiveTab}
-                 />}
-            </div>
+          <div className="flex min-h-0 flex-1 overflow-hidden">
+            {showPreview ? (
+              <Preview tree={tree} />
+            ) : (
+              <Editor
+                activeTab={activeTab}
+                openTabs={openTabs}
+                setOpenTabs={setOpenTabs}
+                setActiveTab={setActiveTab}
+              />
+            )}
           </div>
         </div>
       </div>

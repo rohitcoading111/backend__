@@ -119,10 +119,9 @@ const Folder = ({ node, projectId, tree, reloadTree,openFile }) => {
     const { icon: Icon, color } = getFileIcon(node.name);
 
     return (
-      <div className="relative"
-      onClick={()=>openFile(node)}
-      >
+      <div className="relative">
         <motion.div
+          onClick={()=>openFile(node)}
           whileHover={{ x: 2 }}
           transition={{ duration: 0.15, ease: "easeOut" }}
           className="group flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/[0.05] transition-colors"
@@ -433,6 +432,7 @@ const Folder = ({ node, projectId, tree, reloadTree,openFile }) => {
           >
             {node.children?.map((child) => (
               <Folder
+                openFile={openFile}
                 key={child._id}
                 node={child}
                 projectId={projectId}
