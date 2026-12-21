@@ -21,7 +21,8 @@ const ProjectPage = () => {
   const [showTerminal, setShowTerminal] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isPreviewFullScreen, setIsPreviewFullScreen] = useState(false);
-
+  const [openTabs,setOpenTabs] = useState([])
+  const [activeTab,setActiveTab] = useState(null)
   const [tree, setTree] = useState([]);
   const [mobilePane, setMobilePane] = useState("explorer");
 
@@ -35,6 +36,15 @@ const ProjectPage = () => {
     setTree(data);
   };
 
+  const openFile = (file) => {
+    const exist = openTabs.find(tab => tab._id == file._id)
+    if(!exist)(
+      setOpenTabs(prev=>[...prev,file])
+    )
+    setActiveTab(file)
+    setShowPreview(false);
+  }
+  
   useEffect(() => {
     handleGetProject();
     loadTree();
