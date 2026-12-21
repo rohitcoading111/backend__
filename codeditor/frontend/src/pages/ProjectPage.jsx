@@ -17,6 +17,7 @@ const ProjectPage = () => {
   const [showTerminal, setShowTerminal] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const[tree,setTree] = useState("")
+  
 
   const handleGetProject = async ()=>{
     const data = await getProjectById(id);
