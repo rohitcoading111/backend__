@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import TopBar from "../components/TopBar";
+import Preview from "../components/Preview.jsx"
+import Editor from "../components/Editor.jsx"
 import ActivityBar from "../components/ActivityBar";
 import { AnimatePresence, motion } from "motion/react";
 import Explorer from "../components/Explorer";
@@ -138,6 +140,10 @@ const ProjectPage = () => {
                 <Eye size={13} className="reletive"  />
                 <span className="reletive hidden sm:inline">Preview</span>Preview
               </button>
+            </div>
+
+            <div className="flex min-h-0 flex-1 overflow-hidden">
+                {showPreview ? <Preview tree={tree} />: <Editor/>}
             </div>
           </div>
         </div>
