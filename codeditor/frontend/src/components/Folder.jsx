@@ -14,8 +14,8 @@ import {
   Trash,
 } from "lucide-react";
 import getFolderColour from "../utils/customizeIcon.js";
-import {getFileIcon} from "../utils/customizeIcon.js"
-import { createFile, createFolder } from "../features/file.js";
+import { getFileIcon } from "../utils/customizeIcon.js";
+import { createFile, createFolder, updateFile } from "../features/file.js";
 const Folder = ({ node, projectId, tree, reloadTree }) => {
   const [open, setOpen] = useState(false);
   const folderColour = getFolderColour(node.name);
@@ -24,6 +24,8 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
   const [creatingFolderIn, setCreatingFolderIn] = useState(null);
   const [creatingFileIn, setCreatingFileIn] = useState(null);
   const [menu, setMenu] = useState(null);
+  const [renaming, setRenaming] = useState("");
+  const [renameValue, setRenameValue] = useState(false);
 
   const handleCreateFolder = async () => {
     const data = await createFolder({
@@ -43,6 +45,23 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
     await reloadTree();
   };
 
+  const handleRenameFolder = async () => {
+    const data = await createFolder({
+      projectId,
+      name: folderName,
+      parentId: node._id,
+    });
+    await reloadTree();
+  };
+
+  const handleRenameFile = async () => {
+    await updateFile({
+      name: renameValue,
+      id: node?._id,
+      content: node?.content,
+    });
+    await reloadTree();
+  };
   const handleNewFolder = async (folder) => {
     setCreatingFolderIn(folder._id);
     setCreatingFileIn(null);
@@ -54,7 +73,7 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
   };
 
   if (node.type === "file") {
-    const {icon:Icon,color} = getFileIcon(node.name)
+    const { icon: Icon, color } = getFileIcon(node.name);
     return (
       <div className="relative">
         <motion.div
@@ -70,7 +89,7 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5"
             onClick={() => setOpen(!open)}
           >
-           <Icon size={13} className={`shrink-0 ${color}`} />
+            <Icon size={13} className={`shrink-0 ${color}`} />
 
             <span className="truncate text-[13px] text-zinc-300 transition-colors group-hover:text-white">
               {node?.name}
@@ -132,7 +151,7 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
               )}
             </AnimatePresence>,
             document.body,
-          )}     
+          )}
       </div>
     );
   } else {
@@ -256,6 +275,8 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
                       className="group mx-1 flex w-[calc(100%-8px)] items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-[13px] text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white"
                       onClick={() => {
                         setMenu(null);
+                        setRenameValue(node?.name ?? "");
+                        setRenaming(node?._id ?? "");
                       }}
                     >
                       <Pencil
@@ -264,8 +285,8 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
                       />
                       Rename
                     </button>
-
-                    <button
+                      {node.parentId !== null && (
+                            <button
                       className="group mx-1 flex w-[calc(100%-8px)] items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-[13px] text-red-400/90 transition-colors hover:bg-red-500/10 hover:text-red-400"
                       onClick={() => {
                         setMenu(null);
@@ -277,6 +298,8 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
                       />
                       Delete
                     </button>
+                      )}
+                  
                   </motion.div>
                 </>
               )}
@@ -346,6 +369,31 @@ const Folder = ({ node, projectId, tree, reloadTree }) => {
                 if (e.key === "Escape") {
                   setFileName("");
                   setCreatingFileIn(null);
+                }
+              }}
+            />
+          </div>
+        )}
+
+        {renaming && (
+          <div className="py-1 pl-1">
+            <motion.input
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              autoFocus
+              value={renameValue}
+              placeholder={node?.name}
+              className="w-full rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-[13px] text-white placeholder-zinc-500 outline-none transition-all focus:border-sky-400/50 focus:ring-2 focus:ring-sky-400/15"
+              onChange={(e) => setRenameValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleRenameFile();
+                  setRenameValue("");
+                  setRenaming(false);
+                }
+                if (e.key === "Escape") {
+                  setRenameValue("");
+                  setRenaming(false);
                 }
               }}
             />
