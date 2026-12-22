@@ -29,7 +29,6 @@ const Folder = ({ node, projectId, tree, reloadTree,openFile }) => {
 
   const [folderName, setFolderName] = useState("");
   const [fileName, setFileName] = useState("");
-
   const [creatingFolderIn, setCreatingFolderIn] = useState(null);
   const [creatingFileIn, setCreatingFileIn] = useState(null);
 
@@ -57,11 +56,12 @@ const Folder = ({ node, projectId, tree, reloadTree,openFile }) => {
   // Create File
   const handleCreateFile = async () => {
     if (!fileName.trim()) return;
-
+    const lang = fileName.split(".").pop()
     await createFile({
       projectId,
       name: fileName,
       parentId: node._id,
+      language:lang
     });
 
     await reloadTree();
