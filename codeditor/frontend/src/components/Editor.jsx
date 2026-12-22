@@ -1,12 +1,37 @@
 import { AnimatePresence, motion } from "motion/react";
 import { getFileIcon } from "../utils/customizeIcon.js";
 import { Cross, X } from "lucide-react";
+import { useState } from "react";
+import {updateFile} from "../features/file.js"
 
 const Editor = ({ activeTab, openTabs, setOpenTabs, setActiveTab }) => {
+  const [saving, setSaving] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const [code, setCode] = useState("");
   const handleCloseTab = (id) => {
     const result = openTabs.filter((tab) => tab._id != id);
     setOpenTabs(result);
   };
+  const save = async() => {
+    if(!activeTab) return;
+    try {
+      setSaving(true)
+      await updateFile({name:activeTab?.name,content:code,id:activeTab._id})
+      setActiveTab({...activeTab,content:code})
+      setOpenTabs((tabs)=>tabs.map((tab)=>tab._id === activeTab._id?{...tab,content:code}:tab))
+      setSaving(false)
+      setJustSaved(true)
+      setTimeout(() => {
+        setJustSaved(false)
+        
+      }, 1500);
+    } catch (error) {
+      console.log(error)
+      setSaving(false)
+    }
+  }
+
+
   return (
     <div className="flex flex-1 flex-col bg-[#0a0a0c]">
       <div className="flex h-10 shrink-0 items-center overflow-x-auto border-b border-white/[0.06] bg-[#111113]/90">
@@ -49,9 +74,17 @@ const Editor = ({ activeTab, openTabs, setOpenTabs, setActiveTab }) => {
           })}
         </AnimatePresence>
       </div>
-      <motion.div>
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.06] px-4">
         
+      <motion.div
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.97 }}
+        onClick={save}
+        disabled={saving}
+        className="flex items-center gap-2 rounded-lg bg-gradient-to-b from-sky-500 to-sky-600 px-3 py-1.5 text-xs font-medium text-white shadow-[0_1px_0_rgba(255,255,255,0.2)_inset] transition-colors hover:from-sky-400 hover:to-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
+      >
       </motion.div>
+      </div>
     </div>
   );
 };
