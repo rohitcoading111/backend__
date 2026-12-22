@@ -158,18 +158,19 @@ const ProjectPage = () => {
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-1 overflow-hidden">
-            {showPreview ? (
-              <Preview tree={tree} />
-            ) : (
-              <Editor
-                activeTab={activeTab}
-                openTabs={openTabs}
-                setOpenTabs={setOpenTabs}
-                setActiveTab={setActiveTab}
-              />
-            )}
-          </div>
+          <div className="flex h-full w-full min-h-0 flex-1 overflow-hidden">
+  {showPreview ? (
+    <Preview tree={tree} />
+  ) : (
+    <Editor
+      activeTab={activeTab}
+      openTabs={openTabs}
+      setOpenTabs={setOpenTabs}
+      setActiveTab={setActiveTab}
+    />
+  )}
+</div>
+
         </div>
       </div>
     </div>

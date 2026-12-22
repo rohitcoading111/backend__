@@ -69,7 +69,7 @@ const Folder = ({ node, projectId, tree, reloadTree,openFile }) => {
 
   // Rename Folder
   const handleRenameFolder = async (folderId) => {
-    if (!folderId || !renameValue.trim()) return;
+    if (!folderId || !renameValue.trim()) return;                            
 
     await updateFile({
       name: renameValue,

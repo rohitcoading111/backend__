@@ -158,7 +158,7 @@ const Editor = ({ activeTab, openTabs = [], setOpenTabs, setActiveTab }) => {
               className="flex cursor-pointer items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-zinc-200 shadow-sm transition-all hover:border-sky-500/40 hover:bg-sky-500/10 hover:text-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <AnimatePresence initial={false} mode="wait">
-                {saving ? (
+                {saving ? (                                
                   <motion.span
                     key="saving"
                     initial={{ opacity: 0 }}
