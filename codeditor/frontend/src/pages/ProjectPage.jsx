@@ -10,7 +10,7 @@ import { getProjectById } from "../features/project.js";
 import { setCurrentProject } from "../redux/projectSlice.js";
 import { getTree } from "../features/file.js";
 import { useDispatch } from "react-redux";
-import { Code2, Eye, Maximize, Minimize } from "lucide-react";
+import { Code2, Eye, Files, Maximize, Minimize } from "lucide-react";
 import BottomPannel from "../components/BottomPannel.jsx";
 import AiChat from "../components/AiChat.jsx";
 
@@ -220,10 +220,29 @@ const ProjectPage = () => {
                 <AiChat projectId={id} />
               </motion.div>
             )}
-        
           </AnimatePresence>
-
         </div>
+      </div>
+      <div className="flex items-center justify-around border-t border-white/[0.06] bg-[#0f0f12] py-2 md:hidden">
+        <button
+          onClick={(p) =>{
+            setMobilePane("explorer")
+            setShowExplorer((p)=>!p)
+            }}
+         
+          className={`flex flex-col items-center gap-1 px-4 py-1 text-[11px] font-medium transition-colors ${
+            mobilePane === "explorer" ? "text-white" : "text-zinc-500"
+          }`}
+        >
+          <Files size={18} />
+          Files
+        </button>
+
+        <button></button>
+
+        <button></button>
+
+        <button></button>
       </div>
     </div>
   );
