@@ -202,7 +202,7 @@ const ProjectPage = () => {
           <AnimatePresence>
             {showBottemPannel && (
               <div className="max-h-[45vh] md:max-h-none">
-                <BottomPannel projectId={id} />
+                <BottomPannel projectId={id} onClose={()=> setShowBottemPannel(false)} />
               </div>
             )}
           </AnimatePresence>
