@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { getFileIcon } from "../utils/customizeIcon.js";
-import { Check, Code2, Loader2, Save, X } from "lucide-react";
+import { Check, Circle, Code2, Loader2, Save, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { updateFile } from "../features/file.js";
 import MonacoEditor from "@monaco-editor/react";
@@ -21,9 +21,20 @@ const Editor = ({ activeTab, openTabs = [], setOpenTabs, setActiveTab }) => {
     setOpenTabs(result);
 
     if (activeTab?._id === id) {
-      setActiveTab(result.length > 0 ? result[result.length - 1] : null);
+      setActiveTab(result.length ? result[result.length - 1] : null);
     }
   };
+  if (!activeTab) return (
+  <div className='flex flex-1 flex-col items-center justify-center gap-3 bg-[#0a0a0c] text-zinc-600'>
+    <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.02]'>
+      <Circle size={22} className="text-zinc-700" />
+    </div>
+    <div className='flex flex-col items-center gap-1'>
+      <span className='text-sm font-medium text-zinc-400'>No File Open</span>
+      <span className='text-xs text-zinc-600'>Select a file from Explorer to start editing</span>
+    </div>
+  </div>
+)
 
   const handleEditorWillMount = (monaco) => {
     monaco.editor.defineTheme("vertex-dark", {

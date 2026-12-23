@@ -11,6 +11,7 @@ import { setCurrentProject } from "../redux/projectSlice.js";
 import { getTree } from "../features/file.js";
 import { useDispatch } from "react-redux";
 import { Code2, Eye, Maximize, Minimize } from "lucide-react";
+import BottomPannel from "../components/BottomPannel.jsx";
 
 const ProjectPage = () => {
   const { id } = useParams();
@@ -25,6 +26,7 @@ const ProjectPage = () => {
   const [activeTab, setActiveTab] = useState(null);
   const [tree, setTree] = useState([]);
   const [mobilePane, setMobilePane] = useState("explorer");
+  const [showBottemPannel, setShowBottemPannel] = useState(false);
 
   const handleGetProject = async () => {
     const data = await getProjectById(id);
@@ -64,8 +66,8 @@ const ProjectPage = () => {
             setShowExplorer={setShowExplorer}
             showAiChat={showAiChat}
             setShowAiChat={setShowAiChat}
-            showTerminal={showTerminal}
-            setShowTerminal={setShowTerminal}
+            showTerminal={showBottemPannel}
+            setShowTerminal={setShowBottemPannel}
           />
         </div>
 
@@ -89,7 +91,7 @@ const ProjectPage = () => {
         <div
           className={`${
             mobilePane === "editor" ? "flex" : "hidden"
-          } relative w-full min-w-0 flex-1 flex-col overflow-hidden border-x border-white/[0.05] md:flex`}
+          } relative flex w-full min-w-0 flex-1 flex-col overflow-hidden border-x border-white/[0.05] md:flex`}
         >
           <div
             className="pointer-events-none absolute right-2 top-2 z-40 flex items-center gap-1.5
@@ -158,20 +160,18 @@ const ProjectPage = () => {
             </div>
           </div>
 
-          {activeTab && (
-            <div className="flex h-full w-full min-h-0 flex-1 overflow-hidden">
-              {showPreview ? (
-                <Preview tree={tree} />
-              ) : (
-                <Editor
-                  activeTab={activeTab}
-                  openTabs={openTabs}
-                  setOpenTabs={setOpenTabs}
-                  setActiveTab={setActiveTab}
-                />
-              )}
-            </div>
-          )}
+          <div className="flex h-full w-full min-h-0 flex-1 overflow-hidden">
+            {showPreview ? (
+              <Preview tree={tree} />
+            ) : (
+              <Editor
+                activeTab={activeTab}
+                openTabs={openTabs}
+                setOpenTabs={setOpenTabs}
+                setActiveTab={setActiveTab}
+              />
+            )}
+          </div>
           <AnimatePresence>
             {showPreview && isPreviewFullScreen && (
               <motion.div
@@ -183,22 +183,27 @@ const ProjectPage = () => {
               >
                 <Preview tree={tree} />
                 <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                type="button"
-                onClick={() => setIsPreviewFullScreen(false)}
-                title="Exit fullscreen" 
-              
-               className="absolute right-2 top-2 z-110 flex items-center gap-1.5 rounded-lg
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  type="button"
+                  onClick={() => setIsPreviewFullScreen(false)}
+                  title="Exit fullscreen"
+                  className="absolute right-2 top-2 z-110 flex items-center gap-1.5 rounded-lg
                 border border-white/10 bg-[#111113]/95 px-2.5 py-1.5 text-[11px] 
                 font-medium text-zinc-300 shadow-lg shadow-black/40 backdrop-blur hover:text-white sm:right-4 sm:top-3 sm:px-3 sm:text-xs"
-
-              >
-    
+                >
                   <Minimize size={15} />
+                </motion.div>
               </motion.div>
-              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {showBottemPannel && (
+              <div className="max-h-[45vh] md:max-h-none">
+                <BottomPannel projectId={id} />
+              </div>
             )}
           </AnimatePresence>
         </div>
