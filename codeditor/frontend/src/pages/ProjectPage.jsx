@@ -12,6 +12,7 @@ import { getTree } from "../features/file.js";
 import { useDispatch } from "react-redux";
 import { Code2, Eye, Maximize, Minimize } from "lucide-react";
 import BottomPannel from "../components/BottomPannel.jsx";
+import AiChat from "../components/AiChat.jsx";
 
 const ProjectPage = () => {
   const { id } = useParams();
@@ -202,10 +203,26 @@ const ProjectPage = () => {
           <AnimatePresence>
             {showBottemPannel && (
               <div className="max-h-[45vh] md:max-h-none">
-                <BottomPannel projectId={id} onClose={()=> setShowBottemPannel(false)} />
+                <BottomPannel
+                  projectId={id}
+                  onClose={() => setShowBottemPannel(false)}
+                />
               </div>
             )}
           </AnimatePresence>
+        </div>
+        <div
+          className={`${mobilePane === "chat" ? "flex" : "hidden"} w-full md:flex md:w-auto`}
+        >
+          <AnimatePresence initial={false}>
+            {showAiChat && (
+              <motion.div>
+                <AiChat projectId={id} />
+              </motion.div>
+            )}
+        
+          </AnimatePresence>
+
         </div>
       </div>
     </div>
