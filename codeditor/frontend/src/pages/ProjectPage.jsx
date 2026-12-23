@@ -10,7 +10,7 @@ import { getProjectById } from "../features/project.js";
 import { setCurrentProject } from "../redux/projectSlice.js";
 import { getTree } from "../features/file.js";
 import { useDispatch } from "react-redux";
-import { Code2, Eye, Files, Maximize, Minimize } from "lucide-react";
+import { Bot, Code2, Eye, Files, Maximize, Minimize } from "lucide-react";
 import BottomPannel from "../components/BottomPannel.jsx";
 import AiChat from "../components/AiChat.jsx";
 
@@ -238,9 +238,30 @@ const ProjectPage = () => {
           Files
         </button>
 
-        <button></button>
+        <button 
+        onClick={(p) =>{
+            setMobilePane("editor")
+            }}
+          className={`flex flex-col items-center gap-1 px-4 py-1 text-[11px] font-medium transition-colors ${
+            mobilePane === "editor" ? "text-white" : "text-zinc-500"
+          }`}
+          >
+          <Code2 size={18} />
+          Editor
+        </button>
 
-        <button></button>
+        <button 
+        onClick={(p) =>{
+            setMobilePane("chat")
+            setShowAiChat((p) => !p)
+            }}
+          className={`flex flex-col items-center gap-1 px-4 py-1 text-[11px] font-medium transition-colors ${
+            mobilePane === "chat" ? "text-white" : "text-zinc-500"
+          }`}
+          >
+          <Bot size={18} />
+          Editor
+        </button>
 
         <button></button>
       </div>
