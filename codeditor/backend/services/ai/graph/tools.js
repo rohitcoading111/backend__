@@ -1,7 +1,7 @@
 import { tool } from "langchain";
 import * as z from "zod";
 
-import { createFile, createFolder, getFile, getTree } from "../utils/fetchFileApis.js";
+import { createFile, createFolder, getFile, getTree, updateFile } from "../utils/fetchFileApis.js";
 
 const compactTree = (items = []) => {
   return items.map((item) => ({
@@ -194,6 +194,48 @@ For a React/Vite project, create ALL required files.
         parentId:z.string(),
         language:z.string().optional(),
         content:z.string()
+      }),
+    },
+  );
+
+  const updateFileTool = tool(
+    async ({ name,content,fileId }) => {
+      console.log("update-file tool");
+      const file = await updateFile({userId,name,content,id:fileId });
+      return JSON.stringify({
+        success: true,
+        operation:"upddate_file",
+        file: {
+          _id: file._id,
+          name: file.name,
+          type: file.type,
+          parentId: file.parentId,
+          language:file.language,
+          content:file.content
+        },
+      });
+    },
+    {
+      name: "upddate_file",
+description: `
+Update an EXISTING FILE.
+
+RULES:
+
+1. Call get_file before updating.
+2. fileId must be an actual file ID.
+3. NEVER use a folder ID.
+4. Send the complete updated file content.
+5. Do not update files that do not exist.
+6. After successful update continue with remaining work.
+7. Do not call get_file again unless another modification is needed.
+`,
+
+
+      schema: z.object({
+        name:z.string(),
+        content:z.string(),
+        fileId:z.string()
       }),
     },
   );
