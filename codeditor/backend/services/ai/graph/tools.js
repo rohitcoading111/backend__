@@ -1,7 +1,7 @@
 import { tool } from "langchain";
-import * as z from "zod"
+import * as z from "zod";
 
-import { getTree } from "../utils/fetchFileApis.js";
+import { getFile, getTree } from "../utils/fetchFileApis.js";
 
 const compactTree = (items = []) => {
   return items.map((item) => ({
@@ -17,7 +17,7 @@ const compactTree = (items = []) => {
 };
 
 export const fileTools = ({ projectId, userId }) => {
-  const getTreeTool = tool(
+  const geTreeTool = tool(
     async () => {
       console.log("get-tree tool");
       const res = await getTree({ projectId, userId });
@@ -52,7 +52,63 @@ language
 extension
 children
 `,
-schema:z.object({})
+      schema: z.object({}),
+    },
+  );
+
+  const getFileTool = tool(
+    async ({ fileId }) => {
+      console.log("get-file tool");
+      const file = await getFile({ userId, id: fileId });
+      if (file && file.type == "folder") {
+        console.log("get file blocked ");
+        return JSON.stringify({
+          success: false,
+          error: "The provided ID belongs to a folder , not a file.",
+          instruction:
+            "Do not call get_file for folders. Use the folder ID asa parent",
+        });
+      }
+      if (!file) {
+        console.log("file not found");
+        return JSON.stringify({
+          success: false,
+          error: "file not found",
+        });
+      }
+      return JSON.stringify({
+        success: true,
+        file: {
+          _id: file._id,
+          name: file.name,
+          type: file.type,
+          content: file.content || "",
+          language: file.language,
+          extension: file.extension,
+          parentId: file.parentId,
+        },
+      });
+    },
+    {
+      name: "get_file",
+      description: `
+Read an EXISTING FILE before modifying it.
+
+STRICT RULES:
+
+1. fileId must belong to a file.
+2. NEVER pass a folder ID.
+3. Use exact file ID from get_tree.
+4. Call this before update_file.
+5. Do not call this for newly created files unless necessary.
+6. Do not call this repeatedly for the same file.
+
+The response contains the complete file content.
+`,
+
+      schema: z.object({
+        fileId:z.string()
+      }),
     },
   );
 };
