@@ -1,7 +1,7 @@
 import { tool } from "langchain";
 import * as z from "zod";
 
-import { createFolder, getFile, getTree } from "../utils/fetchFileApis.js";
+import { createFile, createFolder, getFile, getTree } from "../utils/fetchFileApis.js";
 
 const compactTree = (items = []) => {
   return items.map((item) => ({
@@ -146,6 +146,54 @@ RULES:
       schema: z.object({
         name:z.string(),
         parentId:z.string().nullable()
+      }),
+    },
+  );
+
+  const createFileTool = tool(
+    async ({ name,parentId,content,language }) => {
+      console.log("create-folder tool");
+      const file = await createFile({projectId,userId,name,parentId,content,language:language || "plaintext" });
+      return JSON.stringify({
+        success: true,
+        operation:"file_created",
+        file: {
+          _id: file._id,
+          name: file.name,
+          type: file.type,
+          parentId: file.parentId,
+          language:file.language,
+          content:file.content
+        },
+      });
+    },
+    {
+      name: "create_file",
+description: `
+Create a NEW FILE.
+
+RULES:
+
+1. Use get_tree first when project structure is unknown.
+2. Use exact folder ID as parentId.
+3. Never create duplicate files.
+4. Send complete file content.
+5. Create folders before files inside them.
+6. Never use terminal commands to create files.
+7. Do not call get_file immediately after creating a file.
+8. Continue creating all required files.
+9. Do not stop after creating only one file.
+
+For a React/Vite project, create ALL required files.
+`,
+
+
+
+      schema: z.object({
+        name:z.string(),
+        parentId:z.string(),
+        language:z.string().optional(),
+        content:z.string()
       }),
     },
   );
