@@ -16,3 +16,19 @@ export const createFolder = async ({projectId,parentId,name,userId}) => {
         throw new Error(error)
     }
 }
+
+
+export const createFile = async ({ projectId, name, parentId, content = "", language = "plaintext",userId } ) => {
+    try {
+        const {data} = await axios.post(`${FILE_URL}/create-file`,
+            {projectId,name,parentId,content,language},
+            {headers:{
+                "x-user-id":"String"(userId)
+            }}
+        )
+        return data;
+    } catch (error) {
+        console.log(error)
+        throw new Error(error)
+    }
+}
