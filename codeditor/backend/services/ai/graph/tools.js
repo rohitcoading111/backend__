@@ -1,7 +1,7 @@
 import { tool } from "langchain";
 import * as z from "zod";
 
-import { getFile, getTree } from "../utils/fetchFileApis.js";
+import { createFolder, getFile, getTree } from "../utils/fetchFileApis.js";
 
 const compactTree = (items = []) => {
   return items.map((item) => ({
@@ -111,4 +111,43 @@ The response contains the complete file content.
       }),
     },
   );
+
+  const createFolderTool = tool(
+    async ({ name,parentId }) => {
+      console.log("create-folder tool");
+      const file = await createFolder({projectId,userId,name,parentId });
+      return JSON.stringify({
+        success: true,
+        operation:"folder_created",
+        folder: {
+          _id: folder._id,
+          name: folder.name,
+          type: folder.type,
+          parentId: folder.parentId,
+        },
+      });
+    },
+    {
+      name: "create_folder",
+description: `
+Create a new folder.
+
+RULES:
+
+1. Create parent folders first.
+2. Use exact parentId from get_tree.
+3. Never create duplicate folders.
+4. A folder directly inside another folder must use that folder's ID as parentId.
+5. After creation continue with the remaining files.
+6. Do not call get_tree again just to verify the folder.
+`,
+
+
+      schema: z.object({
+        name:z.string(),
+        parentId:z.string().nullable()
+      }),
+    },
+  );
 };
+ 
