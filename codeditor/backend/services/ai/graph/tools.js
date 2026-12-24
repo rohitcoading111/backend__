@@ -1,7 +1,7 @@
 import { tool } from "langchain";
 import * as z from "zod";
 
-import { createFile, createFolder, getFile, getTree, updateFile } from "../utils/fetchFileApis.js";
+import { createFile, createFolder, deleteFile, getFile, getTree, updateFile } from "../utils/fetchFileApis.js";
 
 const compactTree = (items = []) => {
   return items.map((item) => ({
@@ -216,7 +216,7 @@ For a React/Vite project, create ALL required files.
       });
     },
     {
-      name: "upddate_file",
+      name: "update_file",
 description: `
 Update an EXISTING FILE.
 
@@ -235,6 +235,41 @@ RULES:
       schema: z.object({
         name:z.string(),
         content:z.string(),
+        fileId:z.string()
+      }),
+    },
+  );
+
+  const deleteFileTool = tool(
+    async ({ fileId }) => {
+      console.log("update-file tool");
+      const file = await deleteFile({userId,id:fileId });
+      return JSON.stringify({
+        success: true,
+        operation:"file_deleted",
+        file: {
+          _id: file._id,
+        },
+      });
+    },
+    {
+      name: "delete_file",
+description: `
+Delete an EXISTING FILE from the project.
+
+STRICT RULES:
+
+1. fileId must belong to an actual file.
+2. NEVER pass a folder ID.
+3. Use the exact file ID from get_tree.
+4. Before deleting, make sure the target is actually a file.
+5. Do not delete a file unless the user's request requires it.
+6. Never use terminal commands to delete files.
+7. After successful deletion, continue with the remaining work.
+8. Do not call get_file after deletion.
+`,
+
+      schema: z.object({
         fileId:z.string()
       }),
     },
