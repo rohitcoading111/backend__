@@ -48,3 +48,17 @@ export const updateFile = async ({ name, content="" ,userId,id } ) => {
         throw new Error(error)
     }
 }
+
+export const deleteFile = async ({userId,id } ) => {
+    try {
+        const {data} = await axios.delete(`${FILE_URL}/${id}`,
+            {headers:{
+                "x-user-id":"String"(userId)
+            }}
+        )
+        return data;
+    } catch (error) {
+        console.log(error)
+        throw new Error(error)
+    }
+}
