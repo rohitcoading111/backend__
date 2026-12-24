@@ -274,5 +274,16 @@ STRICT RULES:
       }),
     },
   );
+
+  return [
+    geTreeTool,
+    getFileTool,
+    createFolderTool,
+    createFileTool,
+    updateFileTool,
+    deleteFileTool
+]
 };
  
+
+
