@@ -32,3 +32,19 @@ export const createFile = async ({ projectId, name, parentId, content = "", lang
         throw new Error(error)
     }
 }
+
+
+export const updateFile = async ({ name, content="" ,userId,id } ) => {
+    try {
+        const {data} = await axios.post(`${FILE_URL}/update/${id}`,
+            {name, content},
+            {headers:{
+                "x-user-id":"String"(userId)
+            }}
+        )
+        return data;
+    } catch (error) {
+        console.log(error)
+        throw new Error(error)
+    }
+}
