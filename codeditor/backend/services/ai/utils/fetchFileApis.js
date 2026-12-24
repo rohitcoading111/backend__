@@ -62,3 +62,17 @@ export const deleteFile = async ({userId,id } ) => {
         throw new Error(error)
     }
 }
+
+export const getTree = async ({userId,projectId } ) => {
+    try {
+        const {data} = await axios.delete(`${FILE_URL}/tree${projectId}`,
+            {headers:{
+                "x-user-id":"String"(userId)
+            }}
+        )
+        return data;
+    } catch (error) {
+        console.log(error)
+        throw new Error(error)
+    }
+}
