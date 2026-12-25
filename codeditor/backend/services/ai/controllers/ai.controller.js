@@ -1,20 +1,59 @@
-import graph from "../graph/graph.js"
-export const chat = async (req,res) => {
-    try {
-        const {projectId,message}= req.body()
-        const userId = req.headers["x-use-id"]
-        if(!projectId){
-            return res.status(400).json({
-                message:"project id not found"
-            })
-        }
-        if(!message){
-            return res.status(400).json({
-                message:"message not found"
-            })
-        }
-        const graphData = await graph({projectId,userId})
-    } catch (error) {
-        
+import { AIMessage, HumanMessage } from "langchain";
+import graph from "../graph/graph.js";
+import { success } from "zod";
+
+const buildHistory = (history) => {
+  if (!Array.isArray(history)) {
+    return [];
+  }
+  const recents = history.slice(-6);
+  recents
+    .filter(
+      (recent) =>
+        recent?.content &&
+        (recent.role == "user" || recent.role == "assistant"),
+    )
+    .map((msg) => {
+      if (msg.role == "user") {
+        return new HumanMessage(msg.content);
+      }
+      return new AIMessage(msg.content);
+    });
+};
+
+export const chat = async (req, res) => {
+  try {
+    const { projectId, message, history = [] } = req.body();
+    const userId = req.headers["x-use-id"];
+    let disconnected = false
+    if (!projectId) {
+      return res.status(400).json({
+        message: "project id not found",
+      });
     }
-}
+    if (!message) {
+      return res.status(400).json({
+        message: "message not found",
+      });
+    }
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+
+    res.flushHeaders?.()
+
+    res.once("close",()=>{
+        disconnected = true
+        console.log("ai client disconnected ")
+    })
+    sendEvent(res,"start",{
+        success:true,
+        message:"Ai Started"
+    })
+
+    const graphData = graph({ projectId, userId });
+    const messages = buildHistory(history);
+    messages.push(new HumanMessage(message.trim()));
+  } catch (error) {}
+};
