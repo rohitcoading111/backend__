@@ -36,10 +36,10 @@ const sendEvent = (res,type,data) => {
 
 
 export const chat = async (req, res) => {
+      let disconnected = false
   try {
     const { projectId, message, history = [] } = req.body();
     const userId = req.headers["x-use-id"];
-    let disconnected = false
     if (!projectId) {
       return res.status(400).json({
         message: "project id not found",
@@ -121,8 +121,46 @@ export const chat = async (req, res) => {
                 } catch (error) {
                     result  = null
                 }
+                if(result?.operation){
+                  sendEvent(res,result.operation,result)
+                  continue;
+                }
+                sendEvent(res,"tool_result,",typeof toolMessage =="string"?toolMessage.content:JSON.stringify(toolMessage.content))
+
             }
         }
+        if(!disconnected && !res.writableEnded){
+          sendEvent(res,"done",{
+            success:true,
+            message:finalMessage || "done"
+          })
+          res.end()
+        }
     }
-  } catch (error) {}
+
+  } catch (error) {
+    console.log("ai stream error",error)
+    if(disconnected){
+      return;
+    }
+    if(res.headersSent){
+      sendEvent(res,"error",{
+        success:false,
+        message:
+        error?.message || "Ai request failed"
+      })
+
+    }
+    if(!res.writableEnded){
+      return;
+    }
+return res.status(500).json({
+  success: false,
+  message:
+    error?.message ||
+    "AI request failed.",
+});
+
+  }
+
 };
