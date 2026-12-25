@@ -20,6 +20,20 @@ const buildHistory = (history) => {
       return new AIMessage(msg.content);
     });
 };
+const sendEvent = (res,type,data) => {
+  if(res.writableEnded || res.destroyed){
+    return false
+  }
+  try {
+    res.write(`event:&{type}\n`)
+    res.write(`data:${JSON.stringify(data || {})}\n\n`)
+    return true
+  } catch (error) {
+    console.log(error)
+    return false
+  }
+}
+
 
 export const chat = async (req, res) => {
   try {
