@@ -24,7 +24,7 @@ app.use("/api/auth", proxy(config.AUTH_SERVICE));
 app.get("/api/me",protect,getCurrentUser);
 app.use("/api/project",protect,proxyWithHeaders(config.PROJECT_SERVICE))
 app.use("/api/file",protect,proxyWithHeaders(config.FILE_SERVICE))
-
+app.use("/api/ai",protect,proxyWithHeaders(config.AI_SERVICE))
 app.listen(port, () => {
   console.log(`server is listen on port ${port}`);
 });
