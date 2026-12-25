@@ -69,5 +69,14 @@ export const chat = async (req, res) => {
     const graphData = graph({ projectId, userId });
     const messages = buildHistory(history);
     messages.push(new HumanMessage(message.trim()));
+
+    const stream = await graphData.stream({
+        messages
+    },{
+        stremMode:"updates",
+        recursionLimit:40
+    })
+
+    let finalMessage = []
   } catch (error) {}
 };
