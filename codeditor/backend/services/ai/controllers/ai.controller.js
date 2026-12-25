@@ -113,7 +113,15 @@ export const chat = async (req, res) => {
             }
         }
         if(chunk.tool){
-
+            const toolMessages = chunk.tools?.messages || []
+            for (const toolMessage of toolMessages) {
+                let result = null
+                try {
+                    result = typeof toolMessage =="string"?JSON.parse(toolMessage.content):toolMessage.content
+                } catch (error) {
+                    result  = null
+                }
+            }
         }
     }
   } catch (error) {}
