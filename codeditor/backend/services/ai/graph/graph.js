@@ -1,4 +1,4 @@
-import {AIMessage, HumanMessage} from "langchain"
+import {AIMessage, HumanMessage, SystemMessage} from "langchain"
 import {Graph, MessagesAnnotation, StateGraph} from "@langchain/langgraph"
 import {fileTools} from "./tools.js"
 import llm from "../utils/llm.js"
@@ -494,8 +494,18 @@ export const graph = ({
 
   const model = llm.bindTools(tools)
 
-  const agent = () => {
-
+  const agent = async (state) => {
+    const allMessages = state.messages || []
+    const recentMessages = getRecentMessages(allMessages)
+    const messages = [
+      new SystemMessage(system_prompt),
+      ...recentMessages
+    ]
+    const response = await model.invoke(messages)
+    console.log(response)
+    return { messages : [
+      response
+    ]}
   }
 
   const toolNodde = new ToolNode(tools)
@@ -513,4 +523,5 @@ export const graph = ({
   .addEdge("__start__",agent)
   .addEdge("tools",agent)
   .addConditionalEdges("agent",shouldContinue)
+  .compile()
 }
