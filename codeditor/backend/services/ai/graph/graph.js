@@ -1,4 +1,8 @@
-import {HumanMessage} from "langchain"
+import {AIMessage, HumanMessage} from "langchain"
+import {Graph, MessagesAnnotation, StateGraph} from "@langchain/langgraph"
+import {fileTools} from "./tools.js"
+import llm from "../utils/llm.js"
+import { ToolNode } from "@langchain/langgraph/prebuilt";
 const system_prompt=`
 You are an expert coding agent inside a Cursor-like IDE.
 
@@ -481,4 +485,32 @@ const getRecentMessages = (messages=[]) => {
     }
   }
   return recents
+}
+
+export const graph = ({
+    projectId,userId
+}) => {
+  const tools = fileTools({projectId,userId})
+
+  const model = llm.bindTools(tools)
+
+  const agent = () => {
+
+  }
+
+  const toolNodde = new ToolNode(tools)
+
+  const shouldContinue =(state) => { 
+      const lastMessage = state.messages?.[state.messages.length-1];
+      if(lastMessage instanceof AIMessage && lastMessage.tool_calls?.length){
+        return "tools"
+      }
+      else return "__end__"
+  }
+  return new StateGraph(MessagesAnnotation)
+  .addNode("agent",agent)
+  .addNode("tools",toolNodde)
+  .addEdge("__start__",agent)
+  .addEdge("tools",agent)
+  .addConditionalEdges("agent",shouldContinue)
 }
