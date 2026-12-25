@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 
 const AiChat = () => {
   const [messages, setMessages] = useState([]);
+  const [message,setMessage] = useState("");
   return (
     <div className="h-full flex w-80 shrink-0 flex-col border-l border-white/[0.06] bg-[#111113]/90 backdrop-blur-xl">
       <div className="flex h-10 shrink-0 items-center gap-2 border-b border-white/[0.06] px-3">
@@ -31,6 +32,8 @@ const AiChat = () => {
       <div className="border-t border-white/[0.06] p-3">
         <div className="flex items-end gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] p-2 transition-colors focus-within:border-sky-400/40">
           <textarea
+          onChange={(e)=>setMessage(e.target.value)}
+          value={message}
             placeholder="Ask AI to build something..."
             rows={2}
             className="flex-1 resize-none bg-transparent text-[13px] text-zinc-200 outline-none placeholder:text-zinc-600"
