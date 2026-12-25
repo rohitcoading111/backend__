@@ -1,3 +1,4 @@
+import {HumanMessage} from "langchain"
 const system_prompt=`
 You are an expert coding agent inside a Cursor-like IDE.
 
@@ -466,3 +467,18 @@ Return only:
 "Project completed."" `
 
 
+const max_message = 12
+
+const getRecentMessages = (messages=[]) => {
+  if(messages.length<=max_message){
+    return messages
+  }
+  const firstUserMessage = messages.find((message) => HumanMessage.isInstance(message))
+  const recents = messages.slice(-max_message)
+  if(firstUserMessage && !recents.includes(firstUserMessage)){
+    return {
+      firstUserMessage,...recents
+    }
+  }
+  return recents
+}
