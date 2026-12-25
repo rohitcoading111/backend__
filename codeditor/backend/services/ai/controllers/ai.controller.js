@@ -1,6 +1,6 @@
 import { AIMessage, HumanMessage } from "langchain";
 import graph from "../graph/graph.js";
-import { success } from "zod";
+import { string, success } from "zod";
 
 const buildHistory = (history) => {
   if (!Array.isArray(history)) {
@@ -76,7 +76,45 @@ export const chat = async (req, res) => {
         stremMode:"updates",
         recursionLimit:40
     })
+  
+    let finalMessage = ""
 
-    let finalMessage = []
+    for await (const chunk of stream) {
+        if(disconnected || res.writableEnded){
+            break
+        }
+
+        if(chunk?.agent){
+            const agentMessages = chunk.agent?.messages
+            const last = agentMessages[agentMessages.length-1]
+            if(!last) {
+                continue
+            }
+            if(Array.isArray(last.tool_calls) && last.tool_calls?.length){
+                for (const call of last.tool_calls) {
+                    sendEvent(res,"tool_start",{
+                        tool:call.name,
+                        args:call.args || {}
+                    })
+                }  
+             continue
+            } 
+            let content = ""
+            if(typeof last.content == "string"){
+                content = last.content
+            }else if(Array.isArray(last.content)){
+                content = last.content
+                        .filter((item)=>item.type === "text")
+                        .map((item)=> item.text).join("")
+            }
+            if(content){
+                finalMessage = content
+                sendEvent(res,"message",{content})
+            }
+        }
+        if(chunk.tool){
+
+        }
+    }
   } catch (error) {}
 };
