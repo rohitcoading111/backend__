@@ -8,113 +8,119 @@ const AiChat = ({ projectId, history = [] }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleChat = async () => {
-    const trimmedMessage = message.trim();
-    if (!trimmedMessage || isLoading) {
-      return;
+  const trimmedMessage = message.trim();
+  if (!trimmedMessage || isLoading) {
+    return;
+  }
+
+  setMessage("");
+  setIsLoading(true);
+
+  setMessages((currentMessages) => [
+    ...currentMessages,
+    { role: "user", content: trimmedMessage },
+    { role: "assistant", content: "" },
+  ]);
+
+  const updateAssistantMessage = (content) => {
+    setMessages((currentMessages) =>
+      currentMessages.map((currentMessage, index) =>
+        index === currentMessages.length - 1
+          ? { ...currentMessage, content }
+          : currentMessage
+      )
+    );
+  };
+
+  try {
+    const res = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/ai/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        projectId,
+        message: trimmedMessage,
+        history: [...history, ...messages],
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`AI request failed (${res.status})`);
     }
 
-    setMessage("");
-    setIsLoading(true);
-    setMessages((currentMessages) => [
-      ...currentMessages,
-      { role: "user", content: trimmedMessage },
-      { role: "assistant", content: "" },
-    ]);
+    if (!res.body) {
+      throw new Error("AI streaming is not supported by this browser.");
+    }
 
-    const updateAssistantMessage = (content) => {
-      setMessages((currentMessages) =>
-        currentMessages.map((currentMessage, index) =>
-          index === currentMessages.length - 1
-            ? { ...currentMessage, content }
-            : currentMessage,
-        ),
-      );
-    };
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
 
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_SERVER_URL}/api/ai/chat`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "text/event-stream",
-          },
-          credentials:"include",
-          body: JSON.stringify({
-            projectId,
-            message: trimmedMessage,
-            history: [...history, ...messages],
-          }),
-        },
-      );
-
-      if (!res.ok) {
-        throw new Error(`AI request failed (${res.status})`);
-      }
-
-      if (!res.body) {
-        throw new Error("AI streaming is not supported by this browser.");
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      const processEvent = (eventText) => {
-        let eventType = "message";
-        const dataLines = [];
-
-        for (const line of eventText.split(/\r?\n/)) {
-          if (line.startsWith("event:")) {
-            eventType = line.slice(6).trim();
-          } else if (line.startsWith("data:")) {
-            dataLines.push(line.slice(5).trim());
-          }
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) {
+          break;
         }
 
-        if (dataLines.length === 0) {
-          return;
-        }
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() || "";
 
-        const data = JSON.parse(dataLines.join("\n"));
-        if (eventType === "message" && typeof data.content === "string") {
-          updateAssistantMessage(data.content);
-        } else if (eventType === "error") {
-          throw new Error(data.message || "AI request failed.");
-        }
-      };
+        for (const eventText of events) {
+          let eventType = "message";
+          const dataLines = [];
 
-      try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) {
-            break;
+          for (const line of eventText.split(/\r?\n/)) {
+            if (line.startsWith("event:")) {
+              eventType = line.slice(6).trim();
+            } else if (line.startsWith("data:")) {
+              dataLines.push(line.slice(5).trim());
+            }
           }
 
-          buffer += decoder.decode(value, { stream: true });
-          const events = buffer.split(/\r?\n\r?\n/);
-          buffer = events.pop() || "";
-          for (const eventText of events) {
-            processEvent(eventText);
+          const dataText = dataLines.join("\n");
+          if (!dataText) {
+            continue;
           }
+
+          let data;
+          try {
+            data = JSON.parse(dataText);
+          } catch (error) {
+            data = {
+              content: dataText,
+            };
+          }
+
+
+          if (eventType === "message" && typeof data.content === "string") {
+            updateAssistantMessage(data.content);
+          } else if (eventType === "error") {
+            throw new Error(data.message || "AI request failed.");
+          }
+          console.log("evetType",eventType);
+          console.log("data",data);
+          
         }
 
-        buffer += decoder.decode();
-        if (buffer.trim()) {
-          processEvent(buffer);
-        }
-      } finally {
-        reader.releaseLock();
+        
       }
-    } catch (error) {
-      updateAssistantMessage(
-        error instanceof Error ? error.message : "AI request failed.",
-      );
     } finally {
-      setIsLoading(false);
+      reader.releaseLock();
     }
-  };
+  } catch (error) {
+    updateAssistantMessage(
+      error instanceof Error ? error.message : "AI request failed."
+    );
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   return (
     <div className="h-full flex w-80 shrink-0 flex-col border-l border-white/[0.06] bg-[#111113]/90 backdrop-blur-xl">
