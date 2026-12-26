@@ -1,7 +1,14 @@
 import { tool } from "langchain";
 import * as z from "zod";
 
-import { createFile, createFolder, deleteFile, getFile, getTree, updateFile } from "../utils/fetchFileApis.js";
+import {
+  createFile,
+  createFolder,
+  deleteFile,
+  getFile,
+  getTree,
+  updateFile,
+} from "../utils/fetchFileApis.js";
 
 const compactTree = (items = []) => {
   return items.map((item) => ({
@@ -11,7 +18,6 @@ const compactTree = (items = []) => {
     type: item.type,
     language: item.language,
     extension: item.extension,
-
     children: compactTree(item.children || []),
   }));
 };
@@ -53,20 +59,22 @@ extension
 children
 `,
       schema: z.object({}),
-    },
+    }
   );
 
   const getFileTool = tool(
     async ({ fileId }) => {
       console.log("get-file tool");
-      const file = await getFile({ userId, id: fileId });
+      const res = await getFile({ userId, id: fileId });
+      const file = res?.file || res?.data || res;
+
       if (file && file.type == "folder") {
         console.log("get file blocked ");
         return JSON.stringify({
           success: false,
           error: "The provided ID belongs to a folder , not a file.",
           instruction:
-            "Do not call get_file for folders. Use the folder ID asa parent",
+            "Do not call get_file for folders. Use the folder ID as a parent",
         });
       }
       if (!file) {
@@ -105,31 +113,32 @@ STRICT RULES:
 
 The response contains the complete file content.
 `,
-
       schema: z.object({
-        fileId:z.string()
+        fileId: z.string(),
       }),
-    },
+    }
   );
 
   const createFolderTool = tool(
-    async ({ name,parentId }) => {
+    async ({ name, parentId }) => {
       console.log("create-folder tool");
-      const file = await createFolder({projectId,userId,name,parentId });
+      const res = await createFolder({ projectId, userId, name, parentId });
+      const folder = res?.folder || res?.file || res?.data || res || {};
+
       return JSON.stringify({
         success: true,
-        operation:"folder_created",
+        operation: "folder_created",
         folder: {
           _id: folder._id,
-          name: folder.name,
-          type: folder.type,
-          parentId: folder.parentId,
+          name: folder.name || name,
+          type: folder.type || "folder",
+          parentId: folder.parentId ?? parentId,
         },
       });
     },
     {
       name: "create_folder",
-description: `
+      description: `
 Create a new folder.
 
 RULES:
@@ -141,35 +150,42 @@ RULES:
 5. After creation continue with the remaining files.
 6. Do not call get_tree again just to verify the folder.
 `,
-
-
       schema: z.object({
-        name:z.string(),
-        parentId:z.string().nullable()
+        name: z.string(),
+        parentId: z.string().nullable(),
       }),
-    },
+    }
   );
 
   const createFileTool = tool(
-    async ({ name,parentId,content,language }) => {
-      console.log("create-folder tool");
-      const file = await createFile({projectId,userId,name,parentId,content,language:language || "plaintext" });
+    async ({ name, parentId, content, language }) => {
+      console.log("create-file tool");
+      const res = await createFile({
+        projectId,
+        userId,
+        name,
+        parentId,
+        content,
+        language: language || "plaintext",
+      });
+      const file = res?.file || res?.data || res || {};
+
       return JSON.stringify({
         success: true,
-        operation:"file_created",
+        operation: "file_created",
         file: {
           _id: file._id,
-          name: file.name,
-          type: file.type,
-          parentId: file.parentId,
-          language:file.language,
-          content:file.content
+          name: file.name || name,
+          type: file.type || "file",
+          parentId: file.parentId ?? parentId,
+          language: file.language || language,
+          content: file.content ?? content,
         },
       });
     },
     {
       name: "create_file",
-description: `
+      description: `
 Create a NEW FILE.
 
 RULES:
@@ -186,38 +202,37 @@ RULES:
 
 For a React/Vite project, create ALL required files.
 `,
-
-
-
       schema: z.object({
-        name:z.string(),
-        parentId:z.string(),
-        language:z.string().optional(),
-        content:z.string()
+        name: z.string(),
+        parentId: z.string(),
+        language: z.string().optional(),
+        content: z.string(),
       }),
-    },
+    }
   );
 
   const updateFileTool = tool(
-    async ({ name,content,fileId }) => {
+    async ({ name, content, fileId }) => {
       console.log("update-file tool");
-      const file = await updateFile({userId,name,content,id:fileId });
+      const res = await updateFile({ userId, name, content, id: fileId });
+      const file = res?.file || res?.data || res || {};
+
       return JSON.stringify({
         success: true,
-        operation:"upddate_file",
+        operation: "file_updated",
         file: {
-          _id: file._id,
-          name: file.name,
-          type: file.type,
+          _id: file._id || fileId,
+          name: file.name || name,
+          type: file.type || "file",
           parentId: file.parentId,
-          language:file.language,
-          content:file.content
+          language: file.language,
+          content: file.content ?? content,
         },
       });
     },
     {
       name: "update_file",
-description: `
+      description: `
 Update an EXISTING FILE.
 
 RULES:
@@ -230,32 +245,32 @@ RULES:
 6. After successful update continue with remaining work.
 7. Do not call get_file again unless another modification is needed.
 `,
-
-
       schema: z.object({
-        name:z.string(),
-        content:z.string(),
-        fileId:z.string()
+        name: z.string(),
+        content: z.string(),
+        fileId: z.string(),
       }),
-    },
+    }
   );
 
   const deleteFileTool = tool(
     async ({ fileId }) => {
-      console.log("update-file tool");
-      const file = await deleteFile({userId,id:fileId });
+      console.log("delete-file tool");
+      const res = await deleteFile({ userId, id: fileId });
+      const file = res?.file || res?.deletedFile || res?.data || res || {};
+
       return JSON.stringify({
         success: true,
-        operation:"file_deleted",
+        operation: "file_deleted",
         file: {
-          _id: file._id,
-          name:file.name
+          _id: file._id || fileId,
+          name: file.name || fileId,
         },
       });
     },
     {
       name: "delete_file",
-description: `
+      description: `
 Delete an EXISTING FILE from the project.
 
 STRICT RULES:
@@ -269,11 +284,10 @@ STRICT RULES:
 7. After successful deletion, continue with the remaining work.
 8. Do not call get_file after deletion.
 `,
-
       schema: z.object({
-        fileId:z.string()
+        fileId: z.string(),
       }),
-    },
+    }
   );
 
   return [
@@ -282,9 +296,6 @@ STRICT RULES:
     createFolderTool,
     createFileTool,
     updateFileTool,
-    deleteFileTool
-]
+    deleteFileTool,
+  ];
 };
- 
-
-
