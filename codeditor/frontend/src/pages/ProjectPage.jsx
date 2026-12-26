@@ -225,7 +225,7 @@ const ProjectPage = () => {
           <AnimatePresence initial={false}>
             {showAiChat && (
               <motion.div>
-                <AiChat projectId={id} />
+                <AiChat reloadTree={loadTree}  projectId={id} />
               </motion.div>
             )}
           </AnimatePresence>
