@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Star, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { useDispatch } from "react-redux";
 import {useNavigate} from "react-router-dom"
 import { deleteProject, toggleStarProject } from "../features/project.js";
-import { setCurrentProject, setDeleteProject, starProject } from "../redux/projectSlice.js";
+import { setDeleteProject, starProject } from "../redux/projectSlice.js";
 const ProjectCard = ({ project }) => {
   const [loadingStar, setLoadingStar] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);

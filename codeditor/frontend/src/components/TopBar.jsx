@@ -1,6 +1,5 @@
 import { useSelector } from "react-redux";
 import { motion } from "motion/react";
-import { useState } from "react";
 import {Code2, Eye} from "lucide-react"
 
 const TopBar = ({showPreview,setShowPreview}) => {

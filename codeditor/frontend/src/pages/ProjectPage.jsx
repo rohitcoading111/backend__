@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import TopBar from "../components/TopBar";
 import Preview from "../components/Preview.jsx";
 import Editor from "../components/Editor.jsx";

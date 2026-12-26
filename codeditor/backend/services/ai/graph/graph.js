@@ -480,12 +480,13 @@ const getRecentMessages = (messages=[]) => {
   const firstUserMessage = messages.find((message) => HumanMessage.isInstance(message))
   const recents = messages.slice(-max_message)
   if(firstUserMessage && !recents.includes(firstUserMessage)){
-    return {
-      firstUserMessage,...recents
-    }
+     return [firstUserMessage, ...recents];
   }
   return recents
 }
+
+
+
 
 export const graph = ({
     projectId,userId
@@ -495,18 +496,19 @@ export const graph = ({
   const model = llm.bindTools(tools)
 
   const agent = async (state) => {
-    const allMessages = state.messages || []
-    const recentMessages = getRecentMessages(allMessages)
-    const messages = [
-      new SystemMessage(system_prompt),
-      ...recentMessages
-    ]
-    const response = await model.invoke(messages)
-    console.log(response)
-    return { messages : [
-      response
-    ]}
-  }
+  const allMessages = state.messages || [];
+  const recentMessages = getRecentMessages(allMessages);
+  const messages = [
+    new SystemMessage(system_prompt),
+    ...recentMessages
+  ];
+  
+  console.log("LLM ko bheje gaye messages:", JSON.stringify(messages, null, 2)); // 👈 Yeh add karein
+  
+  const response = await model.invoke(messages);
+  return { messages: [response] };
+};
+
 
   const toolNodde = new ToolNode(tools)
 
@@ -520,8 +522,8 @@ export const graph = ({
   return new StateGraph(MessagesAnnotation)
   .addNode("agent",agent)
   .addNode("tools",toolNodde)
-  .addEdge("__start__",agent)
-  .addEdge("tools",agent)
+  .addEdge("__start__", "agent") // ✅ Sahi: string naam "agent" use karein
+  .addEdge("tools", "agent")     // ✅ Sahi: string naam "agent" use karein
   .addConditionalEdges("agent",shouldContinue)
   .compile()
 }

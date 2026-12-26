@@ -1,5 +1,5 @@
 import { AIMessage, HumanMessage } from "langchain";
-import graph from "../graph/graph.js";
+import { graph } from "../graph/graph.js";
 
 const buildHistory = (history) => {
   if (!Array.isArray(history)) {

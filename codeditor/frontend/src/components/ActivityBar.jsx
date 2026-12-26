@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {  Bot, Files, SquareTerminal } from "lucide-react";
 function ActivityIcons({ icon: Icon, label, active, onClick }) {
