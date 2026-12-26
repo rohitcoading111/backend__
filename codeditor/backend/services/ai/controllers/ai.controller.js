@@ -41,7 +41,7 @@ export const chat = async (req, res) => {
   try {
     // BUG FIX 3: req.body() ko req.body kiya (kyunki yeh object hai, function nahi)
     const { projectId, message, history = [] } = req.body;
-    const userId = req.headers["x-use-id"]; // Note: Agar header 'x-user-id' hai toh check kar lena
+    const userId = req.headers["x-user-id"]; // ✅ Sahi header name
 
     if (!projectId) {
       return res.status(400).json({
