@@ -5,6 +5,7 @@ import {Server} from "socket.io";
 import os from "os"
 import http from "http"
 import path from "path";
+import fs from "fs/promises"
 const app = express();
 app.use(express.json());
 const port = config.PORT || 8005;
@@ -86,6 +87,26 @@ const getTree = async (projectId,userId) => {
   }
 
   return Array.isArray(data.tree)?data.tree:[]
+}
+
+const writeNodes = async (nodes,directory) =>{
+  if(!Array.isArray(nodes)) return;
+
+  for (const node of nodes) {
+    const name = safeName(node)
+    const target = path.join(directory,name)
+    if(node,type === "folder"){
+      await fs.mkdir(target,{
+        recursive:true
+      })
+     await writeNodes(node.children || [],target)
+     continue;
+    }
+    if(node.type === "file"){
+      await fs.mkdir(path.dirname(target),{recursive:true})
+      await fs.writeFile(target,node.content || " ","utf8")
+    }
+  }
 }
 
 
