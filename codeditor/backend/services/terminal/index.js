@@ -218,6 +218,17 @@ io.on("connection",(socket)=>{
     rows = normaliseRows(rows)
     session.ptyProcess.resize(cols,rows)
   })
+
+  socket.on("disconnect",()=>{
+    console.log("terminal disconnected")
+    const session = sessions.get(socket.id);
+    if(session){
+    try {
+      session.ptyProcess.Kill()
+    } catch {}
+    session.delete(socket.id)
+    }
+  })
 })
 
 
