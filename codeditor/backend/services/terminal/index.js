@@ -188,8 +188,12 @@ io.on("connection",(socket)=>{
         ptyProcess,
        })
 
+
+       socket.emit("terminal:ready",{cols,rows})
+
     } catch (error) {
-      
+      console.log("terminal init error",error)
+      send(socket,`\r\n\x1b[31m${error.message}\x1b[0m\r\n`)
     }
   })
 })
