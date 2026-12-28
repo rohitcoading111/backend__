@@ -6,6 +6,8 @@ import os from "os"
 import http from "http"
 import path from "path";
 import fs from "fs/promises"
+import pty from "node-pty";
+import { cwd } from "process";
 const app = express();
 app.use(express.json());
 const port = config.PORT || 8005;
@@ -29,7 +31,7 @@ const io = new Server(server,{
 })
 
 
-const session = new Map()
+const sessions = new Map()
 
 const send = (socket,data) => {
   if(!socket.connected) {
@@ -140,7 +142,51 @@ io.on("connection",(socket)=>{
        if(!projectId || userId ){
         throw new Error("project id and user id are required ")
        }
-       
+
+       const existingSession  = sessions.get(socket.id);
+       if(existingSession){
+          try {
+            existingSession.ptyProcess.Kill()
+          } catch (error) {}
+          sessions.delete(socket.id)
+       }
+       cols = normaliseCols(cols)
+       rows = normaliseRows(rows)
+
+       const{root} = await syncProject(projectId,userId) 
+       const ptyProcess = pty.spawn(
+        SHELL,
+        [],
+        {
+          name:"xterm-256color",
+          cols,
+          rows,
+          cwd:root,
+          env:{
+            ...process.env,
+            FORCE_COLOR: "1",
+          }
+        }
+       )
+
+       ptyProcess.onData((data)=>{
+        send(socket,data)
+       })
+
+       ptyProcess.onExit(({exitCode})=>{
+        send(socket,`\r\n\x1b[90m[shell exited: ${exitCode}]\x1b[0m\r\n`)
+        const session = sessions.get(socket.id)
+        if(session?.ptyProcess === ptyProcess){
+          session.delete(socket.id)
+        }
+       })
+
+       sessions.set(socket.id,{
+        projectId,
+        userId,
+        cwd:root,
+        ptyProcess,
+       })
 
     } catch (error) {
       
