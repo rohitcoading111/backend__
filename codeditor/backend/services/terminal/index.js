@@ -109,6 +109,26 @@ const writeNodes = async (nodes,directory) =>{
   }
 }
 
+const syncProject = async(projectId,userId) => {
+   const tree  = await getTree(projectId, userId );
+   const root = workspace(projectId)
+   await fs.mkdir(root,{
+    recursive:true
+   })
+   if (tree.length == 1 && tree[0]?.type === "folder" ){
+    await writeNodes(tree[0].children || [],root)
+   }
+   else {
+    await writeNodes(tree,root)
+   }
+
+   return {
+    tree,
+    root
+   }
+
+}
+
 
 connectDb()
 server.listen(port, () => {
