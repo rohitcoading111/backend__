@@ -196,6 +196,19 @@ io.on("connection",(socket)=>{
       send(socket,`\r\n\x1b[31m${error.message}\x1b[0m\r\n`)
     }
   })
+
+  socket.on("terminal:write", (data) => {
+    const session = sessions.get(socket.id);
+    if(!session){
+      return
+    }
+    session.ptyProcess.write(String(data))
+  })
+
+
+  socket.on ("terminal:resize",({cols,rows}) => {
+
+  })
 })
 
 
