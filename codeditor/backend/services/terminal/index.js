@@ -207,7 +207,16 @@ io.on("connection",(socket)=>{
 
 
   socket.on ("terminal:resize",({cols,rows}) => {
-
+    const session = sessions.get(socket.id);
+    if(!session){
+      return
+    }
+    cols = Number(cols)
+    rows = Number(rows)
+    if(!Number.isFinite(cols) || Number.isFinite(rows)) return;
+    cols = normaliseCols(cols)
+    rows = normaliseRows(rows)
+    session.ptyProcess.resize(cols,rows)
   })
 })
 
