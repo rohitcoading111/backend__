@@ -129,6 +129,25 @@ const syncProject = async(projectId,userId) => {
 
 }
 
+io.on("connection",(socket)=>{
+  console.log("Terminal connected ",socket?.id)
+
+  socket.on("terminal:init", async({projectId,userId,cols=80,rows=30}) => {
+    try {
+       projectId = String(projectId)
+       userId = String(userId)
+
+       if(!projectId || userId ){
+        throw new Error("project id and user id are required ")
+       }
+       
+
+    } catch (error) {
+      
+    }
+  })
+})
+
 
 connectDb()
 server.listen(port, () => {
