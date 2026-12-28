@@ -43,6 +43,27 @@ const safeName = (name) => {
   }
 }
 
+const workspace = (projectId) => {
+  return path.join(WORKSPACE_ROOT,String(projectId))
+}
+
+const normaliseCols = (cols) => {
+  const value = Number(cols);
+  if(!Number.isFinite(value)){
+    return 80
+  }
+  return Math.max(20,Math.min(Math.floor(value),500))
+}
+
+const normaliseRows = (rows) => {
+  const value = Number(rows);
+  if(!Number.isFinite(value)){
+    return 30
+  }
+  return Math.max(5,Math.min(Math.floor(value),200))
+}
+
+
 connectDb()
 server.listen(port, () => {
   console.log(`terminal is listen on port ${port}`);
