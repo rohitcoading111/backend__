@@ -64,6 +64,31 @@ const normaliseRows = (rows) => {
 }
 
 
+const getTree = async (projectId,userId) => {
+  const url  = `${fileServiceUrl}/tree/${projectId}`;
+  const res = await fetch(url,{
+    headers:{
+      "x-user-id":String(userId),
+    }
+  })
+  const text = await res.text()
+  let data = {}
+  try {
+    data = text?JSON.parse(text):{}
+  } catch (error) {
+    data = {message:text}
+  }
+
+  if(!res.ok){
+    throw new Error(
+      data?.message || `file service returned ${res.status}`
+    );
+  }
+
+  return Array.isArray(data.tree)?data.tree:[]
+}
+
+
 connectDb()
 server.listen(port, () => {
   console.log(`terminal is listen on port ${port}`);
