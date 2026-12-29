@@ -53,6 +53,12 @@ const Terminal = ({ projectId, userId }) => {
 
     socket.on("connect", ()=> {
         console.log("socket connected ");
+        fitTerminal();
+        socket.emit("terminal:init",{projectId,userId,rows:terminal.rows,cols:terminal.cols})
+    })
+
+    socket.on("terminal:data",(data) => {
+        terminal.write(String(data));
     })
 
     },[])

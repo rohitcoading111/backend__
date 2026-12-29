@@ -3,9 +3,10 @@ import {  TerminalSquare, X } from "lucide-react";
 import Terminal from "./Terminal";
 import {useSelector} from "react-redux"
 const BottomPannel = ({ projectId, onClose }) => {
-  const {currentProject}= useSelector(state=>state.project)
-  projectId = currentProject?._id
-  const userId = currentProject?.owner
+  const { currentProject } = useSelector((state) => state.project);
+  projectId = currentProject?._id;
+  const userId = currentProject?.owner?._id || currentProject?.owner;
+
   return (
     <motion.div
       initial={{ height: 0, opacity: 0 }}
