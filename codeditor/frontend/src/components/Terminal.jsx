@@ -1,11 +1,13 @@
 import { Terminal as XTerminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { useEffect, useRef } from "react";
+import { Eraser } from "lucide-react"
 import { io } from "socket.io-client";
 import "@xterm/xterm/css/xterm.css";
 import { useState } from "react";
 const Terminal = ({ projectId, userId }) => {
   const containerRef = useRef(null);
+  const terminalRef = useRef(null);
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
@@ -28,7 +30,7 @@ const Terminal = ({ projectId, userId }) => {
     const fitAddOn = new FitAddon();
     terminal.loadAddon(fitAddOn);
     terminal.open(containerRef.current);
-
+    terminalRef.current = terminal;
     const fitTerminal = () => {
       try {
         fitAddOn.fit();
@@ -121,8 +123,35 @@ const Terminal = ({ projectId, userId }) => {
     };
   }, [projectId, userId]);
 
+  const clearTerminal = () => {
+    const terminal = terminalRef.current;
+    if (!terminal) return;
+    terminal.clear();
+    terminal.write("\x1b[2J\x1b[H");
+    terminal.focus();
+  };
+
   return (
-    <div>
+    <div className="flex h-full flex-col bg-[#0d0d0f] ">
+      <div className="flex h-7 shrink-0 items-center justify-between border-b border-white/[0.05] px-3">
+        <div className="flex items-center gap-2">
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              connected ? "bg-emerald-400" : "bg-zinc-600"
+            }`}
+          />
+          <span className="text-[11px] text-zinc-500">
+            {connected ? "powershell – connected" : "powershell – disconnected"}
+          </span>
+        </div>
+        <button
+          onClick={clearTerminal}
+          title="Clear terminal"
+          className="rounded p-1 text-zinc-500 transition-colors hover:bg-white/10 hover:text-white"
+        >
+         <Eraser size={12} />
+        </button>
+      </div>
       <div ref={containerRef} />
     </div>
   );
