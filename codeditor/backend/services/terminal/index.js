@@ -89,12 +89,8 @@ const getTree = async (projectId, userId) => {
     throw new Error(data?.message || `file service returned ${res.status}`);
   }
 
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data.tree)) return data.tree;
-  if (Array.isArray(data.files)) return data.files;
-  if (Array.isArray(data.data)) return data.data;
-
-  return [];
+ 
+  return Array.isArray(data) ? data : []
 };
 
 // Agar tree node me content missing ho toh single file endpoint se fetch karna
