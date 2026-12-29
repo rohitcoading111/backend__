@@ -54,7 +54,7 @@ const Terminal = ({ projectId, userId }) => {
     socket.on("connect", ()=> {
         console.log("socket connected ");
         fitTerminal();
-        socket.emit("terminal:init",{projectId,userId,rows:terminal.rows,cols:terminal.cols})
+        socket.emit("terminal:init",{projectId,userId,cols:terminal.cols,rows:terminal.rows})
     })
 
     socket.on("terminal:data",(data) => {
@@ -63,14 +63,22 @@ const Terminal = ({ projectId, userId }) => {
 
     socket.on("terminal:ready",()=>{
         fitTerminal()
-        socket.emit("terminal:resize",{rows:terminal.rows,cols:terminal.cols})
+        socket.emit("terminal:resize",{cols:terminal.cols,rows:terminal.rows})
         terminal.focus()
     })
 
-    const inp = terminal.onData((data)=>{
+    const input = terminal.onData((data)=>{
         if(!socket.connected) return;
         socket.emit("terminal:write",data)
     })
+
+    const resizeTerminal = () => {
+        fitTerminal()
+        if(!socket.connected) return;
+        socket.emit("terminal:resize",{cols:terminal.cols,rows:terminal.rows})
+    }
+
+    window.addEventListener("resize",resizeTerminal)
 
     },[])
    
