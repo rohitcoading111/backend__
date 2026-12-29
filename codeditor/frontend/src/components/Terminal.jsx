@@ -61,6 +61,17 @@ const Terminal = ({ projectId, userId }) => {
         terminal.write(String(data));
     })
 
+    socket.on("terminal:ready",()=>{
+        fitTerminal()
+        socket.emit("terminal:resize",{rows:terminal.rows,cols:terminal.cols})
+        terminal.focus()
+    })
+
+    const inp = terminal.onData((data)=>{
+        if(!socket.connected) return;
+        socket.emit("terminal:write",data)
+    })
+
     },[])
    
     return (
