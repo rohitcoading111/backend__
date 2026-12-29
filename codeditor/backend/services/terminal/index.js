@@ -7,8 +7,6 @@ import http from "http";
 import path from "path";
 import fs from "fs/promises";
 import pty from "node-pty";
-// Note: 'cwd' yahan unused tha; agar zaroorat na ho toh remove kar sakte ho (logic same rakhne ke liye chhod diya hai)
-import { cwd } from "process";
 
 const app = express();
 app.use(express.json());
@@ -18,13 +16,12 @@ const server = http.createServer(app);
 
 const fileServiceUrl = config.FILE_SERVICE_URL;
 
-// Har project ke temporary files yahan sync honge (e.g., /tmp/vertex-ai/1234)
+// Har project ke temporary files yahan sync honge (e.g., Temp/vertex-ai/1234)
 const WORKSPACE_ROOT = path.join(os.tmpdir(), "vertex-ai");
 
 // OS ke hisaab se terminal shell choose karna
 const SHELL = process.platform === "win32" ? "powershell.exe" : "bash";
 
-// Socket.IO server ko HTTP server ke saath attach kiya aur CORS allow kiya
 const io = new Server(server, {
   cors: {
     origin: true,
@@ -32,10 +29,8 @@ const io = new Server(server, {
   },
 });
 
-// Active terminal sessions store karne ke liye (key: socket.id, value: session object)
 const sessions = new Map();
 
-// Socket connected ho tabhi client ko terminal output bhejna
 const send = (socket, data) => {
   if (!socket.connected) {
     return;
@@ -43,7 +38,7 @@ const send = (socket, data) => {
   socket.emit("terminal:data", String(data || " "));
 };
 
-// Path traversal rokne ke liye file/folder naam validate karna aur return karna
+// Path traversal rokne ke liye file/folder naam validate karna
 const safeName = (name) => {
   if (
     !name ||
@@ -52,31 +47,24 @@ const safeName = (name) => {
     name.includes("/") ||
     name.includes("\\")
   ) {
-    throw new Error("invalid file folder name");
+    throw new Error(`Invalid file/folder name: ${name}`);
   }
-  return name; // FIX: pehle return missing tha, isliye undefined milta tha
+  return name;
 };
 
-// Project ke liye workspace folder path banana
 const workspace = (projectId) => {
   return path.join(WORKSPACE_ROOT, String(projectId));
 };
 
-// Terminal columns ko safe range (20-500) me clamp karna
 const normaliseCols = (cols) => {
   const value = Number(cols);
-  if (!Number.isFinite(value)) {
-    return 80;
-  }
+  if (!Number.isFinite(value)) return 80;
   return Math.max(20, Math.min(Math.floor(value), 500));
 };
 
-// Terminal rows ko safe range (5-200) me clamp karna
 const normaliseRows = (rows) => {
   const value = Number(rows);
-  if (!Number.isFinite(value)) {
-    return 30;
-  }
+  if (!Number.isFinite(value)) return 30;
   return Math.max(5, Math.min(Math.floor(value), 200));
 };
 
@@ -93,7 +81,7 @@ const getTree = async (projectId, userId) => {
   let data = {};
   try {
     data = text ? JSON.parse(text) : {};
-  } catch (error) {
+  } catch {
     data = { message: text };
   }
 
@@ -101,46 +89,90 @@ const getTree = async (projectId, userId) => {
     throw new Error(data?.message || `file service returned ${res.status}`);
   }
 
-  return Array.isArray(data.tree) ? data.tree : [];
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data.tree)) return data.tree;
+  if (Array.isArray(data.files)) return data.files;
+  if (Array.isArray(data.data)) return data.data;
+
+  return [];
+};
+
+// Agar tree node me content missing ho toh single file endpoint se fetch karna
+const fetchFileContent = async (fileId, userId) => {
+  if (!fileId) return "";
+  try {
+    const res = await fetch(`${fileServiceUrl}/${fileId}`, {
+      headers: {
+        "x-user-id": String(userId),
+      },
+    });
+    if (!res.ok) return "";
+    const data = await res.json();
+    return data?.content ?? data?.file?.content ?? data?.data?.content ?? "";
+  } catch {
+    return "";
+  }
 };
 
 // Recursively folders aur files disk par write karna
-const writeNodes = async (nodes, directory) => {
+const writeNodes = async (nodes, directory, userId) => {
   if (!Array.isArray(nodes)) return;
 
   for (const node of nodes) {
-    const name = safeName(node?.name); // FIX: pehle pura 'node' object pass ho raha tha, 'node.name' hona chahiye
+    if (!node?.name) continue;
+    const name = safeName(node.name);
     const target = path.join(directory, name);
 
-    if (node.type === "folder") { // FIX: 'node,type' comma typo tha, 'node.type' kiya
-      await fs.mkdir(target, {
-        recursive: true,
-      });
-      await writeNodes(node.children || [], target);
+    const nodeType = String(node.type || "").toLowerCase();
+    // Sirf explicit folder ko hi folder maano (empty children array wali file ko nahi)
+    const isFolder =
+      nodeType === "folder" ||
+      nodeType === "directory" ||
+      node.isFolder === true;
+
+    if (isFolder) {
+      await fs.mkdir(target, { recursive: true });
+      await writeNodes(node.children || [], target, userId);
       continue;
     }
 
-    if (node.type === "file") {
-      await fs.mkdir(path.dirname(target), { recursive: true });
-      await fs.writeFile(target, node.content || " ", "utf8");
+    // Agar pehle galti se file ke naam ka folder ban gaya tha toh use remove karein
+    try {
+      const stat = await fs.lstat(target);
+      if (stat.isDirectory()) {
+        await fs.rm(target, { recursive: true, force: true });
+      }
+    } catch {}
+
+    // File write karna
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    let content = node.content;
+    if (content === undefined || content === null) {
+      content = await fetchFileContent(node._id || node.id, userId);
     }
+    await fs.writeFile(target, String(content ?? ""), "utf8");
+    console.log(`[SYNC] Wrote file: ${target}`);
   }
 };
 
 // File service tree ko local workspace folder me sync karna
 const syncProject = async (projectId, userId) => {
   const tree = await getTree(projectId, userId);
+  console.log(`[SYNC] Project ${projectId} tree items count:`, tree.length);
+
   const root = workspace(projectId);
+  await fs.mkdir(root, { recursive: true });
 
-  await fs.mkdir(root, {
-    recursive: true,
-  });
-
-  // Agar root me sirf ek folder hai toh uske children seedha root me likho
-  if (tree.length == 1 && tree[0]?.type === "folder") {
-    await writeNodes(tree[0].children || [], root);
+  const firstType = String(tree[0]?.type || "").toLowerCase();
+  if (
+    tree.length === 1 &&
+    (firstType === "folder" ||
+      firstType === "directory" ||
+      tree[0]?.isFolder === true)
+  ) {
+    await writeNodes(tree[0].children || [], root, userId);
   } else {
-    await writeNodes(tree, root);
+    await writeNodes(tree, root, userId);
   }
 
   return {
@@ -151,26 +183,23 @@ const syncProject = async (projectId, userId) => {
 
 // Socket.IO connection lifecycle
 io.on("connection", (socket) => {
-  console.log("Terminal connected ", socket?.id);
+  console.log("Terminal connected:", socket?.id);
 
-  // Naya PTY session initialize karna
   socket.on("terminal:init", async ({ projectId, userId, cols = 80, rows = 30 }) => {
     try {
-      console.log("terminal initialized")
-      projectId = String(projectId);
-      userId = String(userId);
+      console.log("Terminal initializing for project:", projectId);
+      projectId = String(projectId || "");
+      userId = String(userId || "");
 
-      // FIX: pehle '!projectId || userId' tha, jisse userId hone par bhi error throw hota tha
       if (!projectId || !userId) {
-        throw new Error("project id and user id are required ");
+        throw new Error("projectId and userId are required");
       }
 
-      // Agar is socket ka pehle se koi session chal raha hai toh use kill karke hatao
       const existingSession = sessions.get(socket.id);
       if (existingSession) {
         try {
-          existingSession.ptyProcess.kill(); // FIX: 'Kill()' case-sensitive typo tha, 'kill()' kiya
-        } catch (error) {}
+          existingSession.ptyProcess.kill();
+        } catch {}
         sessions.delete(socket.id);
       }
 
@@ -179,6 +208,7 @@ io.on("connection", (socket) => {
 
       // Project files sync karke PTY spawn karna
       const { root } = await syncProject(projectId, userId);
+
       const ptyProcess = pty.spawn(SHELL, [], {
         name: "xterm-256color",
         cols,
@@ -190,21 +220,18 @@ io.on("connection", (socket) => {
         },
       });
 
-      // PTY ka output client ko forward karna
       ptyProcess.onData((data) => {
         send(socket, data);
       });
 
-      // Shell exit hone par message bhejna aur Map se session remove karna
       ptyProcess.onExit(({ exitCode }) => {
         send(socket, `\r\n\x1b[90m[shell exited: ${exitCode}]\x1b[0m\r\n`);
         const session = sessions.get(socket.id);
         if (session?.ptyProcess === ptyProcess) {
-          sessions.delete(socket.id); // FIX: 'session.delete' galat tha, Map par 'sessions.delete' hota hai
+          sessions.delete(socket.id);
         }
       });
 
-      // Session Map me save karna
       sessions.set(socket.id, {
         projectId,
         userId,
@@ -214,29 +241,23 @@ io.on("connection", (socket) => {
 
       socket.emit("terminal:ready", { cols, rows });
     } catch (error) {
-      console.log("terminal init error", error);
+      console.error("Terminal init error:", error);
       send(socket, `\r\n\x1b[31m${error.message}\x1b[0m\r\n`);
     }
   });
 
-  // Client se aaya input PTY me likhna
   socket.on("terminal:write", (data) => {
     const session = sessions.get(socket.id);
-    if (!session) {
-      return;
-    }
+    if (!session) return;
     session.ptyProcess.write(String(data));
   });
 
-  // Terminal window resize hone par PTY ka size update karna
   socket.on("terminal:resize", ({ cols, rows }) => {
     const session = sessions.get(socket.id);
-    if (!session) {
-      return;
-    }
+    if (!session) return;
+
     cols = Number(cols);
     rows = Number(rows);
-    // FIX: pehle '!Number.isFinite(cols) || Number.isFinite(rows)' tha; dono invalid hone par return hona chahiye
     if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
 
     cols = normaliseCols(cols);
@@ -244,17 +265,44 @@ io.on("connection", (socket) => {
     session.ptyProcess.resize(cols, rows);
   });
 
-  // Socket disconnect hone par PTY kill aur session cleanup
+  // Frontend/AI se manual workspace sync trigger karne ke liye
+  socket.on("terminal:sync", async ({ projectId, userId }) => {
+    try {
+      if (!projectId || !userId) return;
+      await syncProject(String(projectId), String(userId));
+    } catch (error) {
+      console.error("Socket sync error:", error);
+    }
+  });
+
   socket.on("disconnect", () => {
-    console.log("terminal disconnected");
+    console.log("Terminal disconnected:", socket?.id);
     const session = sessions.get(socket.id);
     if (session) {
       try {
-        session.ptyProcess.kill(); // FIX: 'Kill()' -> 'kill()'
+        session.ptyProcess.kill();
       } catch {}
-      sessions.delete(socket.id); // FIX: 'session.delete' -> 'sessions.delete'
+      sessions.delete(socket.id);
     }
   });
+});
+
+// HTTP endpoint taaki AI service ya File service file create/update par sync kar sake
+app.post("/sync/:projectId", async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const userId = req.body?.userId || req.headers["x-user-id"];
+    if (!projectId || !userId) {
+      return res
+        .status(400)
+        .json({ success: false, message: "projectId and userId are required" });
+    }
+    const { root } = await syncProject(projectId, userId);
+    return res.json({ success: true, root });
+  } catch (error) {
+    console.error("HTTP sync error:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
 });
 
 // Health check endpoint
@@ -265,8 +313,7 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Database connect karke HTTP + Socket.IO server start karna
 connectDb();
 server.listen(port, () => {
-  console.log(`terminal is listen on port ${port}`);
+  console.log(`Terminal server listening on port ${port}`);
 });

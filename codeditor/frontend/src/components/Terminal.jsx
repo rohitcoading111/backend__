@@ -152,7 +152,7 @@ const Terminal = ({ projectId, userId }) => {
          <Eraser size={12} />
         </button>
       </div>
-      <div ref={containerRef} />
+      <div ref={containerRef} className="min-h-0 flex-1 cursor-text overflow-hidden " />
     </div>
   );
 };
