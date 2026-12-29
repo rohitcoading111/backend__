@@ -1,6 +1,12 @@
 import { motion } from "motion/react";
-import { TerminalSquare, X } from "lucide-react";
-const BottomPannel = ({ id, onClose }) => {
+import {  TerminalSquare, X } from "lucide-react";
+import Terminal from "./Terminal";
+import {useSelector} from "react-redux"
+const BottomPannel = ({ projectId, onClose }) => {
+  const {currentProject}= useSelector(state=>state.project)
+  projectId = currentProject?._id
+  const userId = currentProject?.owner
+  ct?.owner;
   return (
     <motion.div
       initial={{ height: 0, opacity: 0 }}
@@ -24,6 +30,10 @@ const BottomPannel = ({ id, onClose }) => {
         >
           <X size={14} />
         </button>
+      </div>
+
+      <div className="min-h-0 flex-1">
+        <Terminal projectId={projectId} userId={userId} />
       </div>
     </motion.div>
   );
