@@ -1,8 +1,13 @@
 import { Terminal as XTerminal, } from "@xterm/xterm"
 import { FitAddon } from '@xterm/addon-fit';
+import { useEffect, useRef } from "react";
+import "@xterm/xterm/css/xterm.css"
 const Terminal = ({ projectId, userId }) => {
+    const containerRef = useRef(null)
 
-    const terminal = new XTerminal({
+    useEffect(()=>{
+        if(!projectId || !userId) return;
+        const terminal = new XTerminal({
         cursorBlink: true,
         cursorStyle: "block",
         fontSize: 13,
@@ -20,10 +25,15 @@ const Terminal = ({ projectId, userId }) => {
 
 
     const fitAddOn = new FitAddon()
+    terminal.loadAddon(fitAddOn)
+    terminal.open(containerRef.current)
+
     const terminal_url = import.meta.env.VITE_TERMINAL_SERVICE_URL
+    },[])
+   
     return (
         <div>
-
+        <div ref={containerRef}/>
         </div>
     )
 }

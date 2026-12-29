@@ -6,7 +6,6 @@ const BottomPannel = ({ projectId, onClose }) => {
   const {currentProject}= useSelector(state=>state.project)
   projectId = currentProject?._id
   const userId = currentProject?.owner
-  ct?.owner;
   return (
     <motion.div
       initial={{ height: 0, opacity: 0 }}
