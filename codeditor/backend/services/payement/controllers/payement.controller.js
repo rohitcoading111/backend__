@@ -1,7 +1,9 @@
 import config from "../config/config.js";
 import razorpay from "../config/razorpay.js";
 import Payment from "../models/payement.model.js";
-import crypto from "crypto"
+import crypto from "crypto";
+import { adCredits } from "../utils/updateCredits.js";
+
 const Plans = {
   pro: {
     name: "Pro",
@@ -15,9 +17,9 @@ const Plans = {
   },
 };
 
-export const createOrder = async (res, res) => {
+export const createOrder = async (req, res) => { // 1. (res, res) ko (req, res) kiya
   try {
-    const userId = res.headers["x-user-id"];
+    const userId = req.headers["x-user-id"]; // 2. res.headers ki jagah req.headers
 
     if (!userId) {
       return res.status(400).json({
@@ -36,8 +38,8 @@ export const createOrder = async (res, res) => {
 
     const order = await razorpay.orders.create({
       amount: selectedPlan.amount,
-      currency: "INR ",
-      receipt: `reciept-${Date.now()}`,
+      currency: "INR", // 3. "INR " se extra space hataya
+      receipt: `receipt-${Date.now()}`,
       notes: { userId, plan },
     });
 
@@ -45,6 +47,7 @@ export const createOrder = async (res, res) => {
       userId,
       plan,
       amount: selectedPlan.amount,
+      credits: selectedPlan.credits, // 4. Schema mein credits required hai, isliye add kiya
       razorpayOrderId: order.id,
       currency: "INR",
       status: "created",
@@ -64,63 +67,74 @@ export const createOrder = async (res, res) => {
     });
   } catch (error) {
     return res.status(500).json({
-      message: `create error ${error}`,
+      message: `create error ${error.message}`,
     });
   }
 };
 
 export const verify = async (req, res) => {
-  const userId = res.headers["x-user-id"];
+  try {
+    const userId = req.headers["x-user-id"]; // 5. res.headers ki jagah req.headers
 
-  if (!userId) {
-    return res.status(400).json({
-      message: "user id is missing",
+    if (!userId) {
+      return res.status(400).json({
+        message: "user id is missing",
+      });
+    }
+
+    // 6. Razorpay frontend se 'razorpay_payment_id' bhejta hai (payement nahi)
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      req.body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({
+        message:
+          "razorpay_order_id, razorpay_payment_id, razorpay_signature not found",
+      });
+    }
+
+    const payement = await Payment.findOne({
+      razorpayOrderId: razorpay_order_id,
+    });
+
+    if (!payement) {
+      return res.status(400).json({
+        message: "payment not found",
+      });
+    }
+
+    if (payement.status === "paid") {
+      return res.status(400).json({
+        message: "payment is already verified",
+      });
+    }
+
+    // 7. Pipe '|' ke aas-paas spaces nahi hone chahiye warna signature match nahi hoga
+    const generatedSignature = crypto
+      .createHmac("sha256", config.ROZARPAY_KEY_SECRET)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+
+    if (razorpay_signature !== generatedSignature) {
+      payement.status = "failed";
+      await payement.save();
+      return res.status(400).json({
+        message: "invalid payment signature",
+      });
+    }
+
+    payement.status = "paid";
+    payement.razorpayPaymentId = razorpay_payment_id;
+    await payement.save();
+
+    const data = await adCredits({ userId, credits: payement.credits });
+
+    return res.status(200).json({
+      message: "payment verified",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: `verify payment err ${error.message}`,
     });
   }
-
-  const { razorpay_order_id, razorpay_payement_id, razorpay_signature } =
-    req.body;
-
-  if (!razorpay_order_id || !razorpay_payement_id || !razorpay_signature) {
-    return res.status(400).json({
-      message:
-        "razorpay_order_id,razorpay_payement_id,razorpay_signature not found",
-    });
-  }
-
-  const payement = await Payment.findOne({
-     razorpayOrderId:razorpay_order_id
-  })
-  if(!payement){
-    return res.status(400).json({
-      message:
-        "payement not found"
-    });
-  }
-
-  if(payement.status === "paid"){
-    return res.status(400).json({
-      message:
-        "payement is already verified",
-    });
-  }
-
-  const generatedSignature  =  crypto.createHmac("sha256",config.ROZARPAY_KEY_SECRET)
-  .update(`${razorpay_order_id} | ${razorpay_payement_id}`).digest("hex")
-
-if(razorpay_signature != generatedSignature){
-     payement.status = "failed"
-     await payement.save()
-     return res.status(400).json({
-      message:
-        "invalid payenment signature"
-   });
-  }
-  
-
-  payement.status = "paid"
-  payement.razorpayPaymentId = razorpay_payement_id;
-  await payement.save()
-
-
 };
