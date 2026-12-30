@@ -167,9 +167,7 @@ export const addCredits = async (req, res) => {
       );
     }
 
-    return res.status(200).json({
-      credits: user.credits,
-    });
+    return res.status(200).json(user.credits);
   } catch (error) {
     console.error("Deduct Credits Error:", error);
     return res.status(500).json({
