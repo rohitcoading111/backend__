@@ -74,7 +74,7 @@ const ProjectCard = ({ project }) => {
         {project.description || "No Description"}
       </p>
 
-      <div className="mt-4 flex items-center justify-end border-t border-black/5 pt-3 dark:border-white/[0.06]">
+      <div className="mt-4 flex items-center justify-end border-t border-black/5 pt-3 dark:border-white/[0.06]" onClick={(e) => e.stopPropagation()}>
         {confirmDelete ? (
           <motion.div
             initial={{

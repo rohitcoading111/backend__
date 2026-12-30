@@ -26,16 +26,16 @@ const ProjectPage = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
 
-  const [showExplorer, setShowExplorer] = useState(false);
-  const [showAiChat, setShowAiChat] = useState(false);
-  const [showTerminal, setShowTerminal] = useState(false);
+  const [showExplorer, setShowExplorer] = useState(true);
+  const [showAiChat, setShowAiChat] = useState(true);
+  const [showTerminal, setShowTerminal] = useState(true);
   const [showPreview, setShowPreview] = useState(false);
   const [isPreviewFullScreen, setIsPreviewFullScreen] = useState(false);
   const [openTabs, setOpenTabs] = useState([]);
   const [activeTab, setActiveTab] = useState(null);
   const [tree, setTree] = useState([]);
   const [mobilePane, setMobilePane] = useState("explorer");
-  const [showBottemPannel, setShowBottemPannel] = useState(false);
+  const [showBottemPannel, setShowBottemPannel] = useState(true);
 
   const handleGetProject = async () => {
     const data = await getProjectById(id);
