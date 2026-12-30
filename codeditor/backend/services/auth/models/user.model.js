@@ -23,6 +23,11 @@ const userSchema = new mongoose.Schema({
     avtar:{
         type:String,
         default:"",
+    },
+    credits:{
+        type:Number,
+        default:100,
+        min:0
     }
 
 
