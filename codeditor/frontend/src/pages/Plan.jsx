@@ -1,6 +1,7 @@
 import { Zap, Crown, Rocket, ArrowLeft, Sparkles, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
+
 const plans = [
   {
     key: "free",
@@ -64,136 +65,153 @@ const plans = [
 
 const Plan = () => {
   const navigate = useNavigate();
-  return (
-    <div className="min-h-screen bg-slate-50 px-5 py-8 text-slate-900 dark:bg-[#07070c] dark:text-white">
-      <div
-        className="pointer-events-none fixed left-1/2 top-0 h-[500px] w-[700px] -translate-x-1/2 rounded-full
-       bg-indigo-500/[0.08] blur-[140px]"
-      />
 
-      <div className="reletive mx-automax-w-6xl ">
-        <div className="mb-12 flex items-center justify-between">
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-zinc-50 px-5 py-8 text-zinc-900 transition-colors duration-300 dark:bg-[#09090b] dark:text-zinc-50">
+      <div className="pointer-events-none fixed left-1/2 top-[-10%] h-[480px] w-[780px] -translate-x-1/2 rounded-full bg-indigo-500/[0.09] blur-[140px] dark:bg-indigo-500/[0.14]" />
+      <div className="pointer-events-none fixed bottom-[-10%] right-[-5%] h-[380px] w-[380px] rounded-full bg-violet-500/[0.06] blur-[130px] dark:bg-violet-500/[0.1]" />
+
+      <div className="relative mx-auto max-w-6xl">
+        <div className="mb-14 flex items-center justify-between">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm 
-           font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.03]
-            dark:text-slate-300 dark:hover:bg-white/[0.06]"
+            className="group flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 shadow-xs transition-all hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80 dark:hover:text-white"
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft
+              size={16}
+              className="transition-transform group-hover:-translate-x-0.5"
+            />
             Back
           </button>
 
-          <div className="text-sm font-semibold">Vertex Ai</div>
-        </div>
-      </div>
-
-      <div className="mx-auto mb-12 max-w-2xl text-center">
-        <div
-          className="mx-auto mb-4 flex w-fit items-center gap-2 rounded-full border border-indigo-500/20
-         bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-300"
-        >
-          <Sparkles size={13} />
-          Simple Pricing for developers
+          <div className="flex items-center gap-2 rounded-full border border-zinc-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold tracking-tight text-zinc-900 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-100">
+            <span className="h-2 w-2 rounded-full bg-indigo-500 shadow-[0_0_8px_#6366f1]" />
+            Vertex AI
+          </div>
         </div>
 
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Build more.
-          <span className="text-indigo-500"> Ship faster.</span>
-        </h1>
-        <p className="mt-4 text-sm leading-6 text-slate-500 dark:text-slate-400">
-          Choose a plan that gives you the AI credits you need to build and
-          iterate faster.
-        </p>
-      </div>
-      <div className="grid gap-5 md:grid-cols-3">
-        {plans.map((p, index) => {
-          const Icon = p.icon;
-          return (
-            <motion.div
-              key={p.name}
-              initial={{
-                opacity: 0,
-                y: 20,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                delay: index * 0.08,
-              }}
-              whileHover={{
-                y: -4,
-              }}
-              className={`relative flex flex-col rounded-2xl border p-6 transition ${
-                p.popular
-                  ? "border-indigo-500/40 bg-white shadow-xl shadow-indigo-500/10 dark:bg-white/[0.05]"
-                  : "border-slate-200 bg-white/70 dark:border-white/[0.08] dark:bg-white/[0.03]"
-              }`}
-            >
-              {p.popular && (
-                <div
-                  className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600
-                     px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white"
-                >
-                  Most Popular
-                </div>
-              )}
+        <div className="mx-auto mb-16 max-w-2xl text-center">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mx-auto mb-5 flex w-fit items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-600 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300"
+          >
+            <Sparkles size={13} className="text-indigo-500" />
+            Simple pricing for developers
+          </motion.div>
 
-              <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900/5 text-slate-700 dark:bg-white/10 dark:text-white">
-                <Icon size={16} />
-              </div>
-              <h1 className="text-lg font-bold">{p.name}</h1>
-              <p className="mt-1 min-h-[40px] text-xs leading-5 text-slate-500 dark:text-slate-400">
-                {p.description}
-              </p>
-              <div className="mt-5 flex items-end gap-1">
-                <span className="text-3xl font-bold tracking-tight">
-                  {p.price}
-                </span>
-                <span className="mb-1 text-xs text-slate-400">{p.period}</span>
-              </div>
+          <h1 className="text-4xl font-extrabold tracking-tight text-zinc-950 sm:text-5xl dark:text-white">
+            Build more.{" "}
+            <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-purple-400">
+              Ship faster.
+            </span>
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+            Choose a plan that gives you the AI credits you need to build and
+            iterate faster.
+          </p>
+        </div>
 
-              <div
-                className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700
-               dark:border-white/[0.07] dark:bg-white/[0.04] dark:text-slate-200"
-              >
-                <Zap className="h-3.5 w-3.5 text-indigo-500" />
-                <span>{p.credits}</span>
-              </div>
-
-              <button
-                disabled={p.current}
-                className={`mt-5 w-full rounded-lg py-2.5 text-xs font-semibold transition ${
-                  p.current
-                    ? "cursor-default bg-slate-100 text-slate-400 dark:bg-white/[0.06] dark:text-slate-500"
-                    : p.popular
-                      ? "bg-indigo-400 text-white hover:bg-indigo-500"
-                      : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]"
+        <div className="grid items-stretch gap-6 md:grid-cols-3">
+          {plans.map((p, index) => {
+            const Icon = p.icon;
+            return (
+              <motion.div
+                key={p.key}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1, duration: 0.4 }}
+                whileHover={{ y: -6 }}
+                className={`relative flex flex-col rounded-3xl border p-7 transition-all duration-300 ${
+                  p.popular
+                    ? "border-indigo-500/60 bg-white shadow-2xl shadow-indigo-500/10 ring-1 ring-indigo-500/20 md:-translate-y-2 dark:border-indigo-500/50 dark:bg-zinc-900/95 dark:shadow-indigo-500/15"
+                    : "border-zinc-200/90 bg-white shadow-sm hover:border-zinc-300 hover:shadow-md dark:border-zinc-800/90 dark:bg-zinc-900/50 dark:hover:border-zinc-700"
                 }`}
               >
-                {p.button}
-              </button>
+                {p.popular && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md shadow-indigo-500/25">
+                    Most Popular
+                  </div>
+                )}
 
-              <div className="mt-6 border-t border-slate-200 pt-5 dark:border-white/[0.07]">
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Includes
+                <div className="flex items-center justify-between">
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-2xl border ${
+                      p.popular
+                        ? "border-indigo-500/25 bg-indigo-50 text-indigo-600 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-400"
+                        : "border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200"
+                    }`}
+                  >
+                    <Icon size={18} />
+                  </div>
+                </div>
+
+                <h2 className="mt-5 text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
+                  {p.name}
+                </h2>
+                <p className="mt-1.5 min-h-[40px] text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+                  {p.description}
                 </p>
-                <ul className="space-y-3">
-                  {p.features.map((f, index) => (
-                    <li
-                      key={f}
-                      className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300"
-                    >
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </motion.div>
-          );
-        })}
+
+                <div className="mt-5 flex items-baseline gap-1">
+                  <span className="text-4xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                    {p.price}
+                  </span>
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    {p.period}
+                  </span>
+                </div>
+
+                <div
+                  className={`mt-5 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
+                    p.popular
+                      ? "border-indigo-500/20 bg-indigo-50/80 text-indigo-700 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300"
+                      : "border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-200"
+                  }`}
+                >
+                  <Zap className="h-3.5 w-3.5 shrink-0 fill-indigo-500 text-indigo-500" />
+                  <span>{p.credits}</span>
+                </div>
+
+                <button
+                  disabled={p.current}
+                  className={`mt-6 w-full rounded-xl py-3 text-xs font-semibold tracking-wide transition-all duration-200 ${
+                    p.current
+                      ? "cursor-default border border-zinc-200 bg-zinc-100 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500"
+                      : p.popular
+                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98]"
+                      : "bg-zinc-900 text-white shadow-sm hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  }`}
+                >
+                  {p.button}
+                </button>
+
+                <div className="mt-7 flex-1 border-t border-zinc-200/80 pt-6 dark:border-zinc-800">
+                  <p className="mb-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                    What's included
+                  </p>
+                  <ul className="space-y-3">
+                    {p.features.map((f) => (
+                      <li
+                        key={f}
+                        className="flex items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-300"
+                      >
+                        <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+                          <Check className="h-2.5 w-2.5 stroke-[3]" />
+                        </div>
+                        <span className="leading-relaxed">{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        <div className="mt-12 text-center text-xs text-zinc-400 dark:text-zinc-500">
+          Credits reset every month. Unused credits do not roll over.
+        </div>
       </div>
     </div>
   );
