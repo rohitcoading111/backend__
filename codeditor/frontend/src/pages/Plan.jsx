@@ -1,0 +1,96 @@
+import { Zap, Crown, Rocket, ArrowLeft } from "lucide-react";
+import {useNavigate} from "react-router-dom"
+const plans = [
+  {
+    key: "free",
+    name: "Free",
+    description: "For trying out the VertexAI IDE.",
+    price: "₹0",
+    period: "/month",
+    credits: "100 AI credits",
+    icon: Zap,
+    features: [
+      "100 AI credits / month",
+      "AI code generation",
+      "Project editor",
+      "HTML / CSS / JS preview",
+      "React preview",
+      "Basic project management",
+    ],
+    button: "Current Plan",
+    current: true,
+  },
+  {
+    key: "pro",
+    name: "Pro",
+    description: "For solo developers building real projects.",
+    price: "₹499",
+    period: "/month",
+    credits: "1,000 AI credits",
+    icon: Crown,
+    features: [
+      "1,000 AI credits / month",
+      "Advanced AI code generation",
+      "Unlimited projects",
+      "Full-stack framework previews",
+      "GitHub integration & export",
+      "Priority AI response speed",
+    ],
+    button: "Upgrade to Pro",
+    current: false,
+  },
+  {
+    key: "team",
+    name: "Team",
+    description: "For teams and heavy production workflows.",
+    price: "₹1,499",
+    period: "/month",
+    credits: "5,000 AI credits",
+    icon: Rocket,
+    features: [
+      "5,000 AI credits / month",
+      "Custom AI model selection",
+      "Real-time team collaboration",
+      "Shared project workspaces",
+      "Custom domain deployment",
+      "24/7 dedicated priority support",
+    ],
+    button: "Upgrade to Team",
+    current: false,
+  },
+];
+
+const Plan = () => {
+
+  const navigate = useNavigate()
+  return (
+    <div className="min-h-screen bg-slate-50 px-5 py-8 text-slate-900 dark:bg-[#07070c] dark:text-white">
+      <div
+        className="pointer-events-none fixed left-1/2 top-0 h-[500px] w-[700px] -translate-x-1/2 rounded-full
+       bg-indigo-500/[0.08] blur-[140px]"
+      />
+
+      <div className="reletive mx-automax-w-6xl ">
+        <div className="mb-12 flex items-center justify-between">
+          <button
+          onClick={()=>navigate(-1)}
+            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm 
+           font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.03]
+            dark:text-slate-300 dark:hover:bg-white/[0.06]"
+          >
+            <ArrowLeft size={16} />
+            Back
+          </button>
+
+          <div className="text-sm font-semibold">
+            Vertex Ai
+          </div>
+        </div>
+      </div>
+
+      
+    </div>
+  );
+};
+
+export default Plan;

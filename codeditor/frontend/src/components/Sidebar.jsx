@@ -1,9 +1,11 @@
 import { Folder, Star, Zap } from "lucide-react";
 import { motion } from "motion/react";
+import {useNavigate} from "react-router-dom"
 
 const Sidebar = ({ activeSession, setActiveSession }) => {
   const isProjectsActive = activeSession === "projects";
   const isStarredActive = activeSession === "starred";
+  const navigate = useNavigate()
 
   return (
     <div className="flex h-full w-64 shrink-0 flex-col border-r border-slate-200/70 bg-white/60 px-3 py-5 font-sans backdrop-blur-xl transition-colors duration-300 dark:border-white/5 dark:bg-white/5">
@@ -53,6 +55,7 @@ const Sidebar = ({ activeSession, setActiveSession }) => {
           Upgrade to pro for more credits
         </p>
         <motion.button
+        onClick={() =>navigate("/plan") }
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
           className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-2 text-[12.5px] font-semibold text-white shadow-sm transition-opacity duration-150 hover:opacity-90 dark:bg-white dark:text-slate-900"
