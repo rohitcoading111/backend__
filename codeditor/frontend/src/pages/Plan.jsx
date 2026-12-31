@@ -1,7 +1,7 @@
-import { Zap, Crown, Rocket, ArrowLeft, Sparkles, Check } from "lucide-react";
+import { Zap, Crown, Rocket, ArrowLeft, Sparkles, Check, Currency } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
-
+import {createPayement} from "../features/payement.js"
 const plans = [
   {
     key: "free",
@@ -26,7 +26,7 @@ const plans = [
     key: "pro",
     name: "Pro",
     description: "For solo developers building real projects.",
-    price: "₹499",
+    price: "₹299",
     period: "/month",
     credits: "1,000 AI credits",
     icon: Crown,
@@ -46,7 +46,7 @@ const plans = [
     key: "team",
     name: "Team",
     description: "For teams and heavy production workflows.",
-    price: "₹1,499",
+    price: "₹799",
     period: "/month",
     credits: "5,000 AI credits",
     icon: Rocket,
@@ -65,6 +65,29 @@ const plans = [
 
 const Plan = () => {
   const navigate = useNavigate();
+
+  const handlePayement = async(plan) => {
+    try {
+      if(plan.key == "free" || plan.current) return;
+      const data = await createPayement(plan.key)
+      console.log(data)
+      const options = {
+        key:data.key_id,
+        amount:data.order.amount,
+        currency:data.order.currency || "INR",
+        name:"Vertex Ai",
+        description:`${plan.name}`,
+        order_id:data.order.id,
+        handler:async (response)=>{
+          console.log(response)
+        }
+      }
+      const razorpay = new window.Razorpay(options)
+      razorpay.open();
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-zinc-50 px-5 py-8 text-zinc-900 transition-colors duration-300 dark:bg-[#09090b] dark:text-zinc-50">
@@ -174,6 +197,7 @@ const Plan = () => {
                 </div>
 
                 <button
+                onClick={()=>handlePayement(p)}
                   disabled={p.current}
                   className={`mt-6 w-full rounded-xl py-3 text-xs font-semibold tracking-wide transition-all duration-200 ${
                     p.current
