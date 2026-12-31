@@ -128,31 +128,36 @@ export const deductCredits = async (req, res) => {
 
 export const addCredits = async (req, res) => {
   try {
-    const { userId,plan,credits } = req.body;
+    const { userId, plan, credits } = req.body;
 
-    if (!userId || !amount || amount <= 0) {
+    if (!userId || !credits || Number(credits) <= 0) {
       return res.status(400).json({
-        message: "Valid userId and amount are required",
+        message: "Valid userId and credits are required",
       });
     }
 
-    // .select("credits") hata diya hai taaki Redis update ke liye user ka poora data mile
+    // Credits ADD karne ke liye +Number(credits) aur optional plan update
+    const updateData = { $inc: { credits: Number(credits) } };
+    if (plan) {
+      updateData.$set = { plan };
+    }
+
     const user = await userModel.findOneAndUpdate(
-      { _id: userId, credits: { $gte: amount } },
-      { $inc: { credits: -amount } },
+      { _id: userId },
+      updateData,
       { returnDocument: "after" }
     );
 
     if (!user) {
-      return res.status(400).json({
-        message: "Insufficient credits or user not found",
+      return res.status(404).json({
+        message: "User not found",
       });
     }
 
-    // Check karein ki user ka active session Redis mein hai ya nahi
+    // Active session Redis mein update karein
     const sessionId = await redis.get(`user-session-${userId}`);
     if (sessionId) {
-      const ttl = await redis.ttl(`session-${sessionId}`); // Bacha hua expiry time preserve karein
+      const ttl = await redis.ttl(`session-${sessionId}`);
       await redis.set(
         `session-${sessionId}`,
         JSON.stringify({
@@ -160,6 +165,7 @@ export const addCredits = async (req, res) => {
           _id: user._id,
           email: user.email,
           avtar: user.avtar,
+          plan: user.plan,
           credits: user.credits,
         }),
         "EX",
@@ -167,11 +173,13 @@ export const addCredits = async (req, res) => {
       );
     }
 
-    return res.status(200).json(user.credits);
+    return res.status(200).json({
+      credits: user.credits,
+    });
   } catch (error) {
-    console.error("Deduct Credits Error:", error);
+    console.error("Add Credits Error:", error);
     return res.status(500).json({
-      message: `Deduct credits error: ${error.message}`,
+      message: `Add credits error: ${error.message}`,
     });
   }
 };

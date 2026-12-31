@@ -127,7 +127,7 @@ export const verify = async (req, res) => {
     payement.razorpayPaymentId = razorpay_payment_id;
     await payement.save();
 
-    const data = await adCredits({ userId, credits: payement.credits });
+    const data = await adCredits(userId, payement.credits);
 
     return res.status(200).json({
       message: "payment verified",
