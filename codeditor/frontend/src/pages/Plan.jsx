@@ -125,27 +125,45 @@ const Plan = () => {
               whileHover={{
                 y: -4,
               }}
-              className={`relative flex flex-col rounded-2xl border p-6 transition ${p.popular
+              className={`relative flex flex-col rounded-2xl border p-6 transition ${
+                p.popular
                   ? "border-indigo-500/40 bg-white shadow-xl shadow-indigo-500/10 dark:bg-white/[0.05]"
                   : "border-slate-200 bg-white/70 dark:border-white/[0.08] dark:bg-white/[0.03]"
-                }`}
+              }`}
             >
               {p.popular && (
-                    <div className='absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600
-                     px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white'>
-                      Most Popular
-                    </div>
-                  )
-                }
-
-                <div className="">
-
+                <div
+                  className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600
+                     px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white"
+                >
+                  Most Popular
                 </div>
+              )}
+
+              <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900/5 text-slate-700 dark:bg-white/10 dark:text-white">
+                <Icon size={16} />
+              </div>
+              <h1 className="text-lg font-bold">{p.name}</h1>
+              <p className="mt-1 min-h-[40px] text-xs leading-5 text-slate-500 dark:text-slate-400">
+                {p.description}
+              </p>
+              <div className="mt-5 flex items-end gap-1">
+                <span className="text-3xl font-bold tracking-tight">
+                  {p.price}
+                </span>
+                <span className="mb-1 text-xs text-slate-400">{p.period}</span>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700
+               dark:border-white/[0.07] dark:bg-white/[0.04] dark:text-slate-200">
+                <Zap className="h-3.5 w-3.5 text-indigo-500" /> 
+                <span>{p.credits}</span>
+              </div>
+              
             </motion.div>
           );
         })}
       </div>
-
     </div>
   );
 };
