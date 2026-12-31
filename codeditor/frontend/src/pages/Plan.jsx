@@ -1,7 +1,7 @@
 import { Zap, Crown, Rocket, ArrowLeft, Sparkles, Check, Currency } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "motion/react";
-import {createPayement} from "../features/payement.js"
+import { color, motion } from "motion/react";
+import {createPayement, verifyPayement} from "../features/payement.js"
 const plans = [
   {
     key: "free",
@@ -79,8 +79,13 @@ const Plan = () => {
         description:`${plan.name}`,
         order_id:data.order.id,
         handler:async (response)=>{
-          console.log(response)
-        }
+          const {razorpay_order_id, razorpay_payment_id, razorpay_signature} = response
+           const data  = await verifyPayement({razorpay_order_id, razorpay_payment_id, razorpay_signature})
+           console.log(data)
+        },
+        theme :{
+          color:"#4f46e5"
+        },
       }
       const razorpay = new window.Razorpay(options)
       razorpay.open();
