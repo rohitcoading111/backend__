@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice.js";
 import Navbar from "../components/Navbar.jsx";
 import Sidebar from "../components/Sidebar.jsx";
-import { Folder, Loader2, Plus } from "lucide-react";
+import { Folder, Loader2, Menu, Plus, X } from "lucide-react";
 import { getProjects, getStarredProjects } from "../features/project.js";
 import { setProjects } from "../redux/projectSlice.js";
 import ProjectCard from "../components/ProjectCard.jsx";
@@ -17,12 +17,14 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(false);
   const [activeSession, setActiveSession] = useState("projects");
   const [loadingProjects, setLoadingProjects] = useState(false);
-  const [openModel, setOpenModel] = useState(false)
+  const [openModel, setOpenModel] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.user);
-  const { projects = [], starredProjects = [] } = useSelector((state) => state.project);
+  const { projects = [], starredProjects = [] } = useSelector(
+    (state) => state.project,
+  );
 
- 
   const fetchAllProjects = async () => {
     setLoadingProjects(true);
     const data = await getProjects();
@@ -68,7 +70,7 @@ const Dashboard = () => {
       >
         <div className="pointer-events-none absolute -top-32 left-1/2 hidden h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-white/[0.05] blur-[120px] dark:block"></div>
 
-        <div className="relative w-full max-w-sm rounded-2xl border border-slate-200/70 bg-white/80 p-8 text-center shadow-xl shadow-slate-200/50 backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.03] dark:shadow-black/40">
+        <div className="relative w-full max-w-sm rounded-2xl border border-slate-200/70 bg-white/80 p-6 sm:p-8 text-center shadow-xl shadow-slate-200/50 backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.03] dark:shadow-black/40">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-lg shadow-black/5 dark:border-transparent">
             <span className="text-lg font-bold ">AI</span>
           </div>
@@ -104,12 +106,41 @@ const Dashboard = () => {
       <div className="pointer-events-none absolute right-0 top-1/3 hidden h-[500px] w-[500px] rounded-full bg-white/[0.03] blur-[130px] dark:block" />
 
       <div className=" relative flex min-h-0 flex-1 flex-col ">
-        <Navbar />
+        <Navbar onToggleSidebar={() => setMobileSidebarOpen((v) => !v)} />
         <div className="flex min-h-0 flex-1 ">
-          <Sidebar
-            activeSession={activeSession}
-            setActiveSession={setActiveSession}
-          />
+          <div className="hidden md:block">
+            <Sidebar
+              activeSession={activeSession}
+              setActiveSession={setActiveSession}
+            />
+          </div>
+          {mobileSidebarOpen && (
+            <div className="fixed inset-0 z-40 md:hidden">
+              <div
+                onClick={() => setMobileSidebarOpen(false)}
+                className="absolute inset-0 bg-black/40 backdrop-blur-sm "
+              />
+              <div
+                className=" absolute left-0 top-0 h-full w-72 max-w-[80vw]
+                 bg-slate-50 shadow-2xl dark:bg-[#0a0a10] "
+              >
+                <div className="flex items-center justify-between px-4 py-4 border-b border-slate-200/70 dark:border-white/[0.07]">
+                  <span className="text-[13.5px] font-semibold text-slate-900 dark:text-white">
+                    Menu
+                  </span>
+
+                  <button
+                    onClick={() => setMobileSidebarOpen(false)}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/[0.06]"
+                    aria-label="Close menu"
+                  >
+                    <X />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div
             className="min-h-0 flex-1 overflow-y-auto px-8 py-8 [scrollbar-width:thin] [scrollbar-color:rgba(100,116,139,0.35)_transparent] 
               [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300
@@ -127,7 +158,7 @@ const Dashboard = () => {
                 </p>
               </div>
               <button
-              onClick={()=> setOpenModel(true)}
+                onClick={() => setOpenModel(true)}
                 className="flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-sm transition-opacity duration-150 
               hover:opacity-90 dark:bg-white dark:text-slate-900"
               >
@@ -171,18 +202,21 @@ const Dashboard = () => {
                 </p>
               </div>
             ) : (
-               <div className="mb-8 gap-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-                {projects.map((p,i)=>(
-                    <ProjectCard project={p}/>
+              <div className="mb-8 gap-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                {projects.map((p, i) => (
+                  <ProjectCard project={p} />
                 ))}
-                 
-               </div>
+              </div>
             )}
           </div>
         </div>
       </div>
-      {openModel &&  <CreateProjectModal open={openModel} onClose={()=> setOpenModel(false)} />}
-     
+      {openModel && (
+        <CreateProjectModal
+          open={openModel}
+          onClose={() => setOpenModel(false)}
+        />
+      )}
     </div>
   );
 };
