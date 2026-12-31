@@ -1,7 +1,17 @@
-import { Zap, Crown, Rocket, ArrowLeft, Sparkles, Check, Currency } from "lucide-react";
+import {
+  Zap,
+  Crown,
+  Rocket,
+  ArrowLeft,
+  Sparkles,
+  Check,
+  Currency,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { color, motion } from "motion/react";
-import {createPayement, verifyPayement} from "../features/payement.js"
+import { updateUserCredits } from "../redux/userSlice.js";
+import { createPayement, verifyPayement } from "../features/payement.js";
 const plans = [
   {
     key: "free",
@@ -65,34 +75,55 @@ const plans = [
 
 const Plan = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { userData } = useSelector((state) => state.user);
 
-  const handlePayement = async(plan) => {
+  const handlePayement = async (plan) => {
     try {
-      if(plan.key == "free" || plan.current) return;
-      const data = await createPayement(plan.key)
-      console.log(data)
+      if (plan.key == "free" || plan.current) return;
+      const data = await createPayement(plan.key);
+      console.log(data);
       const options = {
-        key:data.key_id,
-        amount:data.order.amount,
-        currency:data.order.currency || "INR",
-        name:"Vertex Ai",
-        description:`${plan.name}`,
-        order_id:data.order.id,
-        handler:async (response)=>{
-          const {razorpay_order_id, razorpay_payment_id, razorpay_signature} = response
-           const data  = await verifyPayement({razorpay_order_id, razorpay_payment_id, razorpay_signature})
-           console.log(data)
+        key: data.key_id,
+        amount: data.order.amount,
+        currency: data.order.currency || "INR",
+        name: "Vertex Ai",
+        description: `${plan.name}`,
+        order_id: data.order.id,
+        handler: async (response) => {
+          const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+            response;
+          const verifyRes = await verifyPayement({
+            razorpay_order_id,
+            razorpay_payment_id,
+            razorpay_signature,
+          });
+
+          const planCreditsMap = { pro: 1000, team: 5000 };
+          const updatedCredits =
+            verifyRes?.credits ??
+            (userData?.credits ?? 0) + (planCreditsMap[plan.key] || 0);
+
+          dispatch(
+            updateUserCredits({
+              credits: updatedCredits,
+              plan: plan.key,
+            }),
+          );
+
+          navigate(-1);
         },
-        theme :{
-          color:"#4f46e5"
+
+        theme: {
+          color: "#4f46e5",
         },
-      }
-      const razorpay = new window.Razorpay(options)
+      };
+      const razorpay = new window.Razorpay(options);
       razorpay.open();
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-  }
+  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-zinc-50 px-5 py-8 text-zinc-900 transition-colors duration-300 dark:bg-[#09090b] dark:text-zinc-50">
@@ -202,14 +233,14 @@ const Plan = () => {
                 </div>
 
                 <button
-                onClick={()=>handlePayement(p)}
+                  onClick={() => handlePayement(p)}
                   disabled={p.current}
                   className={`mt-6 w-full rounded-xl py-3 text-xs font-semibold tracking-wide transition-all duration-200 ${
                     p.current
                       ? "cursor-default border border-zinc-200 bg-zinc-100 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500"
                       : p.popular
-                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98]"
-                      : "bg-zinc-900 text-white shadow-sm hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                        ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98]"
+                        : "bg-zinc-900 text-white shadow-sm hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                   }`}
                 >
                   {p.button}

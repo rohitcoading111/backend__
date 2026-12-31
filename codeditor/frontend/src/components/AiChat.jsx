@@ -11,6 +11,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useDispatch, useSelector } from "react-redux";
+import { updateUserCredits } from "../redux/userSlice.js"; // ⚠️ Apna sahi path daalein
+
 
 const TOOL_META = {
   folder_created: {
@@ -66,6 +69,9 @@ const AiChat = ({ projectId, history = [], reloadTree }) => {
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const dispatch = useDispatch();
+ const { userData } = useSelector((state) => state.user);
+
 
   const onEvent = (toolType, data) => {
     const toolEvents = [
@@ -195,6 +201,11 @@ const AiChat = ({ projectId, history = [], reloadTree }) => {
       } finally {
         reader.releaseLock();
       }
+       dispatch(
+        updateUserCredits({
+          credits: Math.max((userData?.credits ?? 0) - 10, 0),
+        })
+      );
     } catch (error) {
       setMessages((prev) => [
         ...prev,
