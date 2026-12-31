@@ -1,5 +1,6 @@
-import { Zap, Crown, Rocket, ArrowLeft } from "lucide-react";
-import {useNavigate} from "react-router-dom"
+import { Zap, Crown, Rocket, ArrowLeft, Sparkles } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 const plans = [
   {
     key: "free",
@@ -28,6 +29,7 @@ const plans = [
     period: "/month",
     credits: "1,000 AI credits",
     icon: Crown,
+    popular: true,
     features: [
       "1,000 AI credits / month",
       "Advanced AI code generation",
@@ -61,8 +63,7 @@ const plans = [
 ];
 
 const Plan = () => {
-
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-slate-50 px-5 py-8 text-slate-900 dark:bg-[#07070c] dark:text-white">
       <div
@@ -73,7 +74,7 @@ const Plan = () => {
       <div className="reletive mx-automax-w-6xl ">
         <div className="mb-12 flex items-center justify-between">
           <button
-          onClick={()=>navigate(-1)}
+            onClick={() => navigate(-1)}
             className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm 
            font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.03]
             dark:text-slate-300 dark:hover:bg-white/[0.06]"
@@ -82,13 +83,69 @@ const Plan = () => {
             Back
           </button>
 
-          <div className="text-sm font-semibold">
-            Vertex Ai
-          </div>
+          <div className="text-sm font-semibold">Vertex Ai</div>
         </div>
       </div>
 
-      
+      <div className="mx-auto mb-12 max-w-2xl text-center">
+        <div
+          className="mx-auto mb-4 flex w-fit items-center gap-2 rounded-full border border-indigo-500/20
+         bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-300"
+        >
+          <Sparkles size={13} />
+          Simple Pricing for developers
+        </div>
+
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+          Build more.
+          <span className="text-indigo-500"> Ship faster.</span>
+        </h1>
+        <p className="mt-4 text-sm leading-6 text-slate-500 dark:text-slate-400">
+          Choose a plan that gives you the AI credits you need to build and
+          iterate faster.
+        </p>
+      </div>
+      <div className="grid gap-5 md:grid-cols-3">
+        {plans.map((p, index) => {
+          const Icon = p.icon;
+          return (
+            <motion.div
+              key={p.name}
+              initial={{
+                opacity: 0,
+                y: 20,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                delay: index * 0.08,
+              }}
+              whileHover={{
+                y: -4,
+              }}
+              className={`relative flex flex-col rounded-2xl border p-6 transition ${p.popular
+                  ? "border-indigo-500/40 bg-white shadow-xl shadow-indigo-500/10 dark:bg-white/[0.05]"
+                  : "border-slate-200 bg-white/70 dark:border-white/[0.08] dark:bg-white/[0.03]"
+                }`}
+            >
+              {p.popular && (
+                    <div className='absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600
+                     px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white'>
+                      Most Popular
+                    </div>
+                  )
+                }
+
+                <div className="">
+
+                </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
     </div>
   );
 };
