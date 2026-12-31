@@ -87,7 +87,7 @@ export const chat = async (req, res) => {
       },
     );
 
-    await deductCredits({userId,amount:10})
+   await deductCredits(userId, 10);
 
     let finalMessage = "";
 
