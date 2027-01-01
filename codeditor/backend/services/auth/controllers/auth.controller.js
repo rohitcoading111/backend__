@@ -2,6 +2,7 @@ import { app } from "../config/firebase.js";
 import { getAuth } from "firebase-admin/auth";
 import userModel from "../models/user.model.js";
 import crypto from "crypto";
+import config from "../config/config.js";
 import redis from "../../../shared/redis/redis.js";
 
 export const login = async (req, res) => {
@@ -40,8 +41,8 @@ export const login = async (req, res) => {
 
     res.cookie("session", sessionId, {
       httpOnly: true,
-      secure: false, // Production (HTTPS) mein true karein
-      sameSite: "lax",
+      secure: config.NODE_ENV === "production", // Production (HTTPS) mein true karein
+      sameSite: config.NODE_ENV === "production"?"none":"lax",
       maxAge: sessionTTL * 1000,
     });
 

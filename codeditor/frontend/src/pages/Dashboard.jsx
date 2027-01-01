@@ -3,7 +3,7 @@ import { FcGoogle } from "react-icons/fc";
 import { auth, googleProvider } from "../../firebase.js";
 import { signInWithPopup } from "firebase/auth";
 import { login } from "../features/login.js";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice.js";
 import Navbar from "../components/Navbar.jsx";
@@ -29,27 +29,41 @@ const Dashboard = () => {
     (state) => state.project,
   );
 
-  const fetchAllProjects = async () => {
+  const fetchAllProjects = useCallback(async () => {
     setLoadingProjects(true);
-    const data = await getProjects();
-    dispatch(setProjects(data));
-    setLoadingProjects(false);
-  };
+    try {
+      const data = await getProjects();
+      if (Array.isArray(data)) {
+        dispatch(setProjects(data));
+      }
+    } finally {
+      setLoadingProjects(false);
+    }
+  }, [dispatch]);
 
-  const fetchStarredProjects = async () => {
+  const fetchStarredProjects = useCallback(async () => {
     setLoadingProjects(true);
-    const data = await getStarredProjects();
-    dispatch(setProjects(data));
-    setLoadingProjects(false);
-  };
+    try {
+      const data = await getStarredProjects();
+      if (Array.isArray(data)) {
+        dispatch(setProjects(data));
+      }
+    } finally {
+      setLoadingProjects(false);
+    }
+  }, [dispatch]);
 
   useEffect(() => {
+    if (!userData) {
+      return;
+    }
+
     if (activeSession === "projects") {
       fetchAllProjects();
     } else if (activeSession === "starred") {
       fetchStarredProjects();
     }
-  }, [activeSession]);
+  }, [activeSession, userData, fetchAllProjects, fetchStarredProjects]);
 
   const handleLogin = async () => {
     try {
